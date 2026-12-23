@@ -15,3 +15,9 @@ for f in data/minecraft/recipe/crossbow.json data/minecraft/loot_table/chests/si
   for j in $jars; do unzip -p "$j" "$f" > "out/samples/$(echo $f | tr / _)" 2>/dev/null && break; done
 done
 for j in $jars; do unzip -Z1 "$j" | grep -E '^(assets/minecraft/textures/entity/(equipment|player/wide)|data/minecraft/loot_table/chests)/'; done | sort -u > out/files.txt
+: > out/private.txt
+for name in $(cat tools/probe-private.txt); do
+  for c in $(grep -E "^(net|com/mojang)/(.*/)?$name\$" out/classes.txt | head -3); do
+    echo "### $c" >> out/private.txt; javap -p -s -classpath "$cp_" "${c//\//.}" >> out/private.txt 2>&1
+  done
+done
