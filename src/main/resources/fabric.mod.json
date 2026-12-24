@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "warfare",
+	"version": "${version}",
+	"name": "Warfare",
+	"description": "Soldiers, modern weapons, grenades, equipment and military bases.",
+	"authors": ["bop452763-dev"],
+	"license": "MIT",
+	"icon": "assets/warfare/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.warfare.Warfare"],
+		"client": ["dev.warfare.client.WarfareClient"]
+	},
+	"mixins": [{ "config": "warfare.client.mixins.json", "environment": "client" }],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

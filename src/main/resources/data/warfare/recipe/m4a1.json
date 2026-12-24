@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "A": "minecraft:glass_pane",
+  "B": "warfare:blueprint_m4a1"
+ },
+ "pattern": [
+  "IAI",
+  "IBI",
+  " I "
+ ],
+ "result": {
+  "id": "warfare:m4a1",
+  "count": 1
+ }
+}

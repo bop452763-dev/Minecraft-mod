@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.warfare.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["AvatarRendererMixin", "CameraMixin", "EntityMixin", "HandsMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

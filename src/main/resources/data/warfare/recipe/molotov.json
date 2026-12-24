@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_explosives",
+  "S": "minecraft:string",
+  "U": "minecraft:coal",
+  "J": "minecraft:glass_bottle"
+ },
+ "pattern": [
+  "BS ",
+  " U ",
+  " J "
+ ],
+ "result": {
+  "id": "warfare:molotov",
+  "count": 2
+ }
+}

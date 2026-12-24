@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "X": "minecraft:iron_block",
+  "B": "warfare:blueprint_m249"
+ },
+ "pattern": [
+  "III",
+  "XBI",
+  "I I"
+ ],
+ "result": {
+  "id": "warfare:m249",
+  "count": 1
+ }
+}

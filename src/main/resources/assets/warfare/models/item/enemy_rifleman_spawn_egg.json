@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "warfare:item/enemy_rifleman_spawn_egg"
+ }
+}

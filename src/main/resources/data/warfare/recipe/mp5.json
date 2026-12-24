@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "B": "warfare:blueprint_mp5",
+  "R": "minecraft:redstone"
+ },
+ "pattern": [
+  "III",
+  "BRI",
+  "I I"
+ ],
+ "result": {
+  "id": "warfare:mp5",
+  "count": 1
+ }
+}

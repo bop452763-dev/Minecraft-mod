@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "P": "#minecraft:planks",
+  "B": "warfare:blueprint_rpg7",
+  "R": "minecraft:redstone"
+ },
+ "pattern": [
+  "III",
+  "PBP",
+  " R "
+ ],
+ "result": {
+  "id": "warfare:rpg7",
+  "count": 1
+ }
+}

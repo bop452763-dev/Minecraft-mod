@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "A": "minecraft:glass_pane",
+  "B": "warfare:blueprint_scar",
+  "O": "minecraft:gold_ingot"
+ },
+ "pattern": [
+  "IAI",
+  "IBI",
+  "I O"
+ ],
+ "result": {
+  "id": "warfare:scar",
+  "count": 1
+ }
+}

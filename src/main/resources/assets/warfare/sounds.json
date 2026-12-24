@@ -1,0 +1,110 @@
+{
+ "shot_pistol": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_pistol"
+  ]
+ },
+ "shot_heavy_pistol": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_heavy_pistol"
+  ]
+ },
+ "shot_smg": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_smg"
+  ]
+ },
+ "shot_rifle": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_rifle"
+  ]
+ },
+ "shot_heavy_rifle": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_heavy_rifle"
+  ]
+ },
+ "shot_shotgun": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_shotgun"
+  ]
+ },
+ "shot_sniper": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_sniper"
+  ]
+ },
+ "shot_anti_materiel": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_anti_materiel"
+  ]
+ },
+ "shot_launcher": {
+  "subtitle": "subtitles.warfare.shot",
+  "sounds": [
+   "warfare:shot_launcher"
+  ]
+ },
+ "mag_out": {
+  "subtitle": "subtitles.warfare.gear",
+  "sounds": [
+   "warfare:mag_out"
+  ]
+ },
+ "mag_in": {
+  "subtitle": "subtitles.warfare.gear",
+  "sounds": [
+   "warfare:mag_in"
+  ]
+ },
+ "bolt": {
+  "subtitle": "subtitles.warfare.gear",
+  "sounds": [
+   "warfare:bolt"
+  ]
+ },
+ "shell": {
+  "subtitle": "subtitles.warfare.gear",
+  "sounds": [
+   "warfare:shell"
+  ]
+ },
+ "dry": {
+  "subtitle": "subtitles.warfare.gear",
+  "sounds": [
+   "warfare:dry"
+  ]
+ },
+ "pin": {
+  "subtitle": "subtitles.warfare.explosive",
+  "sounds": [
+   "warfare:pin"
+  ]
+ },
+ "hiss": {
+  "subtitle": "subtitles.warfare.explosive",
+  "sounds": [
+   "warfare:hiss"
+  ]
+ },
+ "nvg": {
+  "subtitle": "subtitles.warfare.gear",
+  "sounds": [
+   "warfare:nvg"
+  ]
+ },
+ "ricochet": {
+  "subtitle": "subtitles.warfare.gear",
+  "sounds": [
+   "warfare:ricochet"
+  ]
+ }
+}

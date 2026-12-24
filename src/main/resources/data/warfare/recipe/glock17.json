@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "B": "warfare:blueprint_glock17",
+  "N": "minecraft:iron_nugget"
+ },
+ "pattern": [
+  "III",
+  "BNI",
+  "  I"
+ ],
+ "result": {
+  "id": "warfare:glock17",
+  "count": 1
+ }
+}

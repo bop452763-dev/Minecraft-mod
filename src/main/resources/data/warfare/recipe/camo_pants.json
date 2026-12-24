@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "W": "#minecraft:wool",
+  "B": "warfare:blueprint_uniform",
+  "E": "minecraft:green_dye"
+ },
+ "pattern": [
+  "WBW",
+  "E E",
+  "W W"
+ ],
+ "result": {
+  "id": "warfare:camo_pants",
+  "count": 1
+ }
+}

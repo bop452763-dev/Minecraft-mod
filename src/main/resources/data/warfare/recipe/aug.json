@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "A": "minecraft:glass_pane",
+  "I": "minecraft:iron_ingot",
+  "E": "minecraft:green_dye",
+  "B": "warfare:blueprint_aug"
+ },
+ "pattern": [
+  "AAI",
+  "EBE",
+  "I I"
+ ],
+ "result": {
+  "id": "warfare:aug",
+  "count": 1
+ }
+}

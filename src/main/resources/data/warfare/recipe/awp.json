@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "D": "minecraft:diamond",
+  "I": "minecraft:iron_ingot",
+  "B": "warfare:blueprint_awp",
+  "E": "minecraft:green_dye"
+ },
+ "pattern": [
+  " D ",
+  "IBI",
+  "EEI"
+ ],
+ "result": {
+  "id": "warfare:awp",
+  "count": 1
+ }
+}

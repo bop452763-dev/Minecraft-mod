@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_uniform",
+  "L": "minecraft:leather",
+  "I": "minecraft:iron_ingot"
+ },
+ "pattern": [
+  " B ",
+  "L L",
+  "I I"
+ ],
+ "result": {
+  "id": "warfare:tactical_boots",
+  "count": 1
+ }
+}

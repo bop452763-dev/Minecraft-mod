@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "Z": "minecraft:tnt",
+  "B": "warfare:blueprint_explosives",
+  "G": "minecraft:gunpowder"
+ },
+ "pattern": [
+  " I ",
+  "IZI",
+  "BG "
+ ],
+ "result": {
+  "id": "warfare:ammo_rocket",
+  "count": 2
+ }
+}

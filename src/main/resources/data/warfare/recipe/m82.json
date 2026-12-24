@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "D": "minecraft:diamond",
+  "X": "minecraft:iron_block",
+  "B": "warfare:blueprint_m82",
+  "I": "minecraft:iron_ingot"
+ },
+ "pattern": [
+  " D ",
+  "XBI",
+  "IXI"
+ ],
+ "result": {
+  "id": "warfare:m82",
+  "count": 1
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "N": "minecraft:iron_nugget",
+  "I": "minecraft:iron_ingot",
+  "G": "minecraft:gunpowder",
+  "B": "warfare:blueprint_explosives",
+  "C": "minecraft:copper_ingot"
+ },
+ "pattern": [
+  "NIN",
+  "NGN",
+  "BC "
+ ],
+ "result": {
+  "id": "warfare:ammo_40mm",
+  "count": 6
+ }
+}

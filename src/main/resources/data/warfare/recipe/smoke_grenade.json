@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_explosives",
+  "N": "minecraft:iron_nugget",
+  "I": "minecraft:iron_ingot",
+  "K": "minecraft:charcoal",
+  "G": "minecraft:gunpowder"
+ },
+ "pattern": [
+  "BN ",
+  "IKI",
+  " G "
+ ],
+ "result": {
+  "id": "warfare:smoke_grenade",
+  "count": 3
+ }
+}

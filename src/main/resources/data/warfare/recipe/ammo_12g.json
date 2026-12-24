@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "Y": "minecraft:paper",
+  "G": "minecraft:gunpowder",
+  "C": "minecraft:copper_ingot"
+ },
+ "pattern": [
+  " Y ",
+  " G ",
+  " C "
+ ],
+ "result": {
+  "id": "warfare:ammo_12g",
+  "count": 12
+ }
+}

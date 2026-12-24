@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "warfare:item/enemy_assault_spawn_egg"
+ }
+}

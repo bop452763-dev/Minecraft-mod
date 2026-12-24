@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_explosives",
+  "H": "minecraft:tripwire_hook",
+  "V": "warfare:frag_grenade",
+  "T": "minecraft:stick"
+ },
+ "pattern": [
+  "BH ",
+  " V ",
+  " T "
+ ],
+ "result": {
+  "id": "warfare:tripwire_kit",
+  "count": 1
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "B": "warfare:blueprint_deagle",
+  "O": "minecraft:gold_ingot"
+ },
+ "pattern": [
+  "III",
+  "BOI",
+  "  I"
+ ],
+ "result": {
+  "id": "warfare:deagle",
+  "count": 1
+ }
+}

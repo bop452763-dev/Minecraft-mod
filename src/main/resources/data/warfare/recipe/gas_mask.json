@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "L": "minecraft:leather",
+  "B": "warfare:blueprint_helmets",
+  "A": "minecraft:glass_pane",
+  "I": "minecraft:iron_ingot",
+  "K": "minecraft:charcoal"
+ },
+ "pattern": [
+  "LBL",
+  "AIA",
+  " K "
+ ],
+ "result": {
+  "id": "warfare:gas_mask",
+  "count": 1
+ }
+}

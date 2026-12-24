@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "A": "minecraft:glass_pane",
+  "R": "minecraft:redstone",
+  "1": "warfare:combat_helmet",
+  "B": "warfare:blueprint_helmets"
+ },
+ "pattern": [
+  "ARA",
+  " 1 ",
+  " B "
+ ],
+ "result": {
+  "id": "warfare:nvg_helmet",
+  "count": 1
+ }
+}

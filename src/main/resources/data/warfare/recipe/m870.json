@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "B": "warfare:blueprint_m870",
+  "P": "#minecraft:planks"
+ },
+ "pattern": [
+  "III",
+  "IBP",
+  "  P"
+ ],
+ "result": {
+  "id": "warfare:m870",
+  "count": 1
+ }
+}

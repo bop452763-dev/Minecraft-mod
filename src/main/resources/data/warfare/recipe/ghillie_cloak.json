@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "F": "#minecraft:leaves",
+  "B": "warfare:blueprint_armor",
+  "S": "minecraft:string"
+ },
+ "pattern": [
+  "FBF",
+  "FSF",
+  "F F"
+ ],
+ "result": {
+  "id": "warfare:ghillie_cloak",
+  "count": 1
+ }
+}

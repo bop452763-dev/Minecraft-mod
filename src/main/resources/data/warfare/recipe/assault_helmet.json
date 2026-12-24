@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "X": "minecraft:iron_block",
+  "B": "warfare:blueprint_helmets"
+ },
+ "pattern": [
+  "IXI",
+  "IBI"
+ ],
+ "result": {
+  "id": "warfare:assault_helmet",
+  "count": 1
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "P": "#minecraft:planks",
+  "B": "warfare:blueprint_ak74"
+ },
+ "pattern": [
+  "III",
+  "PBP",
+  " I "
+ ],
+ "result": {
+  "id": "warfare:ak74",
+  "count": 1
+ }
+}
