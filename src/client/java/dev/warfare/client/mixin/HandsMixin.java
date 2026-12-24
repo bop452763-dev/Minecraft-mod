@@ -50,9 +50,9 @@ public class HandsMixin {
 		pose.translate(0f, 0.015f * kick * (1f - aim * 0.7f), 0.09f * kick);
 		// Rotations turn around the place where the gun is held.
 		pose.translate(0.56f, -0.52f, -0.72f);
-		pose.mulPose(Axis.XP.rotationDegrees(kick * (5f - 3.5f * aim) + reload * 14f));
-		pose.mulPose(Axis.ZP.rotationDegrees(reload * 28f));
-		pose.mulPose(Axis.YP.rotationDegrees(reload * 10f));
+		pose.rotateDegrees(Axis.XP, kick * (5f - 3.5f * aim) + reload * 14f);
+		pose.rotateDegrees(Axis.ZP, reload * 28f);
+		pose.rotateDegrees(Axis.YP, reload * 10f);
 		pose.translate(-0.56f, 0.52f + reload * 0.04f, 0.72f);
 		original.call(player, hands, partial, pitch, hand, 0f, stack, equip, pose, collector, light);
 		pose.popPose();

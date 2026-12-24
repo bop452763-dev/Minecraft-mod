@@ -35,9 +35,9 @@ public final class GunController {
 	public static void init() {
 		KeyMapping.Category category = KeyMapping.Category.register(Warfare.id("warfare"));
 		reloadKey = KeyMappingHelper.registerKeyMapping(
-				new KeyMapping("key.warfare.reload", InputConstants.Type.KEYSYM, InputConstants.KEY_R, category));
+				new KeyMapping("key.warfare.reload", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, category));
 		nightVisionKey = KeyMappingHelper.registerKeyMapping(
-				new KeyMapping("key.warfare.night_vision", InputConstants.Type.KEYSYM, InputConstants.KEY_V, category));
+				new KeyMapping("key.warfare.night_vision", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, category));
 		// With a gun in hand the left button shoots instead of punching or mining.
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> player.getMainHandItem().getItem() instanceof GunItem);
 		ClientTickEvents.END_CLIENT_TICK.register(GunController::tick);
