@@ -8,13 +8,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.phys.Vec3;
 
 public final class Payloads {
-	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
+	private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> channel(String name) {
 		return new CustomPacketPayload.Type<>(Warfare.id(name));
 	}
 
 	/** Client to server: pull the trigger once. */
 	public record Fire(boolean aiming) implements CustomPacketPayload {
-		public static final CustomPacketPayload.Type<Fire> TYPE = type("fire");
+		public static final CustomPacketPayload.Type<Fire> TYPE = channel("fire");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Fire> CODEC = StreamCodec.of(
 				(buf, p) -> buf.writeBoolean(p.aiming), buf -> new Fire(buf.readBoolean()));
 
@@ -28,7 +28,7 @@ public final class Payloads {
 	public record Action(int action) implements CustomPacketPayload {
 		public static final int RELOAD = 0;
 		public static final int NIGHT_VISION = 1;
-		public static final CustomPacketPayload.Type<Action> TYPE = type("action");
+		public static final CustomPacketPayload.Type<Action> TYPE = channel("action");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.of(
 				(buf, p) -> buf.writeVarInt(p.action), buf -> new Action(buf.readVarInt()));
 
@@ -40,7 +40,7 @@ public final class Payloads {
 
 	/** Server to client: a muzzle flash of some shooter. */
 	public record Muzzle(int shooter, Vec3 pos) implements CustomPacketPayload {
-		public static final CustomPacketPayload.Type<Muzzle> TYPE = type("muzzle");
+		public static final CustomPacketPayload.Type<Muzzle> TYPE = channel("muzzle");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Muzzle> CODEC = StreamCodec.of(
 				(buf, p) -> {
 					buf.writeVarInt(p.shooter);
@@ -55,7 +55,7 @@ public final class Payloads {
 
 	/** Server to client: where a bullet ended. A zero normal means it hit nothing. */
 	public record Impact(Vec3 from, Vec3 to, Vec3 normal, BlockPos block, boolean flesh) implements CustomPacketPayload {
-		public static final CustomPacketPayload.Type<Impact> TYPE = type("impact");
+		public static final CustomPacketPayload.Type<Impact> TYPE = channel("impact");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Impact> CODEC = StreamCodec.of(
 				(buf, p) -> {
 					Vec3.STREAM_CODEC.encode(buf, p.from);

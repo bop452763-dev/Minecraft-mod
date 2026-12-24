@@ -34,7 +34,7 @@ public final class Blast {
 			living.hurtServer(level, Combat.source(level, Combat.SHRAPNEL, attacker), damage);
 			Vec3 push = body.subtract(center).normalize().scale(0.8 * (1.0 - distance / (radius + 1)));
 			living.push(push.x, push.y * 0.5 + 0.1, push.z);
-			living.hurtMarked = true;
+			living.syncVelocity = true;
 		}
 	}
 }
