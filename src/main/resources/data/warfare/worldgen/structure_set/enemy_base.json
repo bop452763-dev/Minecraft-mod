@@ -1,0 +1,18 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 48,
+  "separation": 20,
+  "salt": 1946202,
+  "exclusion_zone": {
+   "other_set": "minecraft:villages",
+   "chunk_count": 8
+  }
+ },
+ "structures": [
+  {
+   "structure": "warfare:enemy_base",
+   "weight": 1
+  }
+ ]
+}

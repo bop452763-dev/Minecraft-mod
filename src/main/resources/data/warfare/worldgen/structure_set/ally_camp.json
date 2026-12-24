@@ -1,0 +1,18 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 32,
+  "separation": 12,
+  "salt": 1946203,
+  "exclusion_zone": {
+   "other_set": "minecraft:villages",
+   "chunk_count": 8
+  }
+ },
+ "structures": [
+  {
+   "structure": "warfare:ally_camp",
+   "weight": 1
+  }
+ ]
+}

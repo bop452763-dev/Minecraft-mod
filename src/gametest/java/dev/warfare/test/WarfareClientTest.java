@@ -1,0 +1,256 @@
+package dev.warfare.test;
+
+import dev.warfare.client.BlueprintScreen;
+import dev.warfare.client.GunController;
+import dev.warfare.item.GunSpec;
+import dev.warfare.registry.ModItems;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
+
+public class WarfareClientTest implements FabricClientGameTest {
+	private final List<String> failures = new ArrayList<>();
+
+	private void check(boolean ok, String what) {
+		System.out.println("[warfare-test] " + (ok ? "PASS " : "FAIL ") + what);
+		if (!ok) this.failures.add(what);
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			TestServerContext server = world.getServer();
+			server.runCommand("time set noon");
+			server.runCommand("gamemode creative @p");
+			server.runCommand("difficulty normal");
+
+			this.data(server);
+			this.guns(context, world, server);
+			this.shooting(context, world, server);
+			this.grenades(context, world, server);
+			this.soldiers(context, world, server);
+			this.gear(context, world, server);
+			this.structures(context, world, server);
+		}
+		if (!this.failures.isEmpty()) throw new AssertionError("Failed checks: " + this.failures);
+	}
+
+	/** Recipes, loot tables and structures are loaded from the data pack. */
+	private void data(TestServerContext server) {
+		long recipes = server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream()
+				.filter(r -> r.id().identifier().getNamespace().equals("warfare")).count());
+		this.check(recipes == 40, "recipes loaded: " + recipes);
+		int structures = server.computeOnServer(s -> (int) s.registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet()
+				.stream().filter(k -> k.getNamespace().equals("warfare")).count());
+		this.check(structures == 4, "structures registered: " + structures);
+		for (String table : List.of("outpost", "camp", "armory", "bunker")) {
+			boolean found = server.computeOnServer(s -> s.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE)
+					.listElementIds().anyMatch(k -> k.identifier().toString().equals("warfare:chests/" + table)));
+			this.check(found, "loot table " + table);
+		}
+	}
+
+	private void guns(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("tp @p 0 -60 0 0 0");
+		for (GunSpec spec : GunSpec.values()) {
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=" + spec.magazine + "]");
+			context.waitTicks(12);
+			context.takeScreenshot("gun_" + spec.id + "_hip");
+			context.runOnClient(c -> GunController.forceAim = true);
+			context.waitTicks(8);
+			context.takeScreenshot("gun_" + spec.id + "_aim");
+			context.runOnClient(c -> GunController.forceAim = false);
+			context.waitTicks(4);
+		}
+		// Reload stages of the rifle.
+		server.runCommand("gamemode survival @p");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:ak74[warfare:ammo=2]");
+		server.runCommand("give @p warfare:ammo_762x39 64");
+		context.waitTicks(10);
+		context.getInput().pressKey(GunController.reloadKey);
+		context.waitTicks(16);
+		context.takeScreenshot("reload_1");
+		context.waitTicks(16);
+		context.takeScreenshot("reload_2");
+		context.waitTicks(10);
+		context.takeScreenshot("reload_3");
+		context.waitTicks(20);
+		int ammo = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getMainHandItem()
+				.getOrDefault(dev.warfare.registry.ModComponents.AMMO, 0));
+		this.check(ammo == 30, "reload filled the magazine: " + ammo);
+	}
+
+	private void shooting(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode creative @p");
+		server.runCommand("fill -4 -60 6 -1 -57 6 minecraft:oak_planks");
+		server.runCommand("fill 0 -60 6 2 -57 6 minecraft:stone");
+		server.runCommand("fill 3 -60 6 5 -57 6 minecraft:glass");
+		server.runCommand("tp @p 0.5 -60 1.5 0 0");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:ak74[warfare:ammo=30]");
+		context.waitTicks(20);
+		context.getInput().holdMouse(0);
+		context.waitTicks(3);
+		context.takeScreenshot("shooting_flash");
+		context.waitTicks(40);
+		context.takeScreenshot("shooting_smoke");
+		context.getInput().releaseMouse(0);
+		context.waitTicks(10);
+		int left = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getMainHandItem()
+				.getOrDefault(dev.warfare.registry.ModComponents.AMMO, 0));
+		this.check(left < 20, "holding the left button fires: ammo left " + left);
+		server.runCommand("tp @p 0.5 -60 3.5 25 5");
+		context.waitTicks(10);
+		context.takeScreenshot("bullet_holes");
+		server.runCommand("fill -4 -60 6 5 -57 6 minecraft:air");
+	}
+
+	private void grenades(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("tp @p 0.5 -60 0.5 0 5");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:smoke_grenade 4");
+		context.waitTicks(10);
+		context.takeScreenshot("grenade_in_hand");
+		context.getInput().pressMouse(1);
+		context.waitTicks(120);
+		context.takeScreenshot("smoke");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:molotov 4");
+		server.runCommand("tp @p 20.5 -60 0.5 0 20");
+		context.waitTicks(10);
+		context.getInput().pressMouse(1);
+		context.waitTicks(30);
+		context.takeScreenshot("molotov");
+		server.runCommand("fill 12 -61 -4 28 -55 14 minecraft:air replace minecraft:fire");
+
+		// Tripwire across the player's view: two clicks on the floor.
+		server.runCommand("tp @p 40.5 -60 0.5 0 0");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:tripwire_kit 2");
+		context.waitTicks(10);
+		context.getInput().lookAt(new net.minecraft.core.BlockPos(38, -61, 3));
+		context.waitTicks(3);
+		context.getInput().pressMouse(1);
+		context.waitTicks(5);
+		context.getInput().lookAt(new net.minecraft.core.BlockPos(43, -61, 3));
+		context.waitTicks(3);
+		context.takeScreenshot("tripwire_length_hint");
+		context.getInput().pressMouse(1);
+		context.waitTicks(10);
+		context.getInput().lookAt(0, 30);
+		context.waitTicks(3);
+		context.takeScreenshot("tripwire");
+		int wires = server.computeOnServer(s -> s.overworld().getEntities(dev.warfare.registry.ModEntities.TRIPWIRE, e -> true).size());
+		this.check(wires == 1, "tripwire placed: " + wires);
+		server.runCommand("summon minecraft:pig 40.5 -60 3.5");
+		context.waitTicks(60);
+		wires = server.computeOnServer(s -> s.overworld().getEntities(dev.warfare.registry.ModEntities.TRIPWIRE, e -> true).size());
+		this.check(wires == 0, "tripwire explodes when crossed: left " + wires);
+	}
+
+	private void soldiers(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("tp @p 60.5 -60 0.5 0 8");
+		int i = 0;
+		for (String side : List.of("ally", "enemy")) {
+			for (String role : List.of("rifleman", "assault", "gunner", "sniper")) {
+				server.runCommand("summon warfare:" + side + "_" + role + " " + (57 + i) + " -60 6 {NoAI:1b,Rotation:[180f,0f]}");
+				i++;
+			}
+		}
+		context.waitTicks(30);
+		context.takeScreenshot("soldiers");
+		server.runCommand("kill @e[type=!minecraft:player]");
+
+		// A firefight between the sides; the player watches.
+		server.runCommand("summon warfare:ally_rifleman 54 -60 14 {PersistenceRequired:1b}");
+		server.runCommand("summon warfare:enemy_rifleman 68 -60 14 {PersistenceRequired:1b}");
+		context.waitTicks(50);
+		context.takeScreenshot("firefight");
+		context.waitTicks(100);
+		int alive = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(dev.warfare.entity.SoldierEntity.class,
+				new AABB(30, -64, -20, 90, -40, 40), e -> e.isAlive() && e.getHealth() >= e.getMaxHealth()).size());
+		this.check(alive < 2, "soldiers of different sides fight: unhurt " + alive);
+		server.runCommand("kill @e[type=!minecraft:player]");
+
+		// Blueprints drop from about 15% of soldiers killed by a player.
+		int drops = server.computeOnServer(s -> {
+			var level = s.overworld();
+			var player = s.getPlayerList().getPlayers().getFirst();
+			var type = dev.warfare.registry.ModEntities.SOLDIERS.get(dev.warfare.entity.SoldierRole.ENEMY_RIFLEMAN);
+			for (int k = 0; k < 200; k++) {
+				var soldier = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				soldier.setPos(100.5, -60, 100.5);
+				level.addFreshEntity(soldier);
+				soldier.hurtServer(level, level.damageSources().playerAttack(player), 1000f);
+			}
+			return level.getEntitiesOfClass(ItemEntity.class, new AABB(90, -64, 90, 112, -40, 112),
+					e -> ModItems.BLUEPRINTS.contains(e.getItem().getItem())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+		});
+		this.check(drops >= 12 && drops <= 50, "blueprints from 200 kills: " + drops);
+		server.runCommand("kill @e[type=!minecraft:player]");
+	}
+
+	private void gear(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("tp @p 80.5 -60 0.5 0 0");
+		server.runCommand("item replace entity @p armor.head with warfare:nvg_helmet");
+		server.runCommand("item replace entity @p armor.chest with warfare:plate_carrier");
+		server.runCommand("item replace entity @p armor.legs with warfare:camo_pants");
+		server.runCommand("item replace entity @p armor.feet with warfare:tactical_boots");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:m4a1[warfare:ammo=30]");
+		context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(20);
+		context.takeScreenshot("gear_third_person");
+		context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		server.runCommand("time set midnight");
+		context.waitTicks(10);
+		context.takeScreenshot("night_without_nvg");
+		context.getInput().pressKey(GunController.nightVisionKey);
+		context.waitTicks(20);
+		context.takeScreenshot("night_with_nvg");
+		boolean vision = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst()
+				.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION));
+		this.check(vision, "night vision key works");
+		context.getInput().pressKey(GunController.nightVisionKey);
+		server.runCommand("time set noon");
+		server.runCommand("item replace entity @p armor.head with minecraft:air");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:frag_grenade");
+		context.waitTicks(10);
+		context.takeScreenshot("hint_grenade");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:blueprint_explosives");
+		context.waitTicks(10);
+		context.takeScreenshot("hint_blueprint");
+		context.setScreen(() -> new BlueprintScreen("explosives"));
+		context.waitTicks(5);
+		context.takeScreenshot("blueprint_screen");
+		context.setScreen(() -> null);
+		boolean head = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst()
+				.getItemBySlot(EquipmentSlot.CHEST).getItem() == ModItems.PLATE_CARRIER);
+		this.check(head, "equipment worn");
+		this.check(BuiltInRegistries.ITEM.keySet().stream().anyMatch(k -> k.getNamespace().equals("warfare")), "items registered");
+	}
+
+	private void structures(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		int x = 200;
+		for (String name : List.of("enemy_outpost", "enemy_base", "ally_camp")) {
+			server.runCommand("kill @e[type=!minecraft:player]");
+			server.runCommand("gamemode spectator @p");
+			server.runCommand("tp @p " + x + " -40 -10 0 40");
+			context.waitTicks(40);
+			server.runCommand("place structure warfare:" + name + " " + x + " -60 10");
+			context.waitTicks(40);
+			int centre = x;
+			int soldiers = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(dev.warfare.entity.SoldierEntity.class,
+					new AABB(centre - 50, -64, -40, centre + 50, -20, 60), e -> true).size());
+			this.check(soldiers >= 4, name + " placed with soldiers: " + soldiers);
+			context.takeScreenshot("structure_" + name);
+			x += 120;
+		}
+		server.runCommand("kill @e[type=!minecraft:player]");
+	}
+}

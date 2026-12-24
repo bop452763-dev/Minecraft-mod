@@ -1,0 +1,14 @@
+{
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 20,
+  "separation": 7,
+  "salt": 1946204
+ },
+ "structures": [
+  {
+   "structure": "warfare:bunker",
+   "weight": 1
+  }
+ ]
+}

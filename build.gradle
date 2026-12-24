@@ -40,3 +40,14 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+// Automated in-game test: starts the real client, plays through a scenario and takes screenshots.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "warfare-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = false
+	}
+}
