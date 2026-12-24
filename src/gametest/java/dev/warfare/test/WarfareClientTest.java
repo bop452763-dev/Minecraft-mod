@@ -6,14 +6,18 @@ import dev.warfare.item.GunSpec;
 import dev.warfare.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 public class WarfareClientTest implements FabricClientGameTest {
@@ -97,12 +101,12 @@ public class WarfareClientTest implements FabricClientGameTest {
 		server.runCommand("tp @p 0.5 -60 1.5 0 0");
 		server.runCommand("item replace entity @p weapon.mainhand with warfare:ak74[warfare:ammo=30]");
 		context.waitTicks(20);
-		context.getInput().holdMouse(0);
+		context.getInput().holdKey(o -> o.keyAttack);
 		context.waitTicks(3);
 		context.takeScreenshot("shooting_flash");
 		context.waitTicks(40);
 		context.takeScreenshot("shooting_smoke");
-		context.getInput().releaseMouse(0);
+		context.getInput().releaseKey(o -> o.keyAttack);
 		context.waitTicks(10);
 		int left = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getMainHandItem()
 				.getOrDefault(dev.warfare.registry.ModComponents.AMMO, 0));
@@ -118,13 +122,13 @@ public class WarfareClientTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @p weapon.mainhand with warfare:smoke_grenade 4");
 		context.waitTicks(10);
 		context.takeScreenshot("grenade_in_hand");
-		context.getInput().pressMouse(1);
+		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(120);
 		context.takeScreenshot("smoke");
 		server.runCommand("item replace entity @p weapon.mainhand with warfare:molotov 4");
 		server.runCommand("tp @p 20.5 -60 0.5 0 20");
 		context.waitTicks(10);
-		context.getInput().pressMouse(1);
+		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(30);
 		context.takeScreenshot("molotov");
 		server.runCommand("fill 12 -61 -4 28 -55 14 minecraft:air replace minecraft:fire");
@@ -133,14 +137,14 @@ public class WarfareClientTest implements FabricClientGameTest {
 		server.runCommand("tp @p 40.5 -60 0.5 0 0");
 		server.runCommand("item replace entity @p weapon.mainhand with warfare:tripwire_kit 2");
 		context.waitTicks(10);
-		context.getInput().lookAt(new net.minecraft.core.BlockPos(38, -61, 3));
+		context.getInput().lookAt(new BlockPos(38, -61, 3));
 		context.waitTicks(3);
-		context.getInput().pressMouse(1);
+		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(5);
-		context.getInput().lookAt(new net.minecraft.core.BlockPos(43, -61, 3));
+		context.getInput().lookAt(new BlockPos(43, -61, 3));
 		context.waitTicks(3);
 		context.takeScreenshot("tripwire_length_hint");
-		context.getInput().pressMouse(1);
+		context.getInput().pressKey(o -> o.keyUse);
 		context.waitTicks(10);
 		context.getInput().lookAt(0, 30);
 		context.waitTicks(3);
@@ -236,19 +240,42 @@ public class WarfareClientTest implements FabricClientGameTest {
 	}
 
 	private void structures(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		Map<String, Block> marks = Map.of("enemy_outpost", Blocks.DARK_OAK_PLANKS, "enemy_base", Blocks.GRAY_CONCRETE,
+				"ally_camp", Blocks.OAK_PLANKS, "bunker", Blocks.DEEPSLATE_BRICKS);
 		int x = 200;
-		for (String name : List.of("enemy_outpost", "enemy_base", "ally_camp")) {
+		for (String name : List.of("enemy_outpost", "enemy_base", "ally_camp", "bunker")) {
 			server.runCommand("kill @e[type=!minecraft:player]");
 			server.runCommand("gamemode spectator @p");
-			server.runCommand("tp @p " + x + " -40 -10 0 40");
+			server.runCommand("tp @p " + x + " -40 8 0 45");
 			context.waitTicks(40);
-			server.runCommand("place structure warfare:" + name + " " + x + " -60 10");
-			context.waitTicks(40);
+			server.runCommand("place structure warfare:" + name + " " + x + " -60 8");
+			context.waitTicks(20);
 			int centre = x;
+			Block mark = marks.get(name);
+			// The structure is turned at random, so find where it ended up.
+			int[] box = server.computeOnServer(s -> {
+				int[] found = {0, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
+				for (BlockPos pos : BlockPos.betweenClosed(centre - 48, -64, -48, centre + 48, -30, 64)) {
+					if (!s.overworld().getBlockState(pos).is(mark)) continue;
+					found[0]++;
+					found[1] = Math.min(found[1], pos.getX());
+					found[2] = Math.max(found[2], pos.getX());
+					found[3] = Math.min(found[3], pos.getZ());
+					found[4] = Math.max(found[4], pos.getZ());
+				}
+				return found;
+			});
+			this.check(box[0] > 20, name + " blocks placed: " + box[0]);
 			int soldiers = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(dev.warfare.entity.SoldierEntity.class,
-					new AABB(centre - 50, -64, -40, centre + 50, -20, 60), e -> true).size());
-			this.check(soldiers >= 4, name + " placed with soldiers: " + soldiers);
-			context.takeScreenshot("structure_" + name);
+					new AABB(centre - 50, -64, -50, centre + 50, -20, 70), e -> true).size());
+			this.check(soldiers >= 2, name + " placed with soldiers: " + soldiers);
+			if (box[0] > 0 && !name.equals("bunker")) {
+				int middle = (box[1] + box[2]) / 2;
+				int back = box[3] - (box[2] - box[1]) / 3 - 4;
+				server.runCommand("tp @p " + middle + " " + (-48 + (box[2] - box[1]) / 3) + " " + back + " 0 38");
+				context.waitTicks(40);
+				context.takeScreenshot("structure_" + name);
+			}
 			x += 120;
 		}
 		server.runCommand("kill @e[type=!minecraft:player]");

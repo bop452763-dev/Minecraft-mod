@@ -64,7 +64,7 @@ add("key.warfare.night_vision", "Toggle night vision", "Включить ПНВ"
 
 add("hud.warfare.ammo", "Ammo: %s/%s  |  spare: %s", "Патроны: %s/%s  |  запас: %s")
 add("hint.warfare.gun.auto", "[%s] hold - automatic fire", "[%s] держать — огонь очередями")
-add("hint.warfare.gun.semi", "[%s] - shot", "[%s] — выстрел")
+add("hint.warfare.gun.semi", "[%s] - fire", "[%s] — выстрел")
 add("hint.warfare.gun.aim", "[%s] hold - aim", "[%s] держать — прицелиться")
 add("hint.warfare.gun.reload", "[%s] - reload", "[%s] — перезарядить")
 add("hint.warfare.gun.ammo", "Uses: %s", "Нужны: %s")

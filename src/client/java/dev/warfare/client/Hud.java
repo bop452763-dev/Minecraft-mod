@@ -19,6 +19,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
@@ -82,7 +83,7 @@ public final class Hud {
 	private static void panel(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
-		if (player == null || client.gui.screen() != null) return;
+		if (player == null || player.isSpectator() || client.gui.screen() != null) return;
 		ItemStack stack = player.getMainHandItem();
 		if (!isOurs(stack)) stack = player.getOffhandItem();
 		if (!isOurs(stack)) return;
@@ -105,19 +106,9 @@ public final class Hud {
 					.withStyle(GunItem.ammo(stack) == 0 ? ChatFormatting.RED : ChatFormatting.WHITE));
 		}
 
-		int width = 0;
-		for (Component line : lines) width = Math.max(width, font.width(line));
-		int screenWidth = graphics.guiWidth();
-		// Keep clear of the hotbar on narrow windows.
-		int bottom = graphics.guiHeight() - (width + 12 > screenWidth / 2 - 95 ? 52 : 6);
-		int left = screenWidth - width - 10;
-		int top = bottom - lines.size() * 10 - 6;
-		graphics.fill(left, top, screenWidth - 4, bottom, 0x90000000);
-		graphics.fill(left, top, left + 2, bottom, 0xFF6B7F3A);
-		for (int i = 0; i < lines.size(); i++) {
-			graphics.text(font, lines.get(i), left + 5, top + 4 + i * 10, 0xFFFFFFFF, true);
-		}
+		drawPanel(graphics, font, lines);
 
+		int screenWidth = graphics.guiWidth();
 		if (gun != null && GunItem.reloadLeft(stack) > 0) {
 			float progress = 1f - (float) GunItem.reloadLeft(stack) / gun.reload;
 			int cx = screenWidth / 2;
@@ -125,6 +116,31 @@ public final class Hud {
 			graphics.fill(cx - 31, cy - 1, cx + 31, cy + 4, 0xA0000000);
 			graphics.fill(cx - 30, cy, cx - 30 + (int) (60 * progress), cy + 3, 0xFFE0C040);
 		}
+	}
+
+	/** A small box in the lower right corner; long lines wrap so it never covers the hotbar. */
+	private static void drawPanel(GuiGraphicsExtractor graphics, Font font, List<Component> lines) {
+		float scale = 0.75f;
+		int screenWidth = (int) (graphics.guiWidth() / scale);
+		int screenHeight = (int) (graphics.guiHeight() / scale);
+		int room = (int) ((graphics.guiWidth() / 2 - 91 - 6) / scale) - 9;
+		List<FormattedCharSequence> rows = new ArrayList<>();
+		for (Component line : lines) rows.addAll(font.split(line, Math.max(100, room)));
+		int width = 0;
+		for (FormattedCharSequence row : rows) width = Math.max(width, font.width(row));
+
+		var pose = graphics.pose();
+		pose.pushMatrix();
+		pose.scale(scale, scale);
+		int bottom = screenHeight - 3;
+		int left = screenWidth - width - 9;
+		int top = bottom - rows.size() * 10 - 5;
+		graphics.fill(left, top, screenWidth - 2, bottom, 0x90000000);
+		graphics.fill(left, top, left + 2, bottom, 0xFF6B7F3A);
+		for (int i = 0; i < rows.size(); i++) {
+			graphics.text(font, rows.get(i), left + 5, top + 4 + i * 10, 0xFFFFFFFF, true);
+		}
+		pose.popMatrix();
 	}
 
 	private static boolean isOurs(ItemStack stack) {

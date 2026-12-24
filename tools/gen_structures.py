@@ -107,8 +107,8 @@ class Build:
             key = (block, tuple(sorted(props.items())))
             if key not in index:
                 index[key] = len(palette)
-                entry = {"Name": block}
-                if props: entry["Properties"] = {k: str(v) for k, v in sorted(props.items())}
+                entry = {"id": block}  # 26.3 names; older versions used "Name"/"Properties"
+                if props: entry["properties"] = {k: str(v) for k, v in sorted(props.items())}
                 palette.append(entry)
             out = {"pos": list(pos), "state": index[key]}
             if nbt: out["nbt"] = nbt
@@ -288,7 +288,7 @@ def worldgen():
             structure["start_height"] = {"type": "minecraft:uniform", "min_inclusive": {"absolute": -30},
                                          "max_inclusive": {"absolute": 30}}
         else:
-            structure["start_height"] = {"absolute": -1}
+            structure["start_height"] = {"absolute": 0}
             structure["project_start_to_heightmap"] = "WORLD_SURFACE_WG"
         dump(structure, DATA, "worldgen/structure/%s.json" % name)
         dump({"elements": [{"element": {"element_type": "minecraft:single_pool_element", "location": "warfare:" + name,

@@ -88,7 +88,7 @@
  "key.warfare.night_vision": "Toggle night vision",
  "hud.warfare.ammo": "Ammo: %s/%s  |  spare: %s",
  "hint.warfare.gun.auto": "[%s] hold - automatic fire",
- "hint.warfare.gun.semi": "[%s] - shot",
+ "hint.warfare.gun.semi": "[%s] - fire",
  "hint.warfare.gun.aim": "[%s] hold - aim",
  "hint.warfare.gun.reload": "[%s] - reload",
  "hint.warfare.gun.ammo": "Uses: %s",
