@@ -240,7 +240,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 	}
 
 	private void structures(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
-		Map<String, Block> marks = Map.of("enemy_outpost", Blocks.DARK_OAK_PLANKS, "enemy_base", Blocks.GRAY_CONCRETE,
+		Map<String, Block> marks = Map.of("enemy_outpost", Blocks.DARK_OAK_PLANKS, "enemy_base", BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:gray_concrete")),
 				"ally_camp", Blocks.OAK_PLANKS, "bunker", Blocks.DEEPSLATE_BRICKS);
 		int x = 200;
 		for (String name : List.of("enemy_outpost", "enemy_base", "ally_camp", "bunker")) {
