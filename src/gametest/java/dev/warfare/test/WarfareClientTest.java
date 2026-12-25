@@ -151,10 +151,46 @@ public class WarfareClientTest implements FabricClientGameTest {
 		context.takeScreenshot("tripwire");
 		int wires = server.computeOnServer(s -> s.overworld().getEntities(dev.warfare.registry.ModEntities.TRIPWIRE, e -> true).size());
 		this.check(wires == 1, "tripwire placed: " + wires);
-		server.runCommand("summon minecraft:pig 40.5 -60 3.5");
+		double[] middle = server.computeOnServer(s -> {
+			var wire = s.overworld().getEntities(dev.warfare.registry.ModEntities.TRIPWIRE, e -> true).getFirst();
+			return new double[] {wire.getX() + wire.end().x() / 2, wire.getZ() + wire.end().z() / 2};
+		});
+		server.runCommand("summon minecraft:pig " + middle[0] + " -60 " + middle[1] + " {NoAI:1b}");
 		context.waitTicks(60);
 		wires = server.computeOnServer(s -> s.overworld().getEntities(dev.warfare.registry.ModEntities.TRIPWIRE, e -> true).size());
 		this.check(wires == 0, "tripwire explodes when crossed: left " + wires);
+
+		// In survival the string is taken from the inventory, more for a longer wire.
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("clear @p");
+		server.runCommand("gamemode survival @p");
+		server.runCommand("tp @p 40.5 -60 -39.5 0 0");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:tripwire_kit 1");
+		server.runCommand("give @p minecraft:string 64");
+		int[] used = new int[2];
+		for (int attempt = 0; attempt < 2; attempt++) {
+			int half = attempt == 0 ? 1 : 3;
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:tripwire_kit 1");
+			context.waitTicks(10);
+			int before = strings(server);
+			context.getInput().lookAt(new BlockPos(40 - half, -61, -36));
+			context.waitTicks(3);
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitTicks(8);
+			context.getInput().lookAt(new BlockPos(40 + half, -61, -36));
+			context.waitTicks(3);
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitTicks(8);
+			used[attempt] = before - strings(server);
+		}
+		this.check(used[0] >= 2 && used[1] > used[0], "longer tripwire takes more string: " + used[0] + " then " + used[1]);
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("gamemode creative @p");
+	}
+
+	private static int strings(TestServerContext server) {
+		return server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory()
+				.countItem(net.minecraft.world.item.Items.STRING));
 	}
 
 	private void soldiers(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
@@ -253,26 +289,33 @@ public class WarfareClientTest implements FabricClientGameTest {
 			int centre = x;
 			Block mark = marks.get(name);
 			// The structure is turned at random, so find where it ended up.
-			int[] box = server.computeOnServer(s -> {
-				int[] found = {0, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
-				for (BlockPos pos : BlockPos.betweenClosed(centre - 48, -64, -48, centre + 48, -30, 64)) {
-					if (!s.overworld().getBlockState(pos).is(mark)) continue;
-					found[0]++;
-					found[1] = Math.min(found[1], pos.getX());
-					found[2] = Math.max(found[2], pos.getX());
-					found[3] = Math.min(found[3], pos.getZ());
-					found[4] = Math.max(found[4], pos.getZ());
+			int placed = server.computeOnServer(s -> {
+				int found = 0;
+				for (BlockPos pos : BlockPos.betweenClosed(centre - 48, -64, -48, centre + 48, 40, 64)) {
+					if (s.overworld().getBlockState(pos).is(mark)) found++;
 				}
 				return found;
 			});
-			this.check(box[0] > 20, name + " blocks placed: " + box[0]);
+			this.check(placed > 20, name + " blocks placed: " + placed);
 			int soldiers = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(dev.warfare.entity.SoldierEntity.class,
-					new AABB(centre - 50, -64, -50, centre + 50, -20, 70), e -> true).size());
+					new AABB(centre - 50, -64, -50, centre + 50, 45, 70), e -> true).size());
 			this.check(soldiers >= 2, name + " placed with soldiers: " + soldiers);
-			if (box[0] > 0 && !name.equals("bunker")) {
-				int middle = (box[1] + box[2]) / 2;
-				int back = box[3] - (box[2] - box[1]) / 3 - 4;
-				server.runCommand("tp @p " + middle + " " + (-48 + (box[2] - box[1]) / 3) + " " + back + " 0 38");
+			if (placed > 0 && !name.equals("bunker")) {
+				// The structure is turned at random: everything above the flat ground belongs to it.
+				int[] box = server.computeOnServer(s -> {
+					int[] found = {Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
+					for (BlockPos pos : BlockPos.betweenClosed(centre - 48, -60, -48, centre + 48, -45, 64)) {
+						if (s.overworld().getBlockState(pos).isAir()) continue;
+						found[0] = Math.min(found[0], pos.getX());
+						found[1] = Math.max(found[1], pos.getX());
+						found[2] = Math.min(found[2], pos.getZ());
+						found[3] = Math.max(found[3], pos.getZ());
+					}
+					return found;
+				});
+				int size = Math.max(box[1] - box[0], box[3] - box[2]);
+				server.runCommand("tp @p " + (box[0] + box[1]) / 2 + " " + (-50 + size * 2 / 3) + " "
+						+ (box[2] - size / 3 - 4) + " 0 40");
 				context.waitTicks(40);
 				context.takeScreenshot("structure_" + name);
 			}

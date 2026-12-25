@@ -6,6 +6,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 
@@ -27,6 +28,13 @@ public class SmokeParticle extends SingleQuadParticle {
 		this.setColor(shade, shade, shade);
 		this.alpha = 0;
 		this.roll = this.oRoll = this.random.nextFloat() * 6.283f;
+		if (thick) {
+			// A cloud that starts inside the ground would be drawn black, so lift it out.
+			double lifted = y;
+			while (lifted < y + 3 && !level.getBlockState(BlockPos.containing(x, lifted - 0.3, z)).isAir()) lifted += 0.5;
+			this.setPos(x, lifted, z);
+			this.yo = lifted;
+		}
 	}
 
 	@Override

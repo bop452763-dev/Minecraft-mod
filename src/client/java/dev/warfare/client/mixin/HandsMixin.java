@@ -47,13 +47,15 @@ public class HandsMixin {
 		float[] offset = GunModelData.aimOffset(gun.spec);
 		pose.pushPose();
 		pose.translate(offset[0] * aim, offset[1] * aim, offset[2] * aim);
+		// While reloading the gun comes up towards the middle so the magazine can be seen.
+		pose.translate(-0.2f * reload, 0.2f * reload, -0.06f * reload);
 		pose.translate(0f, 0.015f * kick * (1f - aim * 0.7f), 0.09f * kick);
 		// Rotations turn around the place where the gun is held.
 		pose.translate(0.56f, -0.52f, -0.72f);
-		pose.rotateDegrees(Axis.XP, kick * (5f - 3.5f * aim) + reload * 14f);
-		pose.rotateDegrees(Axis.ZP, reload * 28f);
-		pose.rotateDegrees(Axis.YP, reload * 10f);
-		pose.translate(-0.56f, 0.52f + reload * 0.04f, 0.72f);
+		pose.rotateDegrees(Axis.XP, kick * (5f - 3.5f * aim) + reload * 8f);
+		pose.rotateDegrees(Axis.ZP, reload * -22f);
+		pose.rotateDegrees(Axis.YP, reload * 14f);
+		pose.translate(-0.56f, 0.52f, 0.72f);
 		original.call(player, hands, partial, pitch, hand, 0f, stack, equip, pose, collector, light);
 		pose.popPose();
 	}

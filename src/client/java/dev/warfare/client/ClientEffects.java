@@ -25,7 +25,7 @@ public final class ClientEffects {
 			pos = dev.warfare.combat.Ballistics.muzzle(client.player.getEyePosition(), look, aiming).add(look.scale(0.25));
 		}
 		level.addParticle(ModParticles.MUZZLE_FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
-		level.addParticle(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 0, 0.02, 0);
+		level.addParticle(ModParticles.GUN_SMOKE, pos.x, pos.y, pos.z, 0, 0, 0);
 	}
 
 	public static void impact(Payloads.Impact payload) {
@@ -69,6 +69,6 @@ public final class ClientEffects {
 						normal.y * 0.4 + random.nextGaussian() * 0.25, normal.z * 0.4 + random.nextGaussian() * 0.25);
 			}
 		}
-		level.addParticle(ParticleTypes.SMOKE, out.x, out.y, out.z, normal.x * 0.02, normal.y * 0.02 + 0.01, normal.z * 0.02);
+		level.addParticle(ModParticles.GUN_SMOKE, out.x, out.y, out.z, normal.x * 0.02, 0, normal.z * 0.02);
 	}
 }
