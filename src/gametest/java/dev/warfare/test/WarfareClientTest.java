@@ -1,9 +1,14 @@
 package dev.warfare.test;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.warfare.client.BlueprintScreen;
 import dev.warfare.client.GunController;
 import dev.warfare.item.GunSpec;
 import dev.warfare.registry.ModItems;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,8 +19,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -44,6 +53,11 @@ public class WarfareClientTest implements FabricClientGameTest {
 			this.soldiers(context, world, server);
 			this.gear(context, world, server);
 			this.structures(context, world, server);
+			this.crafting(server);
+			this.loot(context, server);
+			this.damage(context, server);
+			this.sides(context, server);
+			this.russian(context, server);
 		}
 		if (!this.failures.isEmpty()) throw new AssertionError("Failed checks: " + this.failures);
 	}
@@ -61,6 +75,166 @@ public class WarfareClientTest implements FabricClientGameTest {
 					.listElementIds().anyMatch(k -> k.identifier().toString().equals("warfare:chests/" + table)));
 			this.check(found, "loot table " + table);
 		}
+	}
+
+	/** Every recipe can really be crafted, and the blueprint stays in the grid. */
+	private void crafting(TestServerContext server) {
+		String[] names = {"aa12", "ak74", "ammo_12g", "ammo_338", "ammo_40mm", "ammo_50ae", "ammo_50bmg", "ammo_556", "ammo_762x39", "ammo_762x51", "ammo_9mm", "ammo_rocket", "assault_helmet", "aug", "awp", "camo_pants", "combat_helmet", "deagle", "frag_grenade", "gas_mask", "ghillie_cloak", "glock17", "juggernaut_vest", "m249", "m32", "m4a1", "m82", "m870", "molotov", "mp5", "nvg_helmet", "p90", "plate_carrier", "rpg7", "scar", "smoke_grenade", "svd", "tactical_boots", "tripwire_kit", "uzi"};
+		for (String name : names) {
+			String problem = server.computeOnServer(s -> {
+				JsonObject json;
+				try (var in = WarfareClientTest.class.getResourceAsStream("/data/warfare/recipe/" + name + ".json")) {
+					json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+				} catch (IOException e) {
+					return e.toString();
+				}
+				List<ItemStack> grid = new ArrayList<>();
+				var pattern = json.getAsJsonArray("pattern");
+				int width = pattern.get(0).getAsString().length();
+				for (var row : pattern) {
+					for (char key : row.getAsString().toCharArray()) {
+						if (key == ' ') {
+							grid.add(ItemStack.EMPTY);
+							continue;
+						}
+						String id = json.getAsJsonObject("key").get(String.valueOf(key)).getAsString()
+								.replace("#minecraft:planks", "minecraft:oak_planks")
+								.replace("#minecraft:wool", "minecraft:white_wool")
+								.replace("#minecraft:leaves", "minecraft:oak_leaves");
+						grid.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id))));
+					}
+				}
+				CraftingInput input = CraftingInput.of(width, pattern.size(), grid);
+				var found = s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, s.overworld());
+				if (found.isEmpty()) return "no match";
+				ItemStack result = found.get().value().assemble(input);
+				String wanted = json.getAsJsonObject("result").get("id").getAsString();
+				if (!BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals(wanted)) return "gives " + result;
+				boolean blueprint = grid.stream().anyMatch(i -> ModItems.BLUEPRINTS.contains(i.getItem()));
+				boolean kept = found.get().value().getRemainingItems(input).stream()
+						.anyMatch(i -> ModItems.BLUEPRINTS.contains(i.getItem()));
+				return blueprint && !kept ? "blueprint used up" : "";
+			});
+			if (!problem.isEmpty()) this.check(false, "recipe " + name + ": " + problem);
+		}
+		this.check(true, "crafted recipes: " + names.length);
+	}
+
+	private static int count(TestServerContext server, int x, java.util.function.Predicate<ItemStack> wanted) {
+		return server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class,
+				new AABB(x - 6, -64, 144, x + 6, -40, 156), e -> wanted.test(e.getItem()))
+				.stream().mapToInt(e -> e.getItem().getCount()).sum());
+	}
+
+	/** Blueprints are found in dungeons and mineshafts, never in village chests. */
+	private void loot(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("tp @p 150 -50 150");
+		context.waitTicks(20);
+		for (int i = 0; i < 60; i++) {
+			server.runCommand("loot spawn 150 -60 150 loot minecraft:chests/simple_dungeon");
+			server.runCommand("loot spawn 180 -60 150 loot minecraft:chests/village/village_weaponsmith");
+		}
+		context.waitTicks(5);
+		int dungeon = count(server, 150, i -> ModItems.BLUEPRINTS.contains(i.getItem()));
+		int village = count(server, 180, i -> BuiltInRegistries.ITEM.getKey(i.getItem()).getNamespace().equals("warfare"));
+		this.check(dungeon >= 3, "blueprints in 60 dungeon chests: " + dungeon);
+		this.check(village == 0, "mod items in 60 village chests: " + village);
+		server.runCommand("kill @e[type=minecraft:item]");
+	}
+
+	private static float golemHealth(TestServerContext server) {
+		return server.computeOnServer(s -> {
+			var golems = s.overworld().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+					new AABB(-20, -64, -90, 20, -40, -20),
+					e -> e.isAlive() && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("iron_golem"));
+			return golems.isEmpty() ? 0f : golems.getFirst().getHealth();
+		});
+	}
+
+	/** Every weapon and the frag grenade hurt what they are fired at. */
+	private void damage(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("gamemode creative @p");
+		List<String> harmless = new ArrayList<>();
+		for (GunSpec spec : GunSpec.values()) {
+			server.runCommand("kill @e[type=!minecraft:player]");
+			server.runCommand("tp @p 0.5 -60 -60.5 0 3");
+			server.runCommand("summon minecraft:iron_golem 0.5 -60 -51.5 {NoAI:1b}");
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=" + spec.magazine + "]");
+			context.waitTicks(15);
+			context.getInput().holdKey(o -> o.keyAttack);
+			context.waitTicks(8);
+			context.getInput().releaseKey(o -> o.keyAttack);
+			context.waitTicks(30);
+			float health = golemHealth(server);
+			System.out.println("[warfare-test] " + spec.id + " leaves the golem with " + health);
+			if (health >= 100f) harmless.add(spec.id);
+		}
+		this.check(harmless.isEmpty(), "every gun does damage, harmless: " + harmless);
+
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("tp @p 0.5 -60 -60.5 0 0");
+		server.runCommand("summon minecraft:iron_golem 0.5 -60 -53.5 {NoAI:1b}");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:frag_grenade 2");
+		context.waitTicks(15);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitTicks(100);
+		float health = golemHealth(server);
+		this.check(health < 100f, "frag grenade does damage: golem at " + health);
+		server.runCommand("kill @e[type=!minecraft:player]");
+	}
+
+	private static float playerHealth(TestServerContext server) {
+		return server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth());
+	}
+
+	/** Enemies shoot the player; allies never do, even when hit by the player. */
+	private void sides(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("tp @p 0.5 -60 -100.5 0 0");
+		server.runCommand("clear @p");
+		server.runCommand("gamemode survival @p");
+		server.runCommand("effect give @p minecraft:instant_health 1 10");
+		server.runCommand("summon warfare:ally_rifleman 0.5 -60 -90.5 {PersistenceRequired:1b}");
+		context.waitTicks(10);
+		server.runCommand("damage @e[type=warfare:ally_rifleman,limit=1] 2 minecraft:player_attack by @p");
+		context.waitTicks(100);
+		float health = playerHealth(server);
+		this.check(health >= 20f, "ally does not shoot back at the player: health " + health);
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("summon warfare:enemy_rifleman 0.5 -60 -90.5 {PersistenceRequired:1b,Rotation:[180f,0f]}");
+		context.waitTicks(80);
+		health = playerHealth(server);
+		this.check(health < 20f, "enemy shoots the player: health " + health);
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("gamemode creative @p");
+		server.runCommand("effect give @p minecraft:instant_health 1 10");
+	}
+
+	private void russian(ClientGameTestContext context, TestServerContext server) {
+		context.runOnClient(c -> {
+			c.getLanguageManager().setSelected("ru_ru");
+			c.options.languageCode = "ru_ru";
+			c.reloadResourcePacks();
+		});
+		context.waitTicks(400);
+		server.runCommand("tp @p 0.5 -60 -140.5 0 0");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:ak74[warfare:ammo=30]");
+		context.waitTicks(20);
+		context.takeScreenshot("russian_gun");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:tripwire_kit");
+		context.waitTicks(10);
+		context.takeScreenshot("russian_tripwire");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:nvg_helmet");
+		context.waitTicks(10);
+		context.takeScreenshot("russian_helmet");
+		// Chips flying off a wooden wall.
+		server.runCommand("fill -2 -60 -137 2 -57 -137 minecraft:spruce_planks");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:m870[warfare:ammo=6]");
+		context.waitTicks(20);
+		context.getInput().holdKey(o -> o.keyAttack);
+		context.waitTicks(3);
+		context.takeScreenshot("wood_splinters");
+		context.getInput().releaseKey(o -> o.keyAttack);
 	}
 
 	private void guns(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
