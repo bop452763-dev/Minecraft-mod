@@ -5,7 +5,6 @@ mkdir -p out
 status=$?
 echo "$status" > out/status.txt
 tail -100 out/build.log
-if [ -f tools/probe.sh ]; then bash tools/probe.sh > out/probe.log 2>&1 || true; fi
 [ "$status" = 0 ] || exit "$status"
 cp build/libs/*.jar out/
 

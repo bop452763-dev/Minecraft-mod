@@ -1,1 +1,0 @@
-Camera FirstPersonHandsAndItemsRenderer FirstPersonHandsAndItems FirstPersonHandsAndItemsRenderState Minecraft Hud Gui ItemInHandLayer AvatarRenderer CameraType MouseHandler

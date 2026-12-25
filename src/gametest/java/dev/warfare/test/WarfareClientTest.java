@@ -154,6 +154,8 @@ public class WarfareClientTest implements FabricClientGameTest {
 	/** Every weapon and the frag grenade hurt what they are fired at. */
 	private void damage(ClientGameTestContext context, TestServerContext server) {
 		server.runCommand("gamemode creative @p");
+		// Aimed fire: from the hip the heavy rifles are meant to miss often.
+		context.runOnClient(c -> GunController.forceAim = true);
 		List<String> harmless = new ArrayList<>();
 		for (GunSpec spec : GunSpec.values()) {
 			server.runCommand("kill @e[type=!minecraft:player]");
@@ -170,6 +172,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 			if (health >= 100f) harmless.add(spec.id);
 		}
 		this.check(harmless.isEmpty(), "every gun does damage, harmless: " + harmless);
+		context.runOnClient(c -> GunController.forceAim = false);
 
 		server.runCommand("kill @e[type=!minecraft:player]");
 		server.runCommand("tp @p 0.5 -60 -60.5 0 0");
