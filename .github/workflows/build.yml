@@ -3,7 +3,7 @@ on:
   push:
     branches: ['claude/**', 'main']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -26,8 +26,9 @@ jobs:
         with:
           name: warfare-mod
           path: build/libs/*.jar
-      - name: Publish build report
+      - name: Upload test log and screenshots
         if: always()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: bash tools/ci-report.sh
+        uses: actions/upload-artifact@v4
+        with:
+          name: warfare-test-report
+          path: out/
