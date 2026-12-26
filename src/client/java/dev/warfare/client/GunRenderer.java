@@ -16,6 +16,9 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** Draws the first person gun piece by piece, each where GunAnim puts it. */
 public final class GunRenderer {
@@ -53,12 +56,17 @@ public final class GunRenderer {
 		float run = frame.sprint * (1 - reload);
 		float still = 1 - aim * 0.85f;
 
+		// Where the camera is, before the gun is turned: the elbows stay put while the hands move.
+		Matrix4f camera = new Matrix4f(pose.last().pose());
+		// Bulky guns already fill the view, so they are not lifted as far.
+		float lifted = gun == GunSpec.P90 || gun == GunSpec.M249 || gun == GunSpec.AA12 ? 0.4f : 1f;
+
 		pose.pushPose();
 		pose.translate(side * model.aim()[0] * aim, model.aim()[1] * aim, model.aim()[2] * aim);
 		// Breathing.
 		pose.translate(0.0022f * Math.sin(frame.time * 0.045f) * still, 0.004f * Math.sin(frame.time * 0.09f) * still, 0);
 		// While reloading the gun comes up towards the middle so the magazine can be seen.
-		pose.translate(side * -0.2f * reload, 0.2f * reload, -0.06f * reload);
+		pose.translate(side * -0.2f * reload * lifted, 0.2f * reload * lifted, -0.06f * reload);
 		pose.translate(side * -0.14f * run, -0.07f * run, 0);
 		pose.translate(0f, 0.015f * kick * (1f - aim * 0.7f) + frame.lift, 0.09f * kick);
 		// Rotations turn around the place where the gun is held.
@@ -69,7 +77,15 @@ public final class GunRenderer {
 		pose.translate(side * -X, -Y, -Z);
 
 		float base = Y - 0.6f * equip;
+		Matrix4f toGun = new Matrix4f(pose.last().pose()).invert().mul(camera);
 		for (String name : model.parts()) {
+			if (name.equals("sleeve")) {
+				forearm(gun, model, context, side, pose, collector, light, toGun,
+						new Vector3f(side * 0.74f, -0.98f - 0.6f * equip, -0.22f), model.rightWrist(), frame.rhand, base);
+				forearm(gun, model, context, side, pose, collector, light, toGun,
+						new Vector3f(side * -0.02f, -0.98f - 0.6f * equip, -0.2f), model.leftWrist(), frame.lhand, base);
+				continue;
+			}
 			float[] offset = null;
 			float tilt = 0;
 			switch (name) {
@@ -89,9 +105,7 @@ public final class GunRenderer {
 				default -> {
 				}
 			}
-			Part part = PARTS.computeIfAbsent(gun.id + "_" + name, Part::new);
-			client.getItemModelResolver().updateForLiving(part.state, part.stack, context, player);
-
+			Part part = part(gun, name, context);
 			pose.pushPose();
 			if (offset != null) {
 				float unit = model.scale() / 16f;
@@ -110,6 +124,38 @@ public final class GunRenderer {
 			part.state.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
 			pose.popPose();
 		}
+		pose.popPose();
+	}
+
+	private static Part part(GunSpec gun, String name, ItemDisplayContext context) {
+		Minecraft client = Minecraft.getInstance();
+		Part part = PARTS.computeIfAbsent(gun.id + "_" + name, Part::new);
+		client.getItemModelResolver().updateForLiving(part.state, part.stack, context, client.player);
+		return part;
+	}
+
+	/** A sleeve from the glove to an elbow below the edge of the screen. */
+	private static void forearm(GunSpec gun, GunModelData.Gun model, ItemDisplayContext context, float side,
+			PoseStack pose, SubmitNodeCollector collector, int light, Matrix4f toGun, Vector3f elbow, float[] wrist,
+			float[] offset, float base) {
+		float scale = model.scale();
+		float handX = side * model.hand()[0];
+		float handY = model.hand()[1];
+		float handZ = model.hand()[2];
+		Vector3f from = new Vector3f(side * X + handX + scale * ((wrist[0] + side * offset[0]) / 16f - 0.5f),
+				base + handY + scale * ((wrist[1] + offset[1]) / 16f - 0.5f),
+				Z + handZ + scale * ((wrist[2] + offset[2]) / 16f - 0.5f));
+		Vector3f along = toGun.transformPosition(elbow).sub(from);
+		float length = along.length();
+		// Each hand has its own copy: a model state can only be submitted once per frame.
+		Part part = part(gun, "sleeve", context);
+		pose.pushPose();
+		pose.translate(from.x, from.y, from.z);
+		pose.rotate(new Quaternionf().rotationTo(0, 0, 1, along.x, along.y, along.z));
+		// The sleeve model is one block long, starting in the middle of the model space.
+		pose.scale(1f, 1f, length / scale);
+		pose.translate(-handX, -handY, -handZ);
+		part.state.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
 		pose.popPose();
 	}
 }

@@ -9,62 +9,62 @@ public final class GunModelData {
 	 * the other points are model pixels.
 	 */
 	public record Gun(float scale, float[] hand, float[] aim, float[] mag, float[] bolt, float[] support, float[] grip,
-			float[] port, float cycleMove, boolean pistol, String[] parts) {
+			float[] port, float[] rightWrist, float[] leftWrist, float cycleMove, boolean pistol, String[] parts) {
 	}
 
 	public static Gun of(GunSpec spec) {
 		return switch (spec) {
 			case GLOCK17 -> new Gun(0.620f, new float[] {-0.2900f, 0.3740f, -0.2190f}, new float[] {-0.2700f, 0.0414f, -0.0400f},
-					new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.6000f, 14.2000f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 2.4000f, 15.6000f}, 2.60f, true,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.6000f, 14.2000f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.7000f, 3.1000f, 18.2000f}, new float[] {6.6000f, 1.6000f, 17.2000f}, 2.60f, true,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case DEAGLE -> new Gun(0.620f, new float[] {-0.2900f, 0.3740f, -0.2190f}, new float[] {-0.2700f, 0.0259f, -0.0400f},
-					new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.6000f, 14.2000f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 2.4000f, 15.6000f}, 2.60f, true,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.6000f, 14.2000f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.7000f, 3.1000f, 18.2000f}, new float[] {6.6000f, 1.6000f, 17.2000f}, 2.60f, true,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case UZI -> new Gun(0.620f, new float[] {-0.2900f, 0.3817f, -0.1492f}, new float[] {-0.2700f, -0.0012f, -0.0400f},
-					new float[] {8.0000f, -1.0000f, 13.6000f}, new float[] {8.0000f, 10.8000f, 13.0000f}, new float[] {8.0000f, 7.4000f, 9.0000f}, new float[] {8.0000f, 4.6000f, 13.4000f}, new float[] {8.0000f, -1.0000f, 13.6000f}, 2.60f, true,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, -1.0000f, 13.6000f}, new float[] {8.0000f, 10.8000f, 13.0000f}, new float[] {8.0000f, 7.4000f, 9.0000f}, new float[] {8.0000f, 4.6000f, 13.4000f}, new float[] {8.0000f, -1.0000f, 13.6000f}, new float[] {8.7000f, 2.9000f, 16.4000f}, new float[] {6.6000f, 5.4000f, 12.0000f}, 2.60f, true,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case MP5 -> new Gun(0.550f, new float[] {-0.2900f, 0.3469f, -0.1338f}, new float[] {-0.2700f, 0.0356f, 0.0500f},
-					new float[] {8.0000f, 1.0000f, 7.4000f}, new float[] {7.0000f, 11.0000f, 2.0000f}, new float[] {8.0000f, 6.4000f, 3.4000f}, new float[] {8.0000f, 4.6000f, 14.8000f}, new float[] {8.0000f, 1.0000f, 7.4000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 1.0000f, 7.4000f}, new float[] {7.0000f, 11.0000f, 2.0000f}, new float[] {8.0000f, 6.4000f, 3.4000f}, new float[] {8.0000f, 4.6000f, 14.8000f}, new float[] {8.0000f, 1.0000f, 7.4000f}, new float[] {8.7000f, 2.9000f, 17.8000f}, new float[] {6.6000f, 4.4000f, 6.4000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case P90 -> new Gun(0.550f, new float[] {-0.2900f, 0.3538f, -0.0238f}, new float[] {-0.2700f, 0.0081f, 0.0500f},
-					new float[] {8.0000f, 11.5000f, 14.0000f}, new float[] {9.6000f, 9.0000f, 8.0000f}, new float[] {8.0000f, 4.6000f, 6.0000f}, new float[] {8.0000f, 4.4000f, 11.6000f}, new float[] {8.0000f, 11.5000f, 14.0000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 11.5000f, 14.0000f}, new float[] {9.6000f, 9.0000f, 8.0000f}, new float[] {8.0000f, 4.6000f, 6.0000f}, new float[] {8.0000f, 4.4000f, 11.6000f}, new float[] {8.0000f, 11.5000f, 14.0000f}, new float[] {8.7000f, 2.7000f, 14.6000f}, new float[] {6.6000f, 2.6000f, 9.0000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case AK74 -> new Gun(0.550f, new float[] {-0.2900f, 0.3469f, -0.1406f}, new float[] {-0.2700f, 0.0528f, 0.0500f},
-					new float[] {8.0000f, 1.4000f, 6.6000f}, new float[] {9.6000f, 9.2000f, 10.0000f}, new float[] {8.0000f, 6.4000f, 2.6000f}, new float[] {8.0000f, 4.6000f, 15.0000f}, new float[] {8.0000f, 1.4000f, 6.6000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 1.4000f, 6.6000f}, new float[] {9.6000f, 9.2000f, 10.0000f}, new float[] {8.0000f, 6.4000f, 2.6000f}, new float[] {8.0000f, 4.6000f, 15.0000f}, new float[] {8.0000f, 1.4000f, 6.6000f}, new float[] {8.7000f, 2.9000f, 18.0000f}, new float[] {6.6000f, 4.4000f, 5.6000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case M4A1 -> new Gun(0.550f, new float[] {-0.2900f, 0.3469f, -0.1475f}, new float[] {-0.2700f, 0.0150f, 0.0500f},
-					new float[] {8.0000f, 2.0000f, 8.8000f}, new float[] {8.0000f, 9.8000f, 17.0000f}, new float[] {8.0000f, 6.4000f, 2.4000f}, new float[] {8.0000f, 4.6000f, 15.2000f}, new float[] {8.0000f, 2.0000f, 8.8000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 2.0000f, 8.8000f}, new float[] {8.0000f, 9.8000f, 17.0000f}, new float[] {8.0000f, 6.4000f, 2.4000f}, new float[] {8.0000f, 4.6000f, 15.2000f}, new float[] {8.0000f, 2.0000f, 8.8000f}, new float[] {8.7000f, 2.9000f, 18.2000f}, new float[] {6.6000f, 4.4000f, 5.4000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case AUG -> new Gun(0.550f, new float[] {-0.2900f, 0.3538f, -0.0856f}, new float[] {-0.2700f, -0.0056f, 0.0500f},
-					new float[] {8.0000f, 2.4000f, 19.6000f}, new float[] {6.4000f, 9.6000f, 7.6000f}, new float[] {8.0000f, 4.6000f, 5.2000f}, new float[] {8.0000f, 4.4000f, 13.4000f}, new float[] {8.0000f, 2.4000f, 19.6000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 2.4000f, 19.6000f}, new float[] {6.4000f, 9.6000f, 7.6000f}, new float[] {8.0000f, 4.6000f, 5.2000f}, new float[] {8.0000f, 4.4000f, 13.4000f}, new float[] {8.0000f, 2.4000f, 19.6000f}, new float[] {8.7000f, 2.7000f, 16.4000f}, new float[] {6.6000f, 2.6000f, 8.2000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case SCAR -> new Gun(0.550f, new float[] {-0.2900f, 0.3469f, -0.1475f}, new float[] {-0.2700f, -0.0022f, 0.0500f},
-					new float[] {8.0000f, 2.6000f, 9.6000f}, new float[] {6.4000f, 9.3000f, 6.6000f}, new float[] {8.0000f, 6.2000f, 3.0000f}, new float[] {8.0000f, 4.6000f, 15.2000f}, new float[] {8.0000f, 2.6000f, 9.6000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 2.6000f, 9.6000f}, new float[] {6.4000f, 9.3000f, 6.6000f}, new float[] {8.0000f, 6.2000f, 3.0000f}, new float[] {8.0000f, 4.6000f, 15.2000f}, new float[] {8.0000f, 2.6000f, 9.6000f}, new float[] {8.7000f, 2.9000f, 18.2000f}, new float[] {6.6000f, 4.2000f, 6.0000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case M249 -> new Gun(0.550f, new float[] {-0.2900f, 0.3538f, -0.1681f}, new float[] {-0.2700f, 0.0081f, 0.0500f},
-					new float[] {8.0000f, 0.8000f, 9.8000f}, new float[] {9.8000f, 8.7000f, 12.6000f}, new float[] {8.0000f, 5.8000f, 1.5000f}, new float[] {8.0000f, 4.4000f, 15.8000f}, new float[] {8.0000f, 0.8000f, 9.8000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 0.8000f, 9.8000f}, new float[] {9.8000f, 8.7000f, 12.6000f}, new float[] {8.0000f, 5.8000f, 1.5000f}, new float[] {8.0000f, 4.4000f, 15.8000f}, new float[] {8.0000f, 0.8000f, 9.8000f}, new float[] {8.7000f, 2.7000f, 18.8000f}, new float[] {6.6000f, 3.8000f, 4.5000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case M870 -> new Gun(0.550f, new float[] {-0.2900f, 0.3331f, -0.1613f}, new float[] {-0.2700f, 0.0975f, 0.0500f},
-					new float[] {8.0000f, 6.0000f, 10.0000f}, new float[] {8.0000f, 7.6000f, 0.5000f}, new float[] {8.0000f, 6.0000f, 0.5000f}, new float[] {8.0000f, 5.0000f, 15.6000f}, new float[] {8.0000f, 6.4000f, 12.0000f}, 3.80f, false,
-					new String[] {"body", "pump", "rhand", "lhand", "shell"});
+					new float[] {8.0000f, 6.0000f, 10.0000f}, new float[] {8.0000f, 7.6000f, 0.5000f}, new float[] {8.0000f, 6.0000f, 0.5000f}, new float[] {8.0000f, 5.0000f, 15.6000f}, new float[] {8.0000f, 6.4000f, 12.0000f}, new float[] {8.7000f, 3.3000f, 18.6000f}, new float[] {6.6000f, 4.0000f, 3.5000f}, 3.80f, false,
+					new String[] {"body", "pump", "rhand", "lhand", "sleeve", "shell"});
 			case AA12 -> new Gun(0.550f, new float[] {-0.2900f, 0.3538f, -0.1681f}, new float[] {-0.2700f, -0.0056f, 0.0500f},
-					new float[] {8.0000f, 0.4000f, 9.0000f}, new float[] {8.0000f, 11.6000f, 16.6000f}, new float[] {8.0000f, 6.0000f, 1.0000f}, new float[] {8.0000f, 4.4000f, 15.8000f}, new float[] {8.0000f, 0.4000f, 9.0000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 0.4000f, 9.0000f}, new float[] {8.0000f, 11.6000f, 16.6000f}, new float[] {8.0000f, 6.0000f, 1.0000f}, new float[] {8.0000f, 4.4000f, 15.8000f}, new float[] {8.0000f, 0.4000f, 9.0000f}, new float[] {8.7000f, 2.7000f, 18.8000f}, new float[] {6.6000f, 4.0000f, 4.0000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case SVD -> new Gun(0.550f, new float[] {-0.2900f, 0.3469f, -0.1475f}, new float[] {-0.2700f, 0.0287f, 0.0500f},
-					new float[] {8.0000f, 2.6000f, 8.8000f}, new float[] {9.5000f, 9.1000f, 11.0000f}, new float[] {8.0000f, 6.4000f, 2.0000f}, new float[] {8.0000f, 4.6000f, 15.2000f}, new float[] {8.0000f, 2.6000f, 8.8000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 2.6000f, 8.8000f}, new float[] {9.5000f, 9.1000f, 11.0000f}, new float[] {8.0000f, 6.4000f, 2.0000f}, new float[] {8.0000f, 4.6000f, 15.2000f}, new float[] {8.0000f, 2.6000f, 8.8000f}, new float[] {8.7000f, 2.9000f, 18.2000f}, new float[] {6.6000f, 4.4000f, 5.0000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case AWP -> new Gun(0.550f, new float[] {-0.2900f, 0.3538f, -0.1475f}, new float[] {-0.2700f, 0.0081f, 0.0500f},
-					new float[] {8.0000f, 3.8000f, 9.8000f}, new float[] {10.6000f, 9.4000f, 16.0000f}, new float[] {8.0000f, 5.6000f, 4.0000f}, new float[] {8.0000f, 4.4000f, 15.2000f}, new float[] {8.0000f, 3.8000f, 9.8000f}, 2.40f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 3.8000f, 9.8000f}, new float[] {10.6000f, 9.4000f, 16.0000f}, new float[] {8.0000f, 5.6000f, 4.0000f}, new float[] {8.0000f, 4.4000f, 15.2000f}, new float[] {8.0000f, 3.8000f, 9.8000f}, new float[] {8.7000f, 2.7000f, 18.2000f}, new float[] {6.6000f, 3.6000f, 7.0000f}, 2.40f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case M82 -> new Gun(0.550f, new float[] {-0.2900f, 0.3538f, -0.1819f}, new float[] {-0.2700f, -0.0056f, 0.0500f},
-					new float[] {8.0000f, 2.4000f, 10.0000f}, new float[] {9.8000f, 9.4000f, 14.8000f}, new float[] {8.0000f, 6.0000f, 2.0000f}, new float[] {8.0000f, 4.4000f, 16.2000f}, new float[] {8.0000f, 2.4000f, 10.0000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand"});
+					new float[] {8.0000f, 2.4000f, 10.0000f}, new float[] {9.8000f, 9.4000f, 14.8000f}, new float[] {8.0000f, 6.0000f, 2.0000f}, new float[] {8.0000f, 4.4000f, 16.2000f}, new float[] {8.0000f, 2.4000f, 10.0000f}, new float[] {8.7000f, 2.7000f, 19.2000f}, new float[] {6.6000f, 4.0000f, 5.0000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve"});
 			case RPG7 -> new Gun(0.550f, new float[] {-0.2900f, 0.3262f, -0.0100f}, new float[] {-0.2700f, 0.0494f, 0.0500f},
-					new float[] {8.0000f, 8.6000f, -9.0000f}, new float[] {8.0000f, 9.0000f, 14.0000f}, new float[] {8.0000f, 6.0000f, 17.4000f}, new float[] {8.0000f, 5.2000f, 11.2000f}, new float[] {8.0000f, 8.6000f, -9.0000f}, 2.60f, false,
-					new String[] {"body", "mag", "rhand", "lhand"});
+					new float[] {8.0000f, 8.6000f, -9.0000f}, new float[] {8.0000f, 9.0000f, 14.0000f}, new float[] {8.0000f, 6.0000f, 17.4000f}, new float[] {8.0000f, 5.2000f, 11.2000f}, new float[] {8.0000f, 8.6000f, -9.0000f}, new float[] {8.7000f, 3.5000f, 14.2000f}, new float[] {6.6000f, 4.0000f, 20.4000f}, 2.60f, false,
+					new String[] {"body", "mag", "rhand", "lhand", "sleeve"});
 			case M32 -> new Gun(0.550f, new float[] {-0.2900f, 0.3469f, -0.1613f}, new float[] {-0.2700f, -0.0125f, 0.0500f},
-					new float[] {8.0000f, 4.0000f, 9.0000f}, new float[] {8.0000f, 9.4000f, 17.6000f}, new float[] {8.0000f, 4.2000f, 0.2000f}, new float[] {8.0000f, 4.6000f, 15.6000f}, new float[] {10.2000f, 8.2000f, 14.0000f}, 2.60f, false,
-					new String[] {"body", "mag", "bolt", "rhand", "lhand", "shell"});
+					new float[] {8.0000f, 4.0000f, 9.0000f}, new float[] {8.0000f, 9.4000f, 17.6000f}, new float[] {8.0000f, 4.2000f, 0.2000f}, new float[] {8.0000f, 4.6000f, 15.6000f}, new float[] {10.2000f, 8.2000f, 14.0000f}, new float[] {8.7000f, 2.9000f, 18.6000f}, new float[] {6.6000f, 2.2000f, 3.2000f}, 2.60f, false,
+					new String[] {"body", "mag", "bolt", "rhand", "lhand", "sleeve", "shell"});
 		};
 	}
 }

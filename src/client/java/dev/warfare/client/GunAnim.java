@@ -280,7 +280,7 @@ public final class GunAnim {
 		float[] atMag = minus(model.mag(), model.support(), 0, top ? 1.5f : model.pistol() ? -1.2f : -1.8f, 0);
 		// The top of the slide or the charging handle.
 		float[] atBolt = minus(model.bolt(), model.support(), 0, -0.3f, 0);
-		atBolt[0] = Math.min(model.bolt()[0], 8) - model.support()[0];
+		atBolt[0] = Math.min(model.bolt()[0], 8) - 0.8f - model.support()[0];
 		boolean rightWorksBolt = dry && spec.cycle > 0;
 
 		if (p < 0.13f) {
