@@ -698,7 +698,12 @@ public class WarfareClientTest implements FabricClientGameTest {
 	private void structures(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		int oldRenderDistance = context.computeOnClient(c -> c.options.renderDistance().get());
 		int oldViewDistance = server.computeOnServer(s -> s.getPlayerList().getViewDistance());
-		context.runOnClient(c -> c.options.renderDistance().set(16));
+		context.runOnClient(c -> {
+			c.options.renderDistance().set(16);
+			// The server still has the previous client-information distance until this packet.
+			c.options.broadcastOptions();
+		});
+		world.getConnection().waitForServerboundPackets();
 		server.runOnServer(s -> s.getPlayerList().setViewDistance(16));
 		Block grayConcrete = BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:gray_concrete"));
 		Block yellowConcrete = BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:yellow_concrete"));
@@ -715,7 +720,8 @@ public class WarfareClientTest implements FabricClientGameTest {
 			server.runCommand("kill @e[type=!minecraft:player]");
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p " + x + " -40 8 0 45");
-			world.getConnection().waitForChunksRender();
+			// Wait for submitted visible meshes, not unloaded off-screen corners of the view square.
+			world.getConnection().waitForChunksRender(false);
 			context.waitTicks(20);
 			int centre = x;
 			// /place structure requires every chunk of its (randomly rotated) bounds loaded.
@@ -783,7 +789,8 @@ public class WarfareClientTest implements FabricClientGameTest {
 				double distance = size * .65 + 8;
 				server.runCommand("tp @p " + (stats[3] - distance) + " " + (-55 + size * .85)
 						+ " " + (stats[5] - distance) + " -45 30");
-				world.getConnection().waitForChunksRender();
+				// Wait for submitted visible meshes, not unloaded off-screen corners of the view square.
+			world.getConnection().waitForChunksRender(false);
 				context.waitTicks(40);
 				context.takeScreenshot("structure_" + name);
 				if (large && stats[9] == 2) {
@@ -812,7 +819,10 @@ public class WarfareClientTest implements FabricClientGameTest {
 			x += 300;
 		}
 		server.runCommand("kill @e[type=!minecraft:player]");
-		context.runOnClient(c -> c.options.renderDistance().set(oldRenderDistance));
+		context.runOnClient(c -> {
+			c.options.renderDistance().set(oldRenderDistance);
+			c.options.broadcastOptions();
+		});
 		server.runOnServer(s -> s.getPlayerList().setViewDistance(oldViewDistance));
 	}
 }
