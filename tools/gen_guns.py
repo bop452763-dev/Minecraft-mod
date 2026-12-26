@@ -175,7 +175,9 @@ def build():
          box(0.8, 9.0, 9.8, 17, 18.4, "steel", "bolt")]
     p += grip(14.4, "black") + trigger(14, 7) + red_dot(9, 11.4, 13.4)
     G["m32"] = gun(p, (8, 4.6, 15.6), (8, 4.2, 0.2), 13.4, (8, 4, 9), (8, 9.4, 17.6), -6)
-    return G
+    from gun_detail import apply
+    from gun_materials import PROTOTYPES
+    return apply({name: dict(g, length_mm=PROTOTYPES[name][0]) for name, g in G.items()})
 
 # ---------------------------------------------------------------- hands and stages
 
@@ -199,8 +201,8 @@ def left_hand(at):
             rot(box(3.0, y - 3.0, y + 0.2, z + 4.0, min(31.5, z + 15), "sleeve", "lhand", x=x - 8 - 2.8), 22.5, [8, y, z + 1.0])]
 
 def shift(el, dy=0.0, dz=0.0):
-    e = {"f": [el["f"][0], el["f"][1] + dy, el["f"][2] + dz], "t": [el["t"][0], el["t"][1] + dy, el["t"][2] + dz],
-         "m": el["m"], "g": el["g"]}
+    e = dict(el, f=[el["f"][0], el["f"][1] + dy, el["f"][2] + dz],
+             t=[el["t"][0], el["t"][1] + dy, el["t"][2] + dz])
     if "r" in el:
         o = el["r"]["origin"]
         e["r"] = dict(el["r"], origin=[o[0], o[1] + dy, o[2] + dz])

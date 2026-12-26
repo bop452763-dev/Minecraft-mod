@@ -67,18 +67,40 @@ def element(e):
     for face, (a, b) in {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}.items():
         w = max(.5, min(4, size[a] / 2)); h = max(.5, min(4, size[b] / 2))
         faces[face] = {"uv": [u, v, round(u + w, 3), round(v + h, 3)], "texture": "#p"}
+        if e.get("gun_material"):
+            faces[face]["texture"] = "#gun"
+        if "marking" in e and face in ("east", "west"):
+            faces[face] = {"uv": [0, e["marking"] * .875, 8, (e["marking"] + 1) * .875], "texture": "#markings"}
     out = {"from": [round(c, 3) for c in e["f"]], "to": [round(c, 3) for c in e["t"]], "faces": faces}
     if "r" in e:
         out["rotation"] = {"origin": [round(c, 3) for c in e["r"]["origin"]], "axis": e["r"]["axis"], "angle": e["r"]["angle"]}
     return out
 
 def model(elements, display):
-    return {"textures": {"p": "warfare:item/palette", "particle": "warfare:item/palette"},
+    return {"textures": {"p": "warfare:item/palette", "particle": "warfare:item/palette",
+                         **({"gun": "warfare:item/gun_materials", "markings": "warfare:item/gun_markings"}
+                            if any(e.get("gun_material") for e in elements) else {})},
             "elements": [element(e) for e in elements], "display": display}
 
 def bounds(elements):
-    lo = [min(e["f"][k] for e in elements) for k in range(3)]
-    hi = [max(e["t"][k] for e in elements) for k in range(3)]
+    # Include rotated corners: angled pistol grips otherwise spoil world scale.
+    corners = []
+    for e in elements:
+        for x in (e["f"][0], e["t"][0]):
+            for y in (e["f"][1], e["t"][1]):
+                for z in (e["f"][2], e["t"][2]):
+                    point = [x, y, z]
+                    if "r" in e:
+                        r = e["r"]
+                        axis = "xyz".index(r["axis"])
+                        a, b = (axis + 1) % 3, (axis + 2) % 3
+                        angle = math.radians(r["angle"])
+                        da, db = point[a] - r["origin"][a], point[b] - r["origin"][b]
+                        point[a] = r["origin"][a] + da * math.cos(angle) - db * math.sin(angle)
+                        point[b] = r["origin"][b] + da * math.sin(angle) + db * math.cos(angle)
+                    corners.append(point)
+    lo = [min(p[k] for p in corners) for k in range(3)]
+    hi = [max(p[k] for p in corners) for k in range(3)]
     return lo, hi
 
 def tr(rotation, translation, scale):
@@ -97,13 +119,13 @@ def gun_display(g):
     lo, hi = bounds(g["parts"])
     gui_s = round(min(1.0, 15.5 / max(hi[2] - lo[2], hi[1] - lo[1])), 3)
     cz, cy = (lo[2] + hi[2]) / 2, (lo[1] + hi[1]) / 2
-    ts = 0.55 if g["pistol"] else 0.45
+    ts = g.get("length_mm", 1000) * 16 / (1000 * (hi[2] - lo[2]))
     third = [0, (8 - grip[1]) * ts + 0.8, (8 - grip[2]) * ts]
     return {
         "firstperson_righthand": tr([0, 0, 0], fp, s), "firstperson_lefthand": tr([0, 0, 0], fp, s),
         "thirdperson_righthand": tr([0, 0, 0], third, ts), "thirdperson_lefthand": tr([0, 0, 0], third, ts),
         "gui": tr([0, -90, 0], [(cz - 8) * gui_s, -(cy - 8) * gui_s, 0], gui_s),
-        "ground": tr([0, 0, 0], [0, 3, 0], 0.35), "fixed": tr([0, 90, 0], [-(cz - 8) * gui_s, -(cy - 8) * gui_s, 0], gui_s)}
+        "ground": tr([0, 0, 0], [0, 3, 0], ts), "fixed": tr([0, 90, 0], [-(cz - 8) * gui_s, -(cy - 8) * gui_s, 0], gui_s)}
 
 def aim_offset(g):
     s, target = hold(g)
@@ -132,6 +154,8 @@ def gun_parts(name, g):
     return {key: value for key, value in parts.items() if value}
 
 def guns():
+    from gun_materials import generate
+    generate(MATS, ASSETS, list(GUNS))
     for name, g in GUNS.items():
         display = gun_display(g)
         # The gun without its sight and stock: those are separate, so that attachments can replace them.

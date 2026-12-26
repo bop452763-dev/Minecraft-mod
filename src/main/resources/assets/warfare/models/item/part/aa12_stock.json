@@ -1,7 +1,9 @@
 {
  "textures": {
   "p": "warfare:item/palette",
-  "particle": "warfare:item/palette"
+  "particle": "warfare:item/palette",
+  "gun": "warfare:item/gun_materials",
+  "markings": "warfare:item/gun_markings"
  },
  "elements": [
   {
@@ -23,7 +25,7 @@
       9.3,
       2.6
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "south": {
      "uv": [
@@ -32,7 +34,7 @@
       9.3,
       2.6
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "east": {
      "uv": [
@@ -41,7 +43,7 @@
       10.5,
       2.6
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "west": {
      "uv": [
@@ -50,7 +52,7 @@
       10.5,
       2.6
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "up": {
      "uv": [
@@ -59,7 +61,7 @@
       9.3,
       2.5
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "down": {
      "uv": [
@@ -68,7 +70,7 @@
       9.3,
       2.5
      ],
-     "texture": "#p"
+     "texture": "#gun"
     }
    }
   }
@@ -116,13 +118,13 @@
    ],
    "translation": [
     0,
-    2.42,
-    -3.51
+    2.39,
+    -3.444
    ],
    "scale": [
-    0.45,
-    0.45,
-    0.45
+    0.4416,
+    0.4416,
+    0.4416
    ]
   },
   "thirdperson_lefthand": {
@@ -133,13 +135,13 @@
    ],
    "translation": [
     0,
-    2.42,
-    -3.51
+    2.39,
+    -3.444
    ],
    "scale": [
-    0.45,
-    0.45,
-    0.45
+    0.4416,
+    0.4416,
+    0.4416
    ]
   },
   "gui": {
@@ -150,7 +152,7 @@
    ],
    "translation": [
     0.664,
-    0.576,
+    0.443,
     0
    ],
    "scale": [
@@ -171,9 +173,9 @@
     0
    ],
    "scale": [
-    0.35,
-    0.35,
-    0.35
+    0.4416,
+    0.4416,
+    0.4416
    ]
   },
   "fixed": {
@@ -184,7 +186,7 @@
    ],
    "translation": [
     -0.664,
-    0.576,
+    0.443,
     0
    ],
    "scale": [

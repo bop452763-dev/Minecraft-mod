@@ -1,0 +1,461 @@
+{
+  "glock17": {
+    "grip": [
+      8,
+      4.8,
+      15.2
+    ],
+    "support": [
+      8,
+      3.6,
+      14.2
+    ],
+    "sight": 10.7,
+    "mag": [
+      8,
+      2.4,
+      15.6
+    ],
+    "bolt": [
+      8,
+      9.5,
+      15.5
+    ],
+    "muzzle": 7.5,
+    "pistol": true,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "deagle": {
+    "grip": [
+      8,
+      4.8,
+      15.2
+    ],
+    "support": [
+      8,
+      3.6,
+      14.2
+    ],
+    "sight": 11.1,
+    "mag": [
+      8,
+      2.4,
+      15.6
+    ],
+    "bolt": [
+      8,
+      9.5,
+      15.5
+    ],
+    "muzzle": 5.5,
+    "pistol": true,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "uzi": {
+    "grip": [
+      8,
+      4.6,
+      13.4
+    ],
+    "support": [
+      8,
+      7.4,
+      9
+    ],
+    "sight": 11.6,
+    "mag": [
+      8,
+      -1,
+      13.6
+    ],
+    "bolt": [
+      8,
+      10.8,
+      13
+    ],
+    "muzzle": 4.5,
+    "pistol": true,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "mp5": {
+    "grip": [
+      8,
+      4.6,
+      14.8
+    ],
+    "support": [
+      8,
+      6.4,
+      3.4
+    ],
+    "sight": 12,
+    "mag": [
+      8,
+      1,
+      7.4
+    ],
+    "bolt": [
+      7,
+      11,
+      2
+    ],
+    "muzzle": -5.8,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "p90": {
+    "grip": [
+      8,
+      4.4,
+      11.6
+    ],
+    "support": [
+      8,
+      4.6,
+      6
+    ],
+    "sight": 12.6,
+    "mag": [
+      8,
+      11.5,
+      14
+    ],
+    "bolt": [
+      9.6,
+      9,
+      8
+    ],
+    "muzzle": -1,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "ak74": {
+    "grip": [
+      8,
+      4.6,
+      15
+    ],
+    "support": [
+      8,
+      6.4,
+      2.6
+    ],
+    "sight": 11.5,
+    "mag": [
+      8,
+      1.4,
+      6.6
+    ],
+    "bolt": [
+      9.6,
+      9.2,
+      10
+    ],
+    "muzzle": -12,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "m4a1": {
+    "grip": [
+      8,
+      4.6,
+      15.2
+    ],
+    "support": [
+      8,
+      6.4,
+      2.4
+    ],
+    "sight": 12.6,
+    "mag": [
+      8,
+      2,
+      8.8
+    ],
+    "bolt": [
+      8,
+      9.8,
+      17
+    ],
+    "muzzle": -11,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "aug": {
+    "grip": [
+      8,
+      4.4,
+      13.4
+    ],
+    "support": [
+      8,
+      4.6,
+      5.2
+    ],
+    "sight": 13,
+    "mag": [
+      8,
+      2.4,
+      19.6
+    ],
+    "bolt": [
+      6.4,
+      9.6,
+      7.6
+    ],
+    "muzzle": -10,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "scar": {
+    "grip": [
+      8,
+      4.6,
+      15.2
+    ],
+    "support": [
+      8,
+      6.2,
+      3
+    ],
+    "sight": 13.1,
+    "mag": [
+      8,
+      2.6,
+      9.6
+    ],
+    "bolt": [
+      6.4,
+      9.3,
+      6.6
+    ],
+    "muzzle": -11,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "m249": {
+    "grip": [
+      8,
+      4.4,
+      15.8
+    ],
+    "support": [
+      8,
+      5.8,
+      1.5
+    ],
+    "sight": 12.6,
+    "mag": [
+      8,
+      0.8,
+      9.8
+    ],
+    "bolt": [
+      9.8,
+      8.7,
+      12.6
+    ],
+    "muzzle": -14,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "m870": {
+    "grip": [
+      8,
+      5,
+      15.6
+    ],
+    "support": [
+      8,
+      6,
+      0.5
+    ],
+    "sight": 10.6,
+    "mag": [
+      8,
+      6.0,
+      10
+    ],
+    "bolt": [
+      8,
+      7.6,
+      0.5
+    ],
+    "muzzle": -12,
+    "pistol": false,
+    "cycle_group": "pump",
+    "cycle_move": 3.8
+  },
+  "aa12": {
+    "grip": [
+      8,
+      4.4,
+      15.8
+    ],
+    "support": [
+      8,
+      6,
+      1
+    ],
+    "sight": 13,
+    "mag": [
+      8,
+      0.4,
+      9
+    ],
+    "bolt": [
+      8,
+      11.6,
+      16.6
+    ],
+    "muzzle": -8,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "svd": {
+    "grip": [
+      8,
+      4.6,
+      15.2
+    ],
+    "support": [
+      8,
+      6.4,
+      2
+    ],
+    "sight": 12.2,
+    "mag": [
+      8,
+      2.6,
+      8.8
+    ],
+    "bolt": [
+      9.5,
+      9.1,
+      11
+    ],
+    "muzzle": -16,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "awp": {
+    "grip": [
+      8,
+      4.4,
+      15.2
+    ],
+    "support": [
+      8,
+      5.6,
+      4
+    ],
+    "sight": 12.6,
+    "mag": [
+      8,
+      3.8,
+      9.8
+    ],
+    "bolt": [
+      10.6,
+      9.4,
+      16
+    ],
+    "muzzle": -16,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.4
+  },
+  "m82": {
+    "grip": [
+      8,
+      4.4,
+      16.2
+    ],
+    "support": [
+      8,
+      6,
+      2
+    ],
+    "sight": 13,
+    "mag": [
+      8,
+      2.4,
+      10
+    ],
+    "bolt": [
+      9.8,
+      9.4,
+      14.8
+    ],
+    "muzzle": -15.5,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "rpg7": {
+    "grip": [
+      8,
+      5.2,
+      11.2
+    ],
+    "support": [
+      8,
+      6,
+      17.4
+    ],
+    "sight": 12.2,
+    "mag": [
+      8,
+      8.6,
+      -9
+    ],
+    "bolt": [
+      8,
+      9,
+      14
+    ],
+    "muzzle": -15.5,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  },
+  "m32": {
+    "grip": [
+      8,
+      4.6,
+      15.6
+    ],
+    "support": [
+      8,
+      4.2,
+      0.2
+    ],
+    "sight": 13.4,
+    "mag": [
+      8,
+      4,
+      9
+    ],
+    "bolt": [
+      8,
+      9.4,
+      17.6
+    ],
+    "muzzle": -6,
+    "pistol": false,
+    "cycle_group": "bolt",
+    "cycle_move": 2.6
+  }
+}

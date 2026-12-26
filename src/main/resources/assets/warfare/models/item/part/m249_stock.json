@@ -1,7 +1,9 @@
 {
  "textures": {
   "p": "warfare:item/palette",
-  "particle": "warfare:item/palette"
+  "particle": "warfare:item/palette",
+  "gun": "warfare:item/gun_materials",
+  "markings": "warfare:item/gun_markings"
  },
  "elements": [
   {
@@ -23,7 +25,7 @@
       9.0,
       1.8
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "south": {
      "uv": [
@@ -32,7 +34,7 @@
       9.0,
       1.8
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "east": {
      "uv": [
@@ -41,7 +43,7 @@
       10.0,
       1.8
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "west": {
      "uv": [
@@ -50,7 +52,7 @@
       10.0,
       1.8
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "up": {
      "uv": [
@@ -59,7 +61,7 @@
       9.0,
       2.0
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "down": {
      "uv": [
@@ -68,7 +70,7 @@
       9.0,
       2.0
      ],
-     "texture": "#p"
+     "texture": "#gun"
     }
    }
   },
@@ -91,7 +93,7 @@
       9.1,
       2.4
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "south": {
      "uv": [
@@ -100,7 +102,7 @@
       9.1,
       2.4
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "east": {
      "uv": [
@@ -109,7 +111,7 @@
       10.5,
       2.4
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "west": {
      "uv": [
@@ -118,7 +120,7 @@
       10.5,
       2.4
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "up": {
      "uv": [
@@ -127,7 +129,7 @@
       9.1,
       2.5
      ],
-     "texture": "#p"
+     "texture": "#gun"
     },
     "down": {
      "uv": [
@@ -136,7 +138,7 @@
       9.1,
       2.5
      ],
-     "texture": "#p"
+     "texture": "#gun"
     }
    }
   }
@@ -184,13 +186,13 @@
    ],
    "translation": [
     0,
-    2.42,
-    -3.51
+    2.228,
+    -3.093
    ],
    "scale": [
-    0.45,
-    0.45,
-    0.45
+    0.3965714285714286,
+    0.3965714285714286,
+    0.3965714285714286
    ]
   },
   "thirdperson_lefthand": {
@@ -201,13 +203,13 @@
    ],
    "translation": [
     0,
-    2.42,
-    -3.51
+    2.228,
+    -3.093
    ],
    "scale": [
-    0.45,
-    0.45,
-    0.45
+    0.3965714285714286,
+    0.3965714285714286,
+    0.3965714285714286
    ]
   },
   "gui": {
@@ -218,7 +220,7 @@
    ],
    "translation": [
     -0.369,
-    0.332,
+    0.314,
     0
    ],
    "scale": [
@@ -239,9 +241,9 @@
     0
    ],
    "scale": [
-    0.35,
-    0.35,
-    0.35
+    0.3965714285714286,
+    0.3965714285714286,
+    0.3965714285714286
    ]
   },
   "fixed": {
@@ -252,7 +254,7 @@
    ],
    "translation": [
     0.369,
-    0.332,
+    0.314,
     0
    ],
    "scale": [
