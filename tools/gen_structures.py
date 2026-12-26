@@ -4,6 +4,7 @@ import gzip, io, os, shutil, struct
 from gen_assets import DATA, dump, path
 
 DATA_VERSION = 5023
+LARGE_STRUCTURES = ("enemy_fortress", "enemy_airfield", "enemy_factory")
 
 # ---------------------------------------------------------------- NBT writer
 
@@ -277,10 +278,10 @@ def worldgen():
                      "minecraft:plains", "minecraft:sunflower_plains", "minecraft:snowy_plains", "minecraft:desert",
                      "minecraft:meadow"]}, DATA, "tags/worldgen/biome/has_military.json")
     dump({"values": ["#minecraft:is_overworld"]}, DATA, "tags/worldgen/biome/has_bunker.json")
-    for name in ("enemy_outpost", "enemy_base", "ally_camp", "bunker"):
+    for name in ("enemy_outpost", "enemy_base", "ally_camp", "bunker") + LARGE_STRUCTURES:
         deep = name == "bunker"
         structure = {"type": "minecraft:jigsaw", "biomes": "#warfare:has_bunker" if deep else "#warfare:has_military",
-                     "start_pool": "warfare:" + name, "size": 1, "max_distance_from_center": 80, "spawn_overrides": {},
+                     "start_pool": "warfare:" + name, "size": 1, "max_distance_from_center": 112 if name in LARGE_STRUCTURES else 80, "spawn_overrides": {},
                      "use_expansion_hack": False,
                      "step": "underground_structures" if deep else "surface_structures",
                      "terrain_adaptation": "bury" if deep else "beard_thin"}
@@ -295,7 +296,9 @@ def worldgen():
                                         "processors": {"processors": []}, "projection": "rigid"}, "weight": 1}],
               "fallback": "minecraft:empty"}, DATA, "worldgen/template_pool/%s.json" % name)
     for name, spacing, separation, salt in (("enemy_outpost", 24, 8, 1946201), ("enemy_base", 48, 20, 1946202),
-                                            ("ally_camp", 32, 12, 1946203), ("bunker", 20, 7, 1946204)):
+                                            ("ally_camp", 32, 12, 1946203), ("bunker", 20, 7, 1946204),
+                                            ("enemy_fortress", 64, 24, 1946205), ("enemy_airfield", 72, 28, 1946206),
+                                            ("enemy_factory", 64, 24, 1946207)):
         placement = {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}
         if name != "bunker":
             placement["exclusion_zone"] = {"other_set": "minecraft:villages", "chunk_count": 8}
@@ -305,5 +308,8 @@ def worldgen():
 if __name__ == "__main__":
     for sub in ("structure", "loot_table", "worldgen", "tags"):
         shutil.rmtree(os.path.join(DATA, sub), ignore_errors=True)
-    enemy_outpost(); enemy_base(); ally_camp(); bunker(); worldgen()
+    enemy_outpost(); enemy_base(); ally_camp(); bunker()
+    from gen_large_structures import generate
+    generate()
+    worldgen()
     print("structures done")

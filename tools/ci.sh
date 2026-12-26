@@ -14,6 +14,16 @@ if [ -f tools/probe-classes.txt ]; then
   exit 0
 fi
 
+# Fast geometry checks catch sealed rooms, obstructed spawns and invalid worldgen limits.
+python3 -m pip install -q --break-system-packages numpy pillow > out/python-deps.log 2>&1 || {
+  cat out/python-deps.log
+  exit 1
+}
+python3 -m unittest discover -s tools -p 'test_structures.py' -v > out/structure-unit.log 2>&1
+unit_status=$?
+cat out/structure-unit.log
+[ "$unit_status" = 0 ] || exit "$unit_status"
+
 # Software OpenGL/Vulkan so the game can open a window without a graphics card.
 {
   sudo apt-get update -qq
@@ -28,7 +38,6 @@ grep -E "warfare-test|FAIL|Exception|ERROR|WARN.*warfare|does not exist|Missing 
 mkdir -p out/shots
 find build/run -path '*screenshots*' -name '*.png' -exec cp {} out/shots/ \;
 # A small overview of the animation frames, printed into the log so it can be read without downloading files.
-python3 -m pip install -q --break-system-packages pillow > /dev/null 2>&1
 python3 tools/sheet.py out/shots anim_ > out/sheet.txt 2>&1
 cat out/sheet.txt
 python3 tools/sheet.py out/shots new_ PICS: > out/pics.txt 2>&1

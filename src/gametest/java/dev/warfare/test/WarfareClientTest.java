@@ -77,7 +77,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 		this.check(recipes == recipeNames().size(), "recipes loaded: " + recipes + " of " + recipeNames().size());
 		int structures = server.computeOnServer(s -> (int) s.registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet()
 				.stream().filter(k -> k.getNamespace().equals("warfare")).count());
-		this.check(structures == 4, "structures registered: " + structures);
+		this.check(structures == 7, "structures registered: " + structures);
 		for (String table : List.of("outpost", "camp", "armory", "bunker")) {
 			boolean found = server.computeOnServer(s -> s.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE)
 					.listElementIds().anyMatch(k -> k.identifier().toString().equals("warfare:chests/" + table)));
@@ -678,51 +678,123 @@ public class WarfareClientTest implements FabricClientGameTest {
 	}
 
 	private void structures(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
-		Map<String, Block> marks = Map.of("enemy_outpost", Blocks.DARK_OAK_PLANKS, "enemy_base", BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("minecraft:gray_concrete")),
-				"ally_camp", Blocks.OAK_PLANKS, "bunker", Blocks.DEEPSLATE_BRICKS);
+		int oldRenderDistance = context.computeOnClient(c -> c.options.renderDistance().get());
+		int oldViewDistance = server.computeOnServer(s -> s.getPlayerList().getViewDistance());
+		context.runOnClient(c -> c.options.renderDistance().set(16));
+		server.runOnServer(s -> s.getPlayerList().setViewDistance(16));
+		Block grayConcrete = BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:gray_concrete"));
+		Block yellowConcrete = BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:yellow_concrete"));
+		Map<String, Block> marks = Map.of(
+				"enemy_outpost", Blocks.DARK_OAK_PLANKS, "enemy_base", grayConcrete,
+				"ally_camp", Blocks.OAK_PLANKS, "bunker", Blocks.DEEPSLATE_BRICKS,
+				"enemy_fortress", grayConcrete, "enemy_airfield", grayConcrete,
+				"enemy_factory", Blocks.BRICKS);
+		Map<String, Integer> garrisons = Map.of(
+				"enemy_fortress", 28, "enemy_airfield", 26, "enemy_factory", 26);
 		int x = 200;
-		for (String name : List.of("enemy_outpost", "enemy_base", "ally_camp", "bunker")) {
+		for (String name : List.of("enemy_outpost", "enemy_base", "ally_camp", "bunker",
+				"enemy_fortress", "enemy_airfield", "enemy_factory")) {
 			server.runCommand("kill @e[type=!minecraft:player]");
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p " + x + " -40 8 0 45");
-			context.waitTicks(40);
-			server.runCommand("place structure warfare:" + name + " " + x + " -60 8");
+			world.getConnection().waitForChunksRender();
 			context.waitTicks(20);
 			int centre = x;
-			Block mark = marks.get(name);
-			// The structure is turned at random, so find where it ended up.
-			int placed = server.computeOnServer(s -> {
-				int found = 0;
-				for (BlockPos pos : BlockPos.betweenClosed(centre - 48, -64, -48, centre + 48, 40, 64)) {
-					if (s.overworld().getBlockState(pos).is(mark)) found++;
+			// /place structure requires every chunk of its (randomly rotated) bounds loaded.
+			server.runOnServer(s -> {
+				for (int cx = Math.floorDiv(centre - 110, 16); cx <= Math.floorDiv(centre + 110, 16); cx++) {
+					for (int cz = -7; cz <= 7; cz++) s.overworld().getChunk(cx, cz);
 				}
-				return found;
 			});
-			this.check(placed > 20, name + " blocks placed: " + placed);
-			int soldiers = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(dev.warfare.entity.SoldierEntity.class,
-					new AABB(centre - 50, -64, -50, centre + 50, 45, 70), e -> true).size());
-			this.check(soldiers >= 2, name + " placed with soldiers: " + soldiers);
-			if (placed > 0 && !name.equals("bunker")) {
-				// The structure is turned at random: everything above the flat ground belongs to it.
-				int[] box = server.computeOnServer(s -> {
-					int[] found = {Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
-					for (BlockPos pos : BlockPos.betweenClosed(centre - 48, -60, -48, centre + 48, -45, 64)) {
-						if (s.overworld().getBlockState(pos).isAir()) continue;
-						found[0] = Math.min(found[0], pos.getX());
-						found[1] = Math.max(found[1], pos.getX());
-						found[2] = Math.min(found[2], pos.getZ());
-						found[3] = Math.max(found[3], pos.getZ());
+			// This exercises the registered worldgen structure/pool, not /place template.
+			server.runCommand("place structure warfare:" + name + " " + x + " -60 8");
+			context.waitTicks(5);
+			boolean large = garrisons.containsKey(name);
+			int radius = large ? 110 : 48;
+			int maxY = name.equals("bunker") ? 40 : -20;
+			Block mark = marks.get(name);
+			int[] stats = server.computeOnServer(s -> {
+				int[] result = {0, 0, 0, Integer.MAX_VALUE, Integer.MIN_VALUE,
+						Integer.MAX_VALUE, Integer.MIN_VALUE, 0, 0, 0};
+				for (BlockPos pos : BlockPos.betweenClosed(centre - radius, -64, 8 - radius,
+						centre + radius, maxY, 8 + radius)) {
+					var state = s.overworld().getBlockState(pos);
+					if (state.is(mark)) result[0]++;
+					if (state.is(yellowConcrete)
+							&& s.overworld().getBlockState(pos.above()).is(Blocks.SEA_LANTERN)) {
+						result[7] += pos.getX();
+						result[8] += pos.getZ();
+						result[9]++;
 					}
-					return found;
-				});
-				int size = Math.max(box[1] - box[0], box[3] - box[2]);
-				server.runCommand("tp @p " + (box[0] + box[1]) / 2 + " " + (-50 + size * 2 / 3) + " "
-						+ (box[2] - size / 3 - 4) + " 0 40");
+					if (s.overworld().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+						result[1]++;
+						// Reading the inventory resolves the structure's actual loot table.
+						if (!chest.isEmpty()) result[2]++;
+					}
+					if (pos.getY() <= -60 || state.isAir()) continue;
+					result[3] = Math.min(result[3], pos.getX());
+					result[4] = Math.max(result[4], pos.getX());
+					result[5] = Math.min(result[5], pos.getZ());
+					result[6] = Math.max(result[6], pos.getZ());
+				}
+				return result;
+			});
+			this.check(stats[0] > (large ? 200 : 20), name + " blocks placed: " + stats[0]);
+			int[] soldiers = server.computeOnServer(s -> {
+				var found = s.overworld().getEntitiesOfClass(dev.warfare.entity.SoldierEntity.class,
+						new AABB(centre - radius, -64, 8 - radius, centre + radius, maxY + 5, 8 + radius), e -> true);
+				// Freeze only after worldgen spawned them; keep screenshots reproducible.
+				found.forEach(e -> e.setNoAi(true));
+				return new int[] {found.size(), (int) found.stream().filter(e -> !e.isAlly()).count(),
+						(int) found.stream().filter(e -> e.isPersistenceRequired()).count()};
+			});
+			this.check(soldiers[0] >= garrisons.getOrDefault(name, 2),
+					name + " placed with soldiers: " + soldiers[0]);
+			if (large) {
+				this.check(stats[9] == 2, name + " entrance located");
+				this.check(soldiers[0] > 0 && soldiers[1] == soldiers[0], name + " garrison is hostile");
+				this.check(soldiers[0] > 0 && soldiers[2] == soldiers[0], name + " garrison persists");
+				this.check(stats[1] >= 8, name + " loot chests placed: " + stats[1]);
+				this.check(stats[2] >= 8 && stats[2] == stats[1], name + " loot chests generate supplies: " + stats[2]);
+				int footprint = Math.max(stats[4] - stats[3], stats[6] - stats[5]);
+				this.check(footprint >= 64, name + " large footprint: " + footprint);
+			}
+			if (stats[0] > 0 && !name.equals("bunker")) {
+				int size = Math.max(stats[4] - stats[3], stats[6] - stats[5]);
+				// A matching three-quarter overview for both the old base and new sites.
+				double distance = size * .65 + 8;
+				server.runCommand("tp @p " + (stats[3] - distance) + " " + (-55 + size * .85)
+						+ " " + (stats[5] - distance) + " -45 30");
+				world.getConnection().waitForChunksRender();
 				context.waitTicks(40);
 				context.takeScreenshot("structure_" + name);
+				if (large && stats[9] == 2) {
+					// Find the two lit gateposts so the view follows worldgen's rotation.
+					double gateX = stats[7] / 2.0, gateZ = stats[8] / 2.0;
+					double dx = gateX - (stats[3] + stats[4]) / 2.0;
+					double dz = gateZ - (stats[5] + stats[6]) / 2.0;
+					int dirX = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : -1) : 0;
+					int dirZ = dirX == 0 ? (dz > 0 ? 1 : -1) : 0;
+					int yaw = dirX == 1 ? 90 : dirX == -1 ? -90 : dirZ == 1 ? 180 : 0;
+					server.runCommand("tp @p " + (gateX + dirX * 20) + " -42 "
+							+ (gateZ + dirZ * 20) + " " + yaw + " 25");
+					context.waitTicks(30);
+					context.takeScreenshot("structure_" + name + "_entrance");
+					int localX = name.equals("enemy_fortress") ? 32 : name.equals("enemy_airfield") ? 23 : 18;
+					int localZ = name.equals("enemy_fortress") ? 19 : name.equals("enemy_airfield") ? 20 : 38;
+					int insideX = dirZ == 1 ? stats[3] + localX : dirZ == -1 ? stats[4] - localX
+							: dirX == 1 ? stats[3] + localZ : stats[4] - localZ;
+					int insideZ = dirZ == 1 ? stats[5] + localZ : dirZ == -1 ? stats[6] - localZ
+							: dirX == 1 ? stats[6] - localX : stats[5] + localX;
+					server.runCommand("tp @p " + (insideX + .5) + " -58 " + (insideZ + .5) + " " + yaw + " 8");
+					context.waitTicks(30);
+					context.takeScreenshot("structure_" + name + "_interior");
+				}
 			}
-			x += 120;
+			x += 300;
 		}
 		server.runCommand("kill @e[type=!minecraft:player]");
+		context.runOnClient(c -> c.options.renderDistance().set(oldRenderDistance));
+		server.runOnServer(s -> s.getPlayerList().setViewDistance(oldViewDistance));
 	}
 }
