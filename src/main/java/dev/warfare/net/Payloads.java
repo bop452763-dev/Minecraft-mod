@@ -39,13 +39,14 @@ public final class Payloads {
 	}
 
 	/** Server to client: a muzzle flash of some shooter. */
-	public record Muzzle(int shooter, Vec3 pos) implements CustomPacketPayload {
+	public record Muzzle(int shooter, int gun, Vec3 pos) implements CustomPacketPayload {
 		public static final CustomPacketPayload.Type<Muzzle> TYPE = channel("muzzle");
 		public static final StreamCodec<RegistryFriendlyByteBuf, Muzzle> CODEC = StreamCodec.of(
 				(buf, p) -> {
 					buf.writeVarInt(p.shooter);
+					buf.writeVarInt(p.gun);
 					Vec3.STREAM_CODEC.encode(buf, p.pos);
-				}, buf -> new Muzzle(buf.readVarInt(), Vec3.STREAM_CODEC.decode(buf)));
+				}, buf -> new Muzzle(buf.readVarInt(), buf.readVarInt(), Vec3.STREAM_CODEC.decode(buf)));
 
 		@Override
 		public CustomPacketPayload.Type<Muzzle> type() {

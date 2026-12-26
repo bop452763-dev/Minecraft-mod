@@ -1,110 +1,1271 @@
 {
- "shot_pistol": {
-  "subtitle": "subtitles.warfare.shot",
+ "gun.aa12.far": {
   "sounds": [
-   "warfare:shot_pistol"
+   {
+    "name": "warfare:aa12_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:aa12_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.aa12.shot": {
+  "sounds": [
+   {
+    "name": "warfare:aa12_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:aa12_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.ak74.far": {
+  "sounds": [
+   {
+    "name": "warfare:ak74_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:ak74_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.ak74.shot": {
+  "sounds": [
+   {
+    "name": "warfare:ak74_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:ak74_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:ak74_shot3",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:ak74_shot4",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "mech.ak.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:ak_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ak.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:ak_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ak.dry": {
+  "sounds": [
+   {
+    "name": "warfare:ak_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ak.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:ak_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ak.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:ak_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ar.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:ar_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ar.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:ar_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ar.dry": {
+  "sounds": [
+   {
+    "name": "warfare:ar_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ar.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:ar_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.ar.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:ar_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.aug.far": {
+  "sounds": [
+   {
+    "name": "warfare:aug_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:aug_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.aug.shot": {
+  "sounds": [
+   {
+    "name": "warfare:aug_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:aug_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "mech.autoshotgun.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:autoshotgun_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.autoshotgun.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:autoshotgun_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.autoshotgun.dry": {
+  "sounds": [
+   {
+    "name": "warfare:autoshotgun_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.autoshotgun.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:autoshotgun_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.autoshotgun.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:autoshotgun_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.awp.far": {
+  "sounds": [
+   {
+    "name": "warfare:awp_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:awp_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.awp.shot": {
+  "sounds": [
+   {
+    "name": "warfare:awp_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:awp_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "mech.bolt.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:bolt_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.bolt.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:bolt_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.bolt.dry": {
+  "sounds": [
+   {
+    "name": "warfare:bolt_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.bolt.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:bolt_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.bolt.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:bolt_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "casing": {
+  "sounds": [
+   {
+    "name": "warfare:casing1",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "warfare:casing2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "warfare:casing3",
+    "attenuation_distance": 10
+   }
   ]
  },
- "shot_heavy_pistol": {
-  "subtitle": "subtitles.warfare.shot",
+ "mech.deagle.bolt_back": {
   "sounds": [
-   "warfare:shot_heavy_pistol"
-  ]
+   {
+    "name": "warfare:deagle_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
- "shot_smg": {
-  "subtitle": "subtitles.warfare.shot",
+ "mech.deagle.bolt_fwd": {
   "sounds": [
-   "warfare:shot_smg"
-  ]
+   {
+    "name": "warfare:deagle_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
- "shot_rifle": {
-  "subtitle": "subtitles.warfare.shot",
+ "mech.deagle.dry": {
   "sounds": [
-   "warfare:shot_rifle"
-  ]
+   {
+    "name": "warfare:deagle_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
- "shot_heavy_rifle": {
-  "subtitle": "subtitles.warfare.shot",
+ "gun.deagle.far": {
   "sounds": [
-   "warfare:shot_heavy_rifle"
-  ]
+   {
+    "name": "warfare:deagle_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:deagle_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
  },
- "shot_shotgun": {
-  "subtitle": "subtitles.warfare.shot",
+ "mech.deagle.mag_in": {
   "sounds": [
-   "warfare:shot_shotgun"
-  ]
+   {
+    "name": "warfare:deagle_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
- "shot_sniper": {
-  "subtitle": "subtitles.warfare.shot",
+ "mech.deagle.mag_out": {
   "sounds": [
-   "warfare:shot_sniper"
-  ]
+   {
+    "name": "warfare:deagle_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
- "shot_anti_materiel": {
-  "subtitle": "subtitles.warfare.shot",
+ "gun.deagle.shot": {
   "sounds": [
-   "warfare:shot_anti_materiel"
-  ]
+   {
+    "name": "warfare:deagle_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:deagle_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
  },
- "shot_launcher": {
-  "subtitle": "subtitles.warfare.shot",
+ "draw": {
   "sounds": [
-   "warfare:shot_launcher"
-  ]
+   {
+    "name": "warfare:draw1",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "warfare:draw2",
+    "attenuation_distance": 12
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
- "mag_out": {
-  "subtitle": "subtitles.warfare.gear",
+ "explosion": {
   "sounds": [
-   "warfare:mag_out"
-  ]
+   {
+    "name": "warfare:explosion1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:explosion2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.explosive"
  },
- "mag_in": {
-  "subtitle": "subtitles.warfare.gear",
+ "explosion_far": {
   "sounds": [
-   "warfare:mag_in"
-  ]
+   {
+    "name": "warfare:explosion_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:explosion_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.explosive"
  },
- "bolt": {
-  "subtitle": "subtitles.warfare.gear",
+ "flyby": {
   "sounds": [
-   "warfare:bolt"
-  ]
+   {
+    "name": "warfare:flyby1",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "warfare:flyby2",
+    "attenuation_distance": 12
+   },
+   {
+    "name": "warfare:flyby3",
+    "attenuation_distance": 12
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
- "shell": {
-  "subtitle": "subtitles.warfare.gear",
+ "gun.glock17.far": {
   "sounds": [
-   "warfare:shell"
-  ]
+   {
+    "name": "warfare:glock17_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:glock17_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
  },
- "dry": {
-  "subtitle": "subtitles.warfare.gear",
+ "gun.glock17.shot": {
   "sounds": [
-   "warfare:dry"
-  ]
+   {
+    "name": "warfare:glock17_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:glock17_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:glock17_shot3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
  },
- "pin": {
-  "subtitle": "subtitles.warfare.explosive",
+ "mech.heavy.bolt_back": {
   "sounds": [
-   "warfare:pin"
-  ]
+   {
+    "name": "warfare:heavy_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.heavy.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:heavy_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.heavy.dry": {
+  "sounds": [
+   {
+    "name": "warfare:heavy_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.heavy.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:heavy_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.heavy.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:heavy_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
  "hiss": {
-  "subtitle": "subtitles.warfare.explosive",
   "sounds": [
-   "warfare:hiss"
+   {
+    "name": "warfare:hiss",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.warfare.explosive"
+ },
+ "hull": {
+  "sounds": [
+   {
+    "name": "warfare:hull1",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "warfare:hull2",
+    "attenuation_distance": 10
+   },
+   {
+    "name": "warfare:hull3",
+    "attenuation_distance": 10
+   }
   ]
+ },
+ "mech.launcher.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:launcher_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.launcher.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:launcher_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.launcher.dry": {
+  "sounds": [
+   {
+    "name": "warfare:launcher_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.launcher.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:launcher_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.launcher.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:launcher_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.launcher.shell": {
+  "sounds": [
+   {
+    "name": "warfare:launcher_shell",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.lmg.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:lmg_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.lmg.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:lmg_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.lmg.dry": {
+  "sounds": [
+   {
+    "name": "warfare:lmg_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.lmg.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:lmg_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.lmg.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:lmg_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.m249.far": {
+  "sounds": [
+   {
+    "name": "warfare:m249_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:m249_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m249.shot": {
+  "sounds": [
+   {
+    "name": "warfare:m249_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:m249_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:m249_shot3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m32.far": {
+  "sounds": [
+   {
+    "name": "warfare:m32_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:m32_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m32.shot": {
+  "sounds": [
+   {
+    "name": "warfare:m32_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:m32_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m4a1.far": {
+  "sounds": [
+   {
+    "name": "warfare:m4a1_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:m4a1_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m4a1.shot": {
+  "sounds": [
+   {
+    "name": "warfare:m4a1_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:m4a1_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m82.far": {
+  "sounds": [
+   {
+    "name": "warfare:m82_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:m82_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m82.shot": {
+  "sounds": [
+   {
+    "name": "warfare:m82_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:m82_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m870.far": {
+  "sounds": [
+   {
+    "name": "warfare:m870_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:m870_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m870.shot": {
+  "sounds": [
+   {
+    "name": "warfare:m870_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:m870_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.mp5.far": {
+  "sounds": [
+   {
+    "name": "warfare:mp5_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:mp5_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.mp5.shot": {
+  "sounds": [
+   {
+    "name": "warfare:mp5_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:mp5_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:mp5_shot3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
  },
  "nvg": {
-  "subtitle": "subtitles.warfare.gear",
   "sounds": [
-   "warfare:nvg"
-  ]
+   {
+    "name": "warfare:nvg",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.p90.far": {
+  "sounds": [
+   {
+    "name": "warfare:p90_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:p90_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.p90.shot": {
+  "sounds": [
+   {
+    "name": "warfare:p90_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:p90_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:p90_shot3",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:p90_shot4",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "pin": {
+  "sounds": [
+   {
+    "name": "warfare:pin",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.explosive"
+ },
+ "mech.pistol.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:pistol_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pistol.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:pistol_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pistol.dry": {
+  "sounds": [
+   {
+    "name": "warfare:pistol_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pistol.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:pistol_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pistol.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:pistol_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pump.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:pump_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pump.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:pump_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pump.dry": {
+  "sounds": [
+   {
+    "name": "warfare:pump_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pump.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:pump_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pump.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:pump_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.pump.shell": {
+  "sounds": [
+   {
+    "name": "warfare:pump_shell",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
  "ricochet": {
-  "subtitle": "subtitles.warfare.gear",
   "sounds": [
-   "warfare:ricochet"
+   {
+    "name": "warfare:ricochet1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "warfare:ricochet2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "warfare:ricochet3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.rocket.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:rocket_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.rocket.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:rocket_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.rocket.dry": {
+  "sounds": [
+   {
+    "name": "warfare:rocket_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.rocket.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:rocket_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.rocket.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:rocket_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.rpg7.far": {
+  "sounds": [
+   {
+    "name": "warfare:rpg7_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:rpg7_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.rpg7.shot": {
+  "sounds": [
+   {
+    "name": "warfare:rpg7_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:rpg7_shot2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.scar.far": {
+  "sounds": [
+   {
+    "name": "warfare:scar_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:scar_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.scar.shot": {
+  "sounds": [
+   {
+    "name": "warfare:scar_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:scar_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:scar_shot3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "mech.smg.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:smg_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.smg.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:smg_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.smg.dry": {
+  "sounds": [
+   {
+    "name": "warfare:smg_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.smg.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:smg_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.smg.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:smg_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.svd.far": {
+  "sounds": [
+   {
+    "name": "warfare:svd_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:svd_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.svd.shot": {
+  "sounds": [
+   {
+    "name": "warfare:svd_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:svd_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:svd_shot3",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:svd_shot4",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "tail.in_heavy": {
+  "sounds": [
+   {
+    "name": "warfare:tail_in_heavy1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:tail_in_heavy2",
+    "attenuation_distance": 24
+   }
   ]
+ },
+ "tail.in_light": {
+  "sounds": [
+   {
+    "name": "warfare:tail_in_light1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:tail_in_light2",
+    "attenuation_distance": 24
+   }
+  ]
+ },
+ "tail.out_heavy": {
+  "sounds": [
+   {
+    "name": "warfare:tail_out_heavy1",
+    "attenuation_distance": 80
+   },
+   {
+    "name": "warfare:tail_out_heavy2",
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "tail.out_light": {
+  "sounds": [
+   {
+    "name": "warfare:tail_out_light1",
+    "attenuation_distance": 80
+   },
+   {
+    "name": "warfare:tail_out_light2",
+    "attenuation_distance": 80
+   }
+  ]
+ },
+ "mech.uzi.bolt_back": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_bolt_back",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.uzi.bolt_fwd": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_bolt_fwd",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.uzi.dry": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_dry",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.uzi.far": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_far1",
+    "attenuation_distance": 200
+   },
+   {
+    "name": "warfare:uzi_far2",
+    "attenuation_distance": 200
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "mech.uzi.mag_in": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_mag_in",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mech.uzi.mag_out": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_mag_out",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "gun.uzi.shot": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_shot1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:uzi_shot2",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "warfare:uzi_shot3",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
  }
 }

@@ -31,7 +31,7 @@ public final class Reloading {
 		}
 		stack.set(ModComponents.RELOAD, spec.reload);
 		stack.remove(ModComponents.CYCLE);
-		if (!spec.perShell) sound(player, ModSounds.MAG_OUT);
+		if (!spec.perShell) sound(player, ModSounds.mech(spec, "mag_out"));
 	}
 
 	public static void cancel(ItemStack stack) {
@@ -52,16 +52,18 @@ public final class Reloading {
 			reload--;
 			float progress = 1f - (float) reload / spec.reload;
 			int before = stage(stack);
+			// The charging handle is only needed when the magazine ran dry.
+			boolean empty = GunItem.ammo(stack) == 0;
 			int next;
-			if (spec.perShell) next = progress < 0.5f ? 1 : 2;
-			else if (progress < 0.2f) next = 0;
+			if (spec.perShell) next = progress < 0.55f ? 1 : 2;
+			else if (progress < 0.14f) next = 0;
 			else if (progress < 0.55f) next = 1;
-			else if (progress < 0.75f) next = 2;
-			else if (progress < 0.92f) next = 3;
+			else if (progress < 0.74f) next = 2;
+			else if (progress < 0.9f) next = empty ? 3 : 2;
 			else next = 0;
 			if (next != before) {
-				if (next == 2) sound(player, spec.perShell ? ModSounds.SHELL : ModSounds.MAG_IN);
-				if (next == 3) sound(player, ModSounds.BOLT);
+				if (next == 2) sound(player, ModSounds.mech(spec, spec.perShell ? "shell" : "mag_in"));
+				if (next == 3) sound(player, ModSounds.mech(spec, "bolt_fwd"));
 				stage(stack, next);
 			}
 			if (reload == 0) {
@@ -71,7 +73,8 @@ public final class Reloading {
 			}
 		} else if (cycle > 0) {
 			cycle--;
-			if (cycle == spec.cycle / 2 + 2) sound(player, ModSounds.BOLT);
+			if (cycle == spec.cycle * 3 / 4) sound(player, ModSounds.mech(spec, "bolt_back"));
+			if (cycle == spec.cycle * 9 / 20) sound(player, ModSounds.mech(spec, "bolt_fwd"));
 			stage(stack, cycle > 2 && cycle < spec.cycle - 2 ? 4 : 0);
 			if (cycle == 0) stack.remove(ModComponents.CYCLE);
 			else stack.set(ModComponents.CYCLE, cycle);
@@ -130,7 +133,8 @@ public final class Reloading {
 				new CustomModelData(List.of((float) stage), List.of(), List.of(), List.of()));
 	}
 
+	/** For everyone else: the player's own client plays these in step with its animation. */
 	private static void sound(ServerPlayer player, SoundEvent sound) {
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1f, 1f);
+		player.level().playSound(player, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 1f, 1f);
 	}
 }

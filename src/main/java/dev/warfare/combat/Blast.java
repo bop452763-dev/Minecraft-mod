@@ -1,8 +1,8 @@
 package dev.warfare.combat;
 
+import dev.warfare.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,7 +14,10 @@ import net.minecraft.world.phys.Vec3;
 /** Fragmentation blast: hurts living things, never destroys blocks. */
 public final class Blast {
 	public static void explode(ServerLevel level, Vec3 center, Entity attacker, float maxDamage, double radius) {
-		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 5f, 1f);
+		// Two layers: the crack close by and the rumble that carries much further.
+		float pitch = 0.9f + level.getRandom().nextFloat() * 0.2f;
+		level.playSound(null, center.x, center.y, center.z, ModSounds.EXPLOSION, SoundSource.BLOCKS, 1f, pitch);
+		level.playSound(null, center.x, center.y, center.z, ModSounds.EXPLOSION_FAR, SoundSource.BLOCKS, 1f, pitch);
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 0.2, center.z, 1, 0, 0, 0, 0);
 		level.sendParticles(ParticleTypes.CRIT, center.x, center.y + 0.3, center.z, 60, 0.4, 0.3, 0.4, 0.9);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, center.x, center.y + 0.3, center.z, 20, 0.6, 0.4, 0.6, 0.04);

@@ -1,11 +1,15 @@
 package dev.warfare.client;
 
+import dev.warfare.item.GunSpec;
 import dev.warfare.net.Payloads;
 import dev.warfare.registry.ModParticles;
+import dev.warfare.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,6 +22,11 @@ public final class ClientEffects {
 		ClientLevel level = client.level;
 		if (level == null) return;
 		Vec3 pos = payload.pos();
+		// The own shot was already heard when the trigger was pulled.
+		if (client.player == null || payload.shooter() != client.player.getId()) {
+			GunSpec[] guns = GunSpec.values();
+			GunAudio.shot(payload.shooter(), guns[Math.floorMod(payload.gun(), guns.length)], pos, false);
+		}
 		// The own flash follows the gun model in first person.
 		if (client.player != null && payload.shooter() == client.player.getId() && client.options.getCameraType().isFirstPerson()) {
 			Vec3 look = client.player.getViewVector(1f);
@@ -26,6 +35,20 @@ public final class ClientEffects {
 		}
 		level.addParticle(ModParticles.MUZZLE_FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
 		level.addParticle(ModParticles.GUN_SMOKE, pos.x, pos.y, pos.z, 0, 0, 0);
+	}
+
+	/** The crack and whizz of somebody else's bullet passing close. */
+	private static void flyby(Vec3 from, Vec3 to, double length) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null || length < 6) return;
+		Vec3 eye = client.player.getEyePosition();
+		if (from.distanceTo(eye) < 4 || to.distanceTo(eye) < 0.8) return;
+		Vec3 path = to.subtract(from);
+		double along = Mth.clamp(eye.subtract(from).dot(path) / (length * length), 0, 1);
+		Vec3 closest = from.add(path.scale(along));
+		if (closest.distanceTo(eye) < 3) {
+			GunAudio.at(closest, ModSounds.FLYBY, SoundSource.HOSTILE, 1f, 0.85f + client.level.getRandom().nextFloat() * 0.3f);
+		}
 	}
 
 	public static void impact(Payloads.Impact payload) {
@@ -41,6 +64,7 @@ public final class ClientEffects {
 			Vec3 start = from.add(step.scale(1.5));
 			level.addParticle(ModParticles.TRACER, start.x, start.y, start.z, step.x, step.y, step.z);
 		}
+		flyby(from, to, length);
 		Vec3 normal = payload.normal();
 		if (normal.lengthSqr() < 0.01) return;
 

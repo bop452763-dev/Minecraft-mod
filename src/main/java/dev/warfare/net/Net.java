@@ -97,8 +97,13 @@ public final class Net {
 		}
 	}
 
-	public static void muzzle(ServerLevel level, LivingEntity shooter, Vec3 pos) {
-		send(level, pos, new Payloads.Muzzle(shooter.getId(), pos));
+	public static void muzzle(ServerLevel level, LivingEntity shooter, GunSpec spec, Vec3 pos) {
+		// Shots are heard further than anything is seen.
+		for (ServerPlayer player : level.players()) {
+			if (player.position().distanceToSqr(pos) < 208 * 208) {
+				ServerPlayNetworking.send(player, new Payloads.Muzzle(shooter.getId(), spec.ordinal(), pos));
+			}
+		}
 	}
 
 	public static void impact(ServerLevel level, Vec3 from, Vec3 to, Vec3 normal, BlockPos block, boolean flesh) {

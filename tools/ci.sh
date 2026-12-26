@@ -18,7 +18,11 @@ xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B > out/glxinfo.l
 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest --stacktrace > out/gametest.log 2>&1
 test_status=$?
 echo "$test_status" > out/gametest-status.txt
-grep -E "warfare-test|FAIL|Exception|ERROR|WARN.*warfare" out/gametest.log | head -100
+grep -E "warfare-test|FAIL|Exception|ERROR|WARN.*warfare|does not exist|Missing (textures|model)|Unable to (load|play)" out/gametest.log | head -100
 mkdir -p out/shots
 find build/run -path '*screenshots*' -name '*.png' -exec cp {} out/shots/ \;
+# A small overview of the animation frames, printed into the log so it can be read without downloading files.
+python3 -m pip install -q --break-system-packages pillow > /dev/null 2>&1
+python3 tools/sheet.py out/shots anim_ > out/sheet.txt 2>&1
+cat out/sheet.txt
 exit $test_status

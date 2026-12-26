@@ -1,0 +1,115 @@
+package dev.warfare.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.warfare.Warfare;
+import dev.warfare.item.GunSpec;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Draws the first person gun piece by piece, each where GunAnim puts it. */
+public final class GunRenderer {
+	private static final class Part {
+		final ItemStack stack = new ItemStack(Items.STICK);
+		final ItemStackRenderState state = new ItemStackRenderState();
+
+		Part(String name) {
+			this.stack.set(DataComponents.ITEM_MODEL, Warfare.id("part/" + name));
+		}
+	}
+
+	private static final Map<String, Part> PARTS = new HashMap<>();
+
+	/** Where the game puts a held item, before the model's own display transform. */
+	private static final float X = 0.56f;
+	private static final float Y = -0.52f;
+	private static final float Z = -0.72f;
+
+	public static void render(GunSpec gun, ItemStack stack, float partial, float equip, PoseStack pose,
+			SubmitNodeCollector collector, int light) {
+		Minecraft client = Minecraft.getInstance();
+		LocalPlayer player = client.player;
+		if (player == null) return;
+		GunModelData.Gun model = GunModelData.of(gun);
+		GunAnim.Frame frame = GunAnim.frame(gun, stack, partial);
+		float aim = GunController.aim(partial);
+		boolean leftArm = player.getMainArm() == HumanoidArm.LEFT;
+		float side = leftArm ? -1 : 1;
+		ItemDisplayContext context = leftArm ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+				: ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+
+		float reload = frame.reload;
+		float kick = frame.kick;
+		float run = frame.sprint * (1 - reload);
+		float still = 1 - aim * 0.85f;
+
+		pose.pushPose();
+		pose.translate(side * model.aim()[0] * aim, model.aim()[1] * aim, model.aim()[2] * aim);
+		// Breathing.
+		pose.translate(0.0022f * Math.sin(frame.time * 0.045f) * still, 0.004f * Math.sin(frame.time * 0.09f) * still, 0);
+		// While reloading the gun comes up towards the middle so the magazine can be seen.
+		pose.translate(side * -0.2f * reload, 0.2f * reload, -0.06f * reload);
+		pose.translate(side * -0.14f * run, -0.07f * run, 0);
+		pose.translate(0f, 0.015f * kick * (1f - aim * 0.7f) + frame.lift, 0.09f * kick);
+		// Rotations turn around the place where the gun is held.
+		pose.translate(side * X, Y, Z);
+		pose.rotateDegrees(Axis.XP, kick * (5f - 3.5f * aim) + reload * 8f + frame.pitch * still - 8f * run);
+		pose.rotateDegrees(Axis.ZP, side * (reload * -22f + frame.roll * still));
+		pose.rotateDegrees(Axis.YP, side * (reload * 14f + run * 34f));
+		pose.translate(side * -X, -Y, -Z);
+
+		float base = Y - 0.6f * equip;
+		for (String name : model.parts()) {
+			float[] offset = null;
+			float tilt = 0;
+			switch (name) {
+				case "mag" -> {
+					if (!frame.magVisible) continue;
+					offset = frame.mag;
+					tilt = frame.magTilt;
+				}
+				case "bolt" -> offset = frame.bolt;
+				case "pump" -> offset = frame.pump;
+				case "rhand" -> offset = frame.rhand;
+				case "lhand" -> offset = frame.lhand;
+				case "shell" -> {
+					if (!frame.shellVisible) continue;
+					offset = frame.shell;
+				}
+				default -> {
+				}
+			}
+			Part part = PARTS.computeIfAbsent(gun.id + "_" + name, Part::new);
+			client.getItemModelResolver().updateForLiving(part.state, part.stack, context, player);
+
+			pose.pushPose();
+			if (offset != null) {
+				float unit = model.scale() / 16f;
+				pose.translate(side * offset[0] * unit, offset[1] * unit, offset[2] * unit);
+				if (tilt != 0) {
+					// Turn the magazine about its own place in the gun.
+					float px = side * (X + model.hand()[0]) + model.scale() * (model.mag()[0] / 16f - 0.5f);
+					float py = base + model.hand()[1] + model.scale() * (model.mag()[1] / 16f - 0.5f);
+					float pz = Z + model.hand()[2] + model.scale() * (model.mag()[2] / 16f - 0.5f);
+					pose.translate(px, py, pz);
+					pose.rotateDegrees(Axis.XP, tilt);
+					pose.translate(-px, -py, -pz);
+				}
+			}
+			pose.translate(side * X, base, Z);
+			part.state.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, 0);
+			pose.popPose();
+		}
+		pose.popPose();
+	}
+}

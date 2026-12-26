@@ -252,22 +252,50 @@ public class WarfareClientTest implements FabricClientGameTest {
 			context.runOnClient(c -> GunController.forceAim = false);
 			context.waitTicks(4);
 		}
-		// Reload stages of the rifle.
+		// Reloads, sampled along the way so the animation can be looked at.
 		server.runCommand("gamemode survival @p");
-		server.runCommand("item replace entity @p weapon.mainhand with warfare:ak74[warfare:ammo=2]");
-		server.runCommand("give @p warfare:ammo_762x39 64");
-		context.waitTicks(10);
+		this.reload(context, server, GunSpec.AK74, 6, 11, 17, 24, 30, 37, 41, 46);
+		this.reload(context, server, GunSpec.GLOCK17, 6, 10, 16, 22, 26);
+		this.reload(context, server, GunSpec.P90, 8, 14, 22, 30);
+		this.reload(context, server, GunSpec.M870, 3, 6, 9);
+		this.reload(context, server, GunSpec.AWP, 9, 30, 46, 53);
+		this.reload(context, server, GunSpec.RPG7, 8, 20, 34);
+		// Working the bolt and the pump after a shot.
+		server.runCommand("gamemode creative @p");
+		for (GunSpec spec : new GunSpec[] {GunSpec.AWP, GunSpec.M870}) {
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=3]");
+			context.waitTicks(30);
+			context.getInput().holdKey(o -> o.keyAttack);
+			context.waitTicks(2);
+			context.getInput().releaseKey(o -> o.keyAttack);
+			context.takeScreenshot("anim_" + spec.id + "_fired");
+			context.waitTicks(spec.cycle / 2 - 3);
+			context.takeScreenshot("anim_" + spec.id + "_cycle");
+			context.waitTicks(40);
+		}
+		List<String> silent = context.computeOnClient(c -> BuiltInRegistries.SOUND_EVENT.keySet().stream()
+				.filter(id -> id.getNamespace().equals("warfare") && c.getSoundManager().getSoundEvent(id) == null)
+				.map(Object::toString).toList());
+		this.check(silent.isEmpty(), "every sound of the mod is described in sounds.json " + silent);
+	}
+
+	private void reload(ClientGameTestContext context, TestServerContext server, GunSpec spec, int... moments) {
+		server.runCommand("clear @p");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=0]");
+		server.runCommand("give @p warfare:" + spec.ammo.id + " 64");
+		context.waitTicks(15);
 		context.getInput().pressKey(GunController.reloadKey);
-		context.waitTicks(16);
-		context.takeScreenshot("reload_1");
-		context.waitTicks(16);
-		context.takeScreenshot("reload_2");
-		context.waitTicks(10);
-		context.takeScreenshot("reload_3");
-		context.waitTicks(20);
+		int at = 0;
+		for (int moment : moments) {
+			context.waitTicks(moment - at);
+			at = moment;
+			context.takeScreenshot("anim_" + spec.id + "_" + (moment < 10 ? "0" : "") + moment);
+		}
+		context.waitTicks((spec.perShell ? spec.reload * spec.magazine : spec.reload) - at + 10);
 		int ammo = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getMainHandItem()
 				.getOrDefault(dev.warfare.registry.ModComponents.AMMO, 0));
-		this.check(ammo == 30, "reload filled the magazine: " + ammo);
+		int full = Math.min(spec.magazine, 64);
+		this.check(ammo == full, "reloading the " + spec.id + " filled it: " + ammo);
 	}
 
 	private void shooting(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {

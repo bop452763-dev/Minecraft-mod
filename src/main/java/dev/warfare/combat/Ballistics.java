@@ -28,10 +28,9 @@ public final class Ballistics {
 		Vec3 eye = shooter.getEyePosition();
 		Vec3 muzzle = muzzle(eye, direction, aiming);
 
-		level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), ModSounds.shot(spec.sound),
-				shooter instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, 5f, 0.95f + random.nextFloat() * 0.1f);
 		Heat.add(level, shooter, spec);
-		Net.muzzle(level, shooter, muzzle);
+		// Every client builds the sound of the shot itself, from how far away and in what surroundings it was fired.
+		Net.muzzle(level, shooter, spec, muzzle);
 
 		if (spec == GunSpec.RPG7 || spec == GunSpec.M32) {
 			boolean rocket = spec == GunSpec.RPG7;
@@ -104,7 +103,7 @@ public final class Ballistics {
 		}
 		if ((sound == SoundType.METAL || sound == SoundType.STONE) && level.getRandom().nextFloat() < 0.25f) {
 			level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), ModSounds.RICOCHET, SoundSource.BLOCKS, 1f,
-					0.8f + level.getRandom().nextFloat() * 0.5f);
+					0.85f + level.getRandom().nextFloat() * 0.3f);
 		}
 	}
 

@@ -1,48 +1,59 @@
 package dev.warfare.registry;
 
 import dev.warfare.Warfare;
+import dev.warfare.item.GunSpec;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
+/** Every sound event of the mod; tools/gen_assets.py writes the matching sounds.json. */
 public final class ModSounds {
-	public static final SoundEvent PISTOL = register("shot_pistol");
-	public static final SoundEvent HEAVY_PISTOL = register("shot_heavy_pistol");
-	public static final SoundEvent SMG = register("shot_smg");
-	public static final SoundEvent RIFLE = register("shot_rifle");
-	public static final SoundEvent HEAVY_RIFLE = register("shot_heavy_rifle");
-	public static final SoundEvent SHOTGUN = register("shot_shotgun");
-	public static final SoundEvent SNIPER = register("shot_sniper");
-	public static final SoundEvent ANTI_MATERIEL = register("shot_anti_materiel");
-	public static final SoundEvent LAUNCHER = register("shot_launcher");
-	public static final SoundEvent MAG_OUT = register("mag_out");
-	public static final SoundEvent MAG_IN = register("mag_in");
-	public static final SoundEvent BOLT = register("bolt");
-	public static final SoundEvent SHELL = register("shell");
-	public static final SoundEvent DRY = register("dry");
+	private static final Map<String, SoundEvent> ALL = new HashMap<>();
+
 	public static final SoundEvent PIN = register("pin");
 	public static final SoundEvent HISS = register("hiss");
 	public static final SoundEvent NVG = register("nvg");
 	public static final SoundEvent RICOCHET = register("ricochet");
+	public static final SoundEvent CASING = register("casing");
+	public static final SoundEvent HULL = register("hull");
+	public static final SoundEvent FLYBY = register("flyby");
+	public static final SoundEvent DRAW = register("draw");
+	public static final SoundEvent EXPLOSION = register("explosion");
+	public static final SoundEvent EXPLOSION_FAR = register("explosion_far");
+	public static final SoundEvent TAIL_OUT_LIGHT = register("tail.out_light");
+	public static final SoundEvent TAIL_OUT_HEAVY = register("tail.out_heavy");
+	public static final SoundEvent TAIL_IN_LIGHT = register("tail.in_light");
+	public static final SoundEvent TAIL_IN_HEAVY = register("tail.in_heavy");
+
+	static {
+		for (GunSpec gun : GunSpec.values()) {
+			register("gun." + gun.id + ".shot");
+			register("gun." + gun.id + ".far");
+			for (String action : new String[] {"mag_out", "mag_in", "bolt_back", "bolt_fwd", "dry"}) {
+				if (!ALL.containsKey("mech." + gun.family + "." + action)) register("mech." + gun.family + "." + action);
+			}
+			if (gun.perShell) register("mech." + gun.family + ".shell");
+		}
+	}
 
 	private static SoundEvent register(String name) {
 		Identifier id = Warfare.id(name);
-		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+		SoundEvent sound = Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+		ALL.put(name, sound);
+		return sound;
 	}
 
-	public static SoundEvent shot(String kind) {
-		return switch (kind) {
-			case "pistol" -> PISTOL;
-			case "heavy_pistol" -> HEAVY_PISTOL;
-			case "smg" -> SMG;
-			case "heavy_rifle" -> HEAVY_RIFLE;
-			case "shotgun" -> SHOTGUN;
-			case "sniper" -> SNIPER;
-			case "anti_materiel" -> ANTI_MATERIEL;
-			case "launcher" -> LAUNCHER;
-			default -> RIFLE;
-		};
+	/** The report of a gun, close by or from a distance. */
+	public static SoundEvent shot(GunSpec gun, boolean far) {
+		return ALL.get("gun." + gun.id + (far ? ".far" : ".shot"));
+	}
+
+	/** A part of the gun moving: mag_out, mag_in, bolt_back, bolt_fwd, dry or shell. */
+	public static SoundEvent mech(GunSpec gun, String action) {
+		return ALL.get("mech." + gun.family + "." + action);
 	}
 
 	public static void init() {

@@ -14,6 +14,8 @@ public class CameraMixin {
 	/** Zoom while aiming. */
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void warfare$zoom(float partial, CallbackInfoReturnable<Float> info) {
+		// Runs every frame: the place to move the view smoothly.
+		GunController.frame();
 		GunSpec gun = GunController.heldGun();
 		if (gun == null) return;
 		float aim = GunController.aim(partial);

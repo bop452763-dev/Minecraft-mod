@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,9 +25,11 @@ public final class GunController {
 	private static boolean attackWasDown;
 	private static float aim;
 	private static float aimOld;
-	private static float kick;
-	private static float kickOld;
-	private static float recoilLeft;
+	/** Recoil still to be applied to the view, and how much of it will settle back down. */
+	private static float pendingPitch;
+	private static float pendingYaw;
+	private static float settle;
+	private static long lastFrame;
 	/** Set by the client game test, which has no real mouse. */
 	public static boolean forceAim;
 
@@ -49,13 +50,30 @@ public final class GunController {
 		return player.getMainHandItem().getItem() instanceof GunItem gun ? gun.spec : null;
 	}
 
-	/** How far the gun is raised to the eye, from 0 to 1. */
+	/** How far the gun is raised to the eye, from 0 to 1, easing at both ends. */
 	public static float aim(float partial) {
-		return Mth.lerp(partial, aimOld, aim);
+		float a = Mth.lerp(partial, aimOld, aim);
+		return a * a * (3 - 2 * a);
 	}
 
-	public static float kick(float partial) {
-		return Mth.lerp(partial, kickOld, kick);
+	/** Moves the view a little every frame, so recoil is a smooth kick and not a jump. */
+	public static void frame() {
+		Minecraft client = Minecraft.getInstance();
+		long now = System.nanoTime();
+		float seconds = Math.min(0.05f, (now - lastFrame) / 1e9f);
+		lastFrame = now;
+		LocalPlayer player = client.player;
+		if (player == null || client.isPaused()) return;
+		float rise = 1 - (float) Math.exp(-seconds * 32);
+		float pitch = pendingPitch * rise;
+		float yaw = pendingYaw * rise;
+		pendingPitch -= pitch;
+		pendingYaw -= yaw;
+		float back = settle * (1 - (float) Math.exp(-seconds * 6));
+		settle -= back;
+		float up = pitch - back;
+		// turn() takes mouse units and moves the previous rotation along, which keeps the camera steady.
+		if (Math.abs(up) > 1e-4f || Math.abs(yaw) > 1e-4f) player.turn(yaw / 0.15, -up / 0.15);
 	}
 
 	public static float partialTick() {
@@ -65,8 +83,8 @@ public final class GunController {
 	private static void tick(Minecraft client) {
 		LocalPlayer player = client.player;
 		aimOld = aim;
-		kickOld = kick;
-		kick *= 0.55f;
+		GunAnim.tick(client);
+		GunAudio.tick();
 		if (cooldown > 0) cooldown -= 1;
 		if (player == null) {
 			aim = aimOld = 0;
@@ -82,14 +100,7 @@ public final class GunController {
 		boolean reloading = spec != null && GunItem.reloadLeft(stack) > 0;
 		boolean wantAim = spec != null && (forceAim || playing && client.options.keyUse.isDown())
 				&& !player.isSprinting() && (!reloading || spec.perShell);
-		aim = Mth.clamp(aim + (wantAim ? 0.34f : -0.34f), 0f, 1f);
-
-		if (recoilLeft > 0.05f) {
-			// The muzzle settles back part of the way after each shot.
-			float back = recoilLeft * 0.25f;
-			player.setXRot(player.getXRot() + back);
-			recoilLeft -= back;
-		}
+		aim = Mth.clamp(aim + (wantAim ? 0.25f : -0.25f), 0f, 1f);
 
 		while (reloadKey.consumeClick()) {
 			if (spec != null) ClientPlayNetworking.send(new Payloads.Action(Payloads.Action.RELOAD));
@@ -98,7 +109,7 @@ public final class GunController {
 		if (attack && (spec.auto || !attackWasDown) && cooldown <= 0) {
 			if (GunItem.ammo(stack) <= 0) {
 				if (!attackWasDown) {
-					client.level.playLocalSound(player, ModSounds.DRY, SoundSource.PLAYERS, 1f, 1f);
+					GunAudio.own(ModSounds.mech(spec, "dry"), 1f, 1f);
 					ClientPlayNetworking.send(new Payloads.Action(Payloads.Action.RELOAD));
 				}
 				cooldown = 4;
@@ -113,9 +124,10 @@ public final class GunController {
 	public static void shoot(LocalPlayer player, GunSpec spec) {
 		ClientPlayNetworking.send(new Payloads.Fire(aim > 0.6f));
 		float strength = spec.recoil * (aim > 0.6f ? 0.6f : 1f) * (player.isShiftKeyDown() ? 0.7f : 1f);
-		player.setXRot(Math.max(-90f, player.getXRot() - strength));
-		player.setYRot(player.getYRot() + (player.getRandom().nextFloat() - 0.5f) * strength * 0.7f);
-		recoilLeft += strength * 0.55f;
-		kick = Math.min(1.5f, kick + 0.45f + spec.recoil * 0.1f);
+		pendingPitch += strength;
+		pendingYaw += (player.getRandom().nextFloat() - 0.5f) * strength * 0.7f;
+		settle += strength * 0.55f;
+		GunAnim.shot();
+		GunAudio.shot(player.getId(), spec, player.getEyePosition(), true);
 	}
 }

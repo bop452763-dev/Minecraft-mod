@@ -113,6 +113,22 @@ def range_model(prefix):
     return {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0,
             "entries": [{"threshold": i, "model": ref(i)} for i in range(1, 5)], "fallback": ref(0)}
 
+# where a single shell goes in, and its colour, for guns loaded one round at a time
+SHELLS = {"m870": ((8, 6.4, 12.0), "red"), "m32": ((10.2, 8.2, 14.0), "olive")}
+
+def gun_parts(name, g):
+    """The separately moving pieces the first person animation is built from."""
+    hands = gen_guns.right_hand(g), gen_guns.left_hand(g["support"])
+    for hand in hands:
+        hand[-1]["t"][2] = 31.5   # long forearms never show their end while the hand travels
+    parts = {key: [e for e in g["parts"] if e["g"] == key] for key in ("body", "mag", "bolt", "pump")}
+    parts["rhand"], parts["lhand"] = hands
+    if name in SHELLS:
+        (x, y, z), colour = SHELLS[name]
+        parts["shell"] = [b(x - .7, y - .7, z - 1.9, x + .7, y + .7, z + 1.2, colour),
+                          b(x - .75, y - .75, z + 1.2, x + .75, y + .75, z + 2.0, "brass")]
+    return {key: value for key, value in parts.items() if value}
+
 def guns():
     for name, g in GUNS.items():
         display = gun_display(g)
@@ -120,6 +136,10 @@ def guns():
             for hands, tag in ((True, "fp"), (False, "w")):
                 dump(model(gen_guns.stage_elements(g, stage, hands), display),
                      ASSETS, "models/item/gun/%s_%s_%d.json" % (name, tag, stage))
+        for part, elements in gun_parts(name, g).items():
+            dump(model(elements, display), ASSETS, "models/item/part/%s_%s.json" % (name, part))
+            dump({"model": {"type": "minecraft:model", "model": "warfare:item/part/%s_%s" % (name, part)}},
+                 ASSETS, "items/part/%s_%s.json" % (name, part))
         dump({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
                         "cases": [{"when": ["firstperson_righthand", "firstperson_lefthand"],
                                    "model": range_model("warfare:item/gun/%s_fp" % name)}],
@@ -438,65 +458,38 @@ def armor():
 
 # ------------------------------------------------------------------ sounds
 
-SR = 44100
-
-def t(sec): return np.arange(int(SR * sec)) / SR
-
-def noise(n, seed): return np.random.default_rng(seed).uniform(-1, 1, n)
-
-def lowpass(x, cutoff):
-    a = math.exp(-2 * math.pi * cutoff / SR); out = np.empty_like(x); y = 0.0
-    for i, v in enumerate(x):
-        y = (1 - a) * v + a * y; out[i] = y
-    return out
-
-def shot(dur, crack, body, thump, tail, seed):
-    x = t(dur); n = noise(len(x), seed)
-    s = (n - lowpass(n, 1800)) * np.exp(-x / crack) * 0.9
-    s += lowpass(noise(len(x), seed + 1), 900) * np.exp(-x / body) * 2.6
-    s += np.sin(2 * math.pi * thump * x * np.exp(-x * 3)) * np.exp(-x / body) * 0.9
-    s += lowpass(noise(len(x), seed + 2), 500) * np.exp(-x / tail) * 1.1
-    return np.tanh(s * 1.7)
-
-def click(at, freq, dur, seed, total, amp=1.0):
-    out = np.zeros(int(SR * total)); x = t(dur); start = int(at * SR)
-    c = (noise(len(x), seed) * .6 + np.sin(2 * math.pi * freq * x) * .5) * np.exp(-x / (dur / 5)) * amp
-    out[start:start + len(c)] += c[:len(out) - start]
-    return out
+SOUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sounds")
+# how many blocks away each kind of sound still carries
+CARRY = {"shot": 64, "far": 200, "mech": 16, "tail.out": 80, "tail.in": 24, "casing": 10, "hull": 10, "flyby": 12,
+         "ricochet": 32, "explosion": 64, "explosion_far": 200, "draw": 12, "pin": 16, "hiss": 32, "nvg": 16}
 
 def sounds():
-    hiss_n = noise(int(SR * 3), 40)
-    x = t(.5)
-    bank = {
-        "shot_pistol": shot(.45, .012, .05, 160, .12, 1), "shot_heavy_pistol": shot(.7, .02, .09, 110, .2, 2),
-        "shot_smg": shot(.3, .01, .035, 190, .08, 3), "shot_rifle": shot(.6, .016, .07, 130, .18, 4),
-        "shot_heavy_rifle": shot(.7, .02, .1, 95, .22, 5), "shot_shotgun": shot(.9, .03, .14, 75, .28, 6),
-        "shot_sniper": shot(1.5, .025, .16, 80, .5, 7), "shot_anti_materiel": shot(1.9, .035, .24, 55, .65, 8),
-        "shot_launcher": shot(1.1, .08, .25, 60, .4, 9),
-        "mag_out": click(0, 1500, .05, 10, .3) + click(.11, 700, .09, 11, .3, .7),
-        "mag_in": click(0, 600, .06, 12, .25, .7) + click(.08, 1900, .07, 13, .25),
-        "bolt": click(0, 1200, .07, 14, .35) + click(.16, 2300, .08, 15, .35),
-        "shell": click(0, 900, .05, 16, .2, .8) + click(.07, 1600, .04, 17, .2, .6),
-        "dry": click(0, 2600, .04, 18, .1, .7),
-        "pin": click(0, 3200, .05, 19, .4, .6) + click(.09, 4200, .2, 20, .4, .5),
-        "hiss": (hiss_n - lowpass(hiss_n, 2500)) * np.minimum(1, t(3) * 8) * np.minimum(1, (3 - t(3))) * .5,
-        "nvg": np.sin(2 * math.pi * (900 * x + 2400 * x * x)) * np.exp(-x * 5) * .35,
-        "ricochet": np.sin(2 * math.pi * (3200 * x - 2400 * x * x) + 3 * np.sin(2 * math.pi * 33 * x)) * np.exp(-x * 7) * .4,
-    }
-    defs = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        for name, data in bank.items():
-            peak = max(1e-6, np.max(np.abs(data)))
-            pcm = (data / peak * (0.9 if name.startswith("shot") else 0.6) * 32767).astype(np.int16)
-            wav = os.path.join(tmp, name + ".wav")
-            with wave.open(wav, "wb") as w:
-                w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
-            ogg = path(ASSETS, "sounds", name + ".ogg")
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "4",
-                            "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", ogg], check=True)
-            key = "shot" if name.startswith("shot") else "explosive" if name in ("pin", "hiss") else "gear"
-            defs[name] = {"subtitle": "subtitles.warfare." + key, "sounds": ["warfare:" + name]}
-    dump(defs, ASSETS, "sounds.json")
+    """Copies the recordings built by gen_sounds.py and describes them in sounds.json."""
+    files = sorted(f[:-4] for f in os.listdir(SOUND_DIR) if f.endswith(".ogg"))
+    os.makedirs(os.path.join(ASSETS, "sounds"), exist_ok=True)
+    events = {}
+    for f in files:
+        shutil.copyfile(os.path.join(SOUND_DIR, f + ".ogg"), path(ASSETS, "sounds", f + ".ogg"))
+        base = f.rstrip("0123456789")
+        gun = next((g for g in GUNS if f.startswith(g + "_shot") or f.startswith(g + "_far")), None)
+        if gun:
+            kind = "shot" if f.startswith(gun + "_shot") else "far"
+            event, carry, subtitle = "gun.%s.%s" % (gun, kind), CARRY[kind], "shot"
+        elif base.startswith("tail_"):
+            side = base.split("_")[1]
+            event, carry, subtitle = "tail.%s_%s" % (side, base.split("_")[2]), CARRY["tail." + side], None
+        elif base in CARRY:
+            event = base
+            carry = CARRY[event]
+            subtitle = "explosive" if event in ("explosion", "explosion_far", "pin", "hiss") else None if event in ("casing", "hull") else "gear"
+        else:
+            family, action = f.split("_", 1)
+            event, carry, subtitle = "mech.%s.%s" % (family, action), CARRY["mech"], "gear"
+        entry = events.setdefault(event, {"sounds": []})
+        if subtitle:
+            entry["subtitle"] = "subtitles.warfare." + subtitle
+        entry["sounds"].append({"name": "warfare:" + f, "attenuation_distance": carry})
+    dump(events, ASSETS, "sounds.json")
 
 # ------------------------------------------------------------------ recipes and blueprints
 
@@ -579,11 +572,26 @@ def recipes():
     with open(path(ROOT, "src/main/java/dev/warfare/item/BlueprintData.java"), "w") as fh: fh.write(java)
 
 def gun_java():
-    cases = "".join("\t\t\tcase %s -> new float[] {%.4ff, %.4ff, %.4ff};\n" % ((n.upper(),) + aim_offset(g)) for n, g in GUNS.items())
+    def vec(values):
+        return "new float[] {%s}" % ", ".join("%.4ff" % v for v in values)
+    cases = []
+    for name, g in GUNS.items():
+        scale, _ = hold(g)
+        hand = [v / 16 for v in gun_display(g)["firstperson_righthand"]["translation"]]
+        port = SHELLS[name][0] if name in SHELLS else g["mag"]
+        parts = ", ".join('"%s"' % key for key in gun_parts(name, g))
+        cases.append("\t\t\tcase %s -> new Gun(%.3ff, %s, %s,\n\t\t\t\t\t%s, %s, %s, %s, %s, %.2ff, %s,\n\t\t\t\t\tnew String[] {%s});\n"
+                     % (name.upper(), scale, vec(hand), vec(aim_offset(g)), vec(g["mag"]), vec(g["bolt"]), vec(g["support"]),
+                        vec(g["grip"]), vec(port), g["cycle_move"], str(g["pistol"]).lower(), parts))
     java = ("package dev.warfare.client;\n\nimport dev.warfare.item.GunSpec;\n\n"
-            "/** Generated by tools/gen_assets.py: how far each gun moves to bring its sights to the eye. */\n"
-            "public final class GunModelData {\n\tpublic static float[] aimOffset(GunSpec spec) {\n\t\treturn switch (spec) {\n"
-            + cases + "\t\t};\n\t}\n}\n")
+            "/** Generated by tools/gen_assets.py: the shape of every gun, for the first person animation. */\n"
+            "public final class GunModelData {\n"
+            "\t/**\n\t * scale and hand place the model in front of the camera (blocks), aim brings the sights to the eye;\n"
+            "\t * the other points are model pixels.\n\t */\n"
+            "\tpublic record Gun(float scale, float[] hand, float[] aim, float[] mag, float[] bolt, float[] support, float[] grip,\n"
+            "\t\t\tfloat[] port, float cycleMove, boolean pistol, String[] parts) {\n\t}\n\n"
+            "\tpublic static Gun of(GunSpec spec) {\n\t\treturn switch (spec) {\n"
+            + "".join(cases) + "\t\t};\n\t}\n}\n")
     with open(path(ROOT, "src/client/java/dev/warfare/client/GunModelData.java"), "w") as fh: fh.write(java)
 
 def damage():

@@ -6,7 +6,7 @@
 
 1. Установи [Fabric Loader](https://fabricmc.net/use/) для версии **26.3**.
 2. Скачай [Fabric API](https://modrinth.com/mod/fabric-api) для **26.3**.
-3. Положи `fabric-api-*.jar` и `warfare-fabric-26.3-1.0.0.jar` в папку `mods`.
+3. Положи `fabric-api-*.jar` и `warfare-fabric-26.3-1.1.0.jar` в папку `mods`.
 4. Запусти профиль Fabric. Нужна Java 25.
 
 Постройки появляются только в новых чанках, поэтому лучше начать новый мир.
@@ -67,3 +67,11 @@ Glock 17, Desert Eagle, Uzi, MP5, P90, АК-74, M4A1, Steyr AUG, SCAR-H, M249, R
 ## Сборка
 
 `./gradlew build` (JDK 25). Модели, текстуры, звуки и постройки генерируются скриптами из `tools/`.
+
+## Звуки
+
+Выстрелы и механика оружия — записи настоящего оружия из открытых библиотек под лицензией CC0:
+[Free Firearm Sound Library](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary) (Ben Jaszczak и соавторы),
+[Sidekick Sounds](https://github.com/blkpanfa/sidekick-sounds) и эффекты OpenGameArt из
+[smokeem](https://github.com/mrellcrane/smokeem). Эхо, гильзы, свист пуль, рикошеты и взрывы обработаны или
+синтезированы скриптом `tools/gen_sounds.py`.

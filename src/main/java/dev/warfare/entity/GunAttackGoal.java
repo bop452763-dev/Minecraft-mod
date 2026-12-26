@@ -76,7 +76,7 @@ public class GunAttackGoal extends Goal {
 		if (this.reload > 0) {
 			if (--this.reload == 0) {
 				this.ammo = gun.magazine;
-				this.play(level, ModSounds.MAG_IN);
+				this.play(level, ModSounds.mech(gun, "mag_in"));
 			}
 			return;
 		}
@@ -98,7 +98,7 @@ public class GunAttackGoal extends Goal {
 		if (this.ammo <= 0) {
 			this.reload = gun.perShell ? gun.reload * gun.magazine : gun.reload;
 			this.burstLeft = 0;
-			this.play(level, ModSounds.MAG_OUT);
+			this.play(level, ModSounds.mech(gun, "mag_out"));
 		}
 	}
 
