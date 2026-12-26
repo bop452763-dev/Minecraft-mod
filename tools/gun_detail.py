@@ -16,6 +16,30 @@ def prism(d, y, z0, z1, mat="metal", g="body", x=0):
             cx, cy = x + dx * d * .207107, y + dy * d * .207107
             p.append(rot(box(d * .414214, cy - d * .207107, cy + d * .207107,
                              z0, z1, mat, g, cx), 45, [8 + cx, cy, (z0 + z1) / 2], "z"))
+    for e in p:
+        e["profile"] = True  # Already faceted; never round its component boxes again.
+    return p
+
+
+def tube(d, y, z0, z1, mat="metal", g="body", x=0):
+    """Eight actual walls around an empty bore, in the native cuboid format."""
+    t = min(.12, d * .14)
+    p = []
+    for sign in (-1, 1):
+        p.extend([box(d * .414214 + t, y + sign * (d / 2 - t / 2) - t / 2,
+                      y + sign * (d / 2 - t / 2) + t / 2, z0, z1, mat, g, x),
+                  box(t, y - d * .207107, y + d * .207107, z0, z1, mat, g,
+                      x + sign * (d / 2 - t / 2))])
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx = x + sx * (d * .353553 - t * .353553)
+            cy = y + sy * (d * .353553 - t * .353553)
+            p.append(rot(box(d * .414214 + t, cy - t / 2, cy + t / 2,
+                             z0, z1, mat, g, cx), -45 * sx * sy,
+                         [8 + cx, cy, (z0 + z1) / 2], "z"))
+    for e in p:
+        e["profile"] = True
+        e["bore_wall"] = (8 + x, y, z0 + .025)
     return p
 
 
@@ -65,21 +89,23 @@ def ribs(p, w, y0, y1, z0, count, spacing, mat="black", g="body"):
 
 
 def ring(p, w, y, z, mat="steel", g="body"):
-    p.extend(prism(w, y, z, z + .2, mat, g))
+    p.extend(tube(w, y, z, z + .2, mat, g))
 
 
 def hollow_handguard(p, index, ribs_count, mat):
-    """Replace one solid fore-end with an open cage: vents are actual gaps."""
+    """Solid lower furniture with a narrow upper vent band, not a skeletal cage."""
     old = p.pop(index)
     x0, y0, z0 = old["f"]
     x1, y1, z1 = old["t"]
     width, cx = x1 - x0, (x0 + x1) / 2 - 8
-    p.extend([box(width, y0, y0 + .35, z0, z1, mat, x=cx),
+    vent_bottom = y1 - .35 - min(.85, (y1 - y0) * .35)
+    p.extend([box(width, y0, vent_bottom, z0, z1, mat, x=cx),
               box(width, y1 - .35, y1, z0, z1, mat, x=cx)])
     step = (z1 - z0 - .3) / ribs_count
     for i in range(ribs_count + 1):
         z = z0 + i * step
-        p.append(box(width, y0 + .35, y1 - .35, z, min(z + .28, z1), mat, x=cx))
+        p.append(box(width, vent_bottom, y1 - .35, z, min(z + .28, z1), mat, x=cx))
+    p.extend(prism(.65, (y0 + y1) / 2 + .2, z0, z1, "metal", x=cx))
 
 
 def glock(p):
@@ -96,6 +122,9 @@ def glock(p):
     port(p, .94, 8.7, 11.6, 2.1, .9, "bolt")
     p.append(box(.12, 5.8, 6.7, 12.6, 12.8, "red"))  # trigger safety blade
     ring(p, .85, 9, 7.55, "steel")
+    for e in p:
+        if e["g"] == "body" and e["f"][1] == 5 and e["t"][1] == 5.4:
+            e["t"][2] = 15.0  # Close the guard against the now-angled grip.
     for e in p:
         if e["g"] == "mag" or (e["g"] == "body" and e["f"][2] >= 14 and e["t"][1] <= 7):
             rot(e, -22.5, [8, 7, 14])
@@ -118,6 +147,9 @@ def deagle(p):
     rail(p, 10.65, 6.2, 10.6, .85)
     ring(p, .85, 9, 5.95, "black")
     for e in p:
+        if e["g"] == "body" and e["f"][1] == 5 and e["t"][1] == 5.4:
+            e["t"][2] = 15.0
+    for e in p:
         if e["g"] == "mag" or (e["g"] == "body" and e["f"][2] >= 14 and e["t"][1] <= 7):
             rot(e, -22.5, [8, 7, 14])
 
@@ -137,6 +169,8 @@ def uzi(p):
         grooves(p, x, 7.25, 8.6, 6, .4, 1.5)
     for x in (-.75, .75):
         grooves(p, x, -1.1, 13, 3, .45, 3.5, "mag", "metal")
+    for x in (-.6, .6):
+        p.append(box(.2, 10.5, 11.9, 8.4, 9.2, "metal", "sight", x))
 
 
 def mp5(p):
@@ -150,10 +184,13 @@ def mp5(p):
     for x in (-1.15, 1.15):
         for z in (6.7, 16.2, 18.2):
             pin(p, x, 7.3, z)
-    for z, y in ((8.8, 2.7), (8.1, .6), (7, -1)):
-        for x in (-.78, .78):
-            grooves(p, x, y, z, 3, .5, 1.5, "mag", "metal")
+    for e in list(p):
+        if e["g"] == "mag":
+            for x in (-.78, .78):
+                grooves(p, x, e["f"][1] + .15, e["f"][2] + .3,
+                        3, .5, e["t"][1] - e["f"][1] - .3, "mag", "metal")
     ribs(p, 1.85, 4.85, 9.75, 25.65, 2, .25, "metal", "stock")
+    p.extend(tube(1.7, 12, -.8, -.4, "metal", "sight"))
 
 
 def p90(p):
@@ -169,6 +206,11 @@ def p90(p):
             e["m"] = "tan"
     for z in (6.6, 7.5, 8.4, 9.3, 10.2, 11.1, 12, 12.9, 13.8, 14.7, 15.6, 16.5, 17.4, 18.3, 19.2):
         p.append(box(1.55, 11.105, 11.16, z, z + .38, "brass", "mag"))
+    for z0, z1 in ((5.5, 8.5), (10.6, 14.0)):
+        for z in (z0, z1):
+            for y in (5.4, 8.0):
+                p.append(rot(box(2.8, y - .35, y + .35, z - .35, z + .35, "black"),
+                             45, [8, y, z], "x"))
     for x in (-1.43, 1.43):
         pin(p, x, 8.4, 5.5)
         pin(p, x, 6, 20.5)
@@ -194,9 +236,16 @@ def ak74(p):
                 grooves(p, x, y + .15, z + .3, 3, .7, e["t"][1] - y - .3, "mag", "metal")
     ring(p, 1.35, 8.5, -6.8)
     ribs(p, 2.08, 5, 9, 26.3, 3, .45, "black", "stock")
+    for x in (-.48, .48):
+        p.append(box(.15, 10.3, 11.7, -7.8, -7.3, "metal", "sight", x))
 
 
 def m4a1(p):
+    p[:] = [e for e in p if not (e["g"] == "sight" and e["f"][2] == -2.6)]
+    for sign in (-1, 1):
+        p.append(rot(box(.25, 10, 11.9, -2.6, -1.8, "black", "sight", sign * .8),
+                     sign * 22.5, [8 + sign * .8, 10, -2.2], "z"))
+    p.append(box(.18, 11.8, 12.6, -2.6, -1.8, "metal", "sight"))
     ribs(p, 2.8, 7.05, 10.05, -1.8, 12, .7, "black")
     rail(p, 10.5, -.8, 16.4)
     port(p, 1.14, 8.6, 9, 3.3, .8)
@@ -299,6 +348,8 @@ def aa12(p):
 
 def svd(p):
     hollow_handguard(p, 1, 6, "wood")
+    for z in (10, 15):
+        p.append(box(.9, 9.55, 10.5, z, z + 1, "metal", "sight"))
     port(p, 1.15, 8.4, 10, 3.5, .9)
     p.extend([box(.22, 7.8, 8.1, 11, 16.1, "steel", x=1.18),
               box(1.55, 9.4, 9.8, 20.4, 25.7, "black", "stock"),
@@ -314,6 +365,9 @@ def svd(p):
 
 def awp(p):
     # Open thumbhole, metal chassis screws, adjustable cheekpiece and bolt shroud.
+    p[0]["f"][2] = -1.4  # Fore-end reaches the bipod pivot; no floating support.
+    for z in (9, 15):
+        p.append(box(.9, 10.3, 10.7, z, z + 1, "metal", "sight"))
     p.extend([box(2.2, 9.6, 10.1, 21, 26.6, "olive", "stock"),
               box(.7, 8.2, 8.8, 18, 19.7, "metal"),
               box(.8, 6.0, 6.4, 11.4, 12.2, "black"),
@@ -335,6 +389,9 @@ def m82(p):
     # Slotted rectangular muzzle brake and perforated receiver shroud.
     p[0:1] = [box(2.8, 6.8, 10.6, 3, 10, "metal"), box(2.8, 6.8, 10.6, 10, 22, "metal")]
     hollow_handguard(p, 0, 6, "metal")
+    p.append(box(.9, 9.7, 10.75, -.5, .5, "metal", "sight"))
+    for z in (10, 16):
+        p.append(box(.9, 10.5, 11.1, z, z + 1, "metal", "sight"))
     p[:] = [e for e in p if not (e["f"][2] == -15.5 and e["t"][2] == -12)]
     p.extend([box(3.2, 8.2, 8.55, -15.5, -12, "metal"),
               box(3.2, 9.85, 10.2, -15.5, -12, "metal"),
@@ -382,8 +439,9 @@ def rpg7(p):
 def m32(p):
     p[:] = [e for e in p if e["g"] != "mag"]
     p.pop(0)
-    p.extend(prism(2.6, 8.5, -6, 5, "metal"))
-    p.extend(prism(1.9, 8.5, -6.03, -5.98, "black"))
+    # Axis follows the top chamber of the six-shot cylinder.
+    p.extend(tube(2.6, 9.78, -6, 5, "metal"))
+    p.append(box(1.7, 6.3, 8.6, -.9, 1.3, "black"))
     p.extend(prism(5.8, 8, 5.3, 12.6, "metal", "mag"))
     # Six chambers arranged around the cylinder axis, not a textured square.
     for i in range(6):
@@ -411,10 +469,28 @@ def apply(guns):
     for n, (name, gun) in enumerate(guns.items()):
         p = gun["parts"]
         DETAILS[name](p)
+        # Hollow only the mouth, keeping a closed dark breech further inside.
+        # The rocket is intentionally solid; M32 already has its large open tube.
+        if name not in ("rpg7", "m32"):
+            candidates = [e for e in p if e["g"] == "body" and not e.get("profile")
+                          and abs(e["f"][2] - gun["muzzle"]) < .01
+                          and e["t"][1] - e["f"][1] > .65
+                          and e["t"][0] - e["f"][0] <= 2.2]
+            for e in candidates:
+                p.remove(e)
+                w, h, length = (e["t"][i] - e["f"][i] for i in range(3))
+                y, x = (e["f"][1] + e["t"][1]) / 2, (e["f"][0] + e["t"][0]) / 2 - 8
+                mouth = min(.8, length)
+                p.extend(tube(min(w, h), y, e["f"][2], e["f"][2] + mouth, e["m"], x=x))
+                d = min(w, h) * .75
+                p.append(box(d, y - d / 2, y + d / 2,
+                             e["f"][2] + mouth - .02, e["f"][2] + mouth - .01, "black", x=x))
+                if length > mouth:
+                    p.extend(prism(min(w, h), y, e["f"][2] + mouth, e["t"][2], e["m"], x=x))
         # Round the long exposed barrels (not receivers, stocks or rails).
         for e in list(p):
             w, h, length = (e["t"][i] - e["f"][i] for i in range(3))
-            if e["g"] == "body" and e["m"] in ("metal", "black") and .65 <= w <= 1.5 and .65 <= h <= 1.7 and length > 4:
+            if not e.get("profile") and e["g"] == "body" and e["m"] in ("metal", "black") and .65 <= w <= 1.5 and .65 <= h <= 1.7 and length > 4:
                 p.remove(e)
                 p.extend(prism(min(w, h), (e["f"][1] + e["t"][1]) / 2,
                                e["f"][2], e["t"][2], e["m"], x=(e["f"][0] + e["t"][0]) / 2 - 8))

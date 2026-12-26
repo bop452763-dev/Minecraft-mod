@@ -126,6 +126,28 @@ class GunModelsTest(unittest.TestCase):
         self.assertAlmostEqual((low[2] + high[2]) / 2, 9)
         self.assertGreater(high[1] - low[1], 6.5)
 
+    def test_visible_muzzles_are_genuinely_hollow(self):
+        def contains(e, point):
+            point = list(point)
+            if "r" in e:
+                r = e["r"]
+                axis = "xyz".index(r["axis"])
+                a, b = (axis + 1) % 3, (axis + 2) % 3
+                angle = -math.radians(r["angle"])
+                da, db = point[a] - r["origin"][a], point[b] - r["origin"][b]
+                point[a] = r["origin"][a] + da * math.cos(angle) - db * math.sin(angle)
+                point[b] = r["origin"][b] + da * math.sin(angle) + db * math.cos(angle)
+            return all(a < p < b for a, p, b in zip(e["f"], point, e["t"]))
+
+        for name, gun in self.guns.items():
+            if name == "rpg7":  # The visible nose is the rocket, not an empty barrel.
+                continue
+            with self.subTest(gun=name):
+                mouths = [e["bore_wall"] for e in gun["parts"] if "bore_wall" in e]
+                self.assertGreaterEqual(len(mouths), 8)
+                point = min(mouths, key=lambda p: p[2])
+                self.assertFalse(any(contains(e, point) for e in gun["parts"]), "a solid box closes the muzzle")
+
 
 if __name__ == "__main__":
     unittest.main()
