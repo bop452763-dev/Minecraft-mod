@@ -122,7 +122,7 @@ def gun_parts(name, g):
     hands = gen_guns.right_hand(g)[:3], gen_guns.left_hand(g["support"])[:3]
     parts = {key: [e for e in g["parts"] if e["g"] == key] for key in ("body", "mag", "bolt", "pump")}
     parts["rhand"], parts["lhand"] = hands
-    parts["sleeve"] = [b(6.55, 6.5, 8, 9.45, 9.5, 24, "sleeve")]
+    parts["sleeve"] = [b(6.85, 6.85, 8, 9.15, 9.15, 24, "sleeve")]
     if name in SHELLS:
         (x, y, z), colour = SHELLS[name]
         parts["shell"] = [b(x - .7, y - .7, z - 1.9, x + .7, y + .7, z + 1.2, colour),
@@ -571,6 +571,11 @@ def recipes():
             "\tpublic static final Map<String, List<Recipe>> RECIPES = Map.ofEntries(\n" + ",\n".join(lines) + ");\n}\n")
     with open(path(ROOT, "src/main/java/dev/warfare/item/BlueprintData.java"), "w") as fh: fh.write(java)
 
+def wrists(g):
+    """Where the sleeves start, in model pixels."""
+    grip, support = g["grip"], g["support"]
+    return (8.7, grip[1] - 1.7, grip[2] + 3.0), (support[0] - 1.4, max(-9, support[1]) - 2.0, support[2] + 3.0)
+
 def gun_java():
     def vec(values):
         return "new float[] {%s}" % ", ".join("%.4ff" % v for v in values)
@@ -580,8 +585,7 @@ def gun_java():
         hand = [v / 16 for v in gun_display(g)["firstperson_righthand"]["translation"]]
         port = SHELLS[name][0] if name in SHELLS else g["mag"]
         grip, support = g["grip"], g["support"]
-        right_wrist = (8.7, grip[1] - 1.7, grip[2] + 3.0)
-        left_wrist = (support[0] - 1.4, max(-9, support[1]) - 2.0, support[2] + 3.0)
+        right_wrist, left_wrist = wrists(g)
         parts = ", ".join('"%s"' % key for key in gun_parts(name, g))
         cases.append("\t\t\tcase %s -> new Gun(%.3ff, %s, %s,\n\t\t\t\t\t%s, %s, %s, %s, %s, %s, %s, %.2ff, %s,\n\t\t\t\t\tnew String[] {%s});\n"
                      % (name.upper(), scale, vec(hand), vec(aim_offset(g)), vec(g["mag"]), vec(g["bolt"]), vec(g["support"]),

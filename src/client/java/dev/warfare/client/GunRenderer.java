@@ -80,10 +80,11 @@ public final class GunRenderer {
 		Matrix4f toGun = new Matrix4f(pose.last().pose()).invert().mul(camera);
 		for (String name : model.parts()) {
 			if (name.equals("sleeve")) {
+				// Elbows sit at about the depth of the gun: any closer to the camera and a sleeve fills the screen.
 				forearm(gun, model, context, side, pose, collector, light, toGun,
-						new Vector3f(side * 0.74f, -0.98f - 0.6f * equip, -0.22f), model.rightWrist(), frame.rhand, base);
+						new Vector3f(side * 0.78f, -0.85f - 0.6f * equip, -0.55f), model.rightWrist(), frame.rhand, base);
 				forearm(gun, model, context, side, pose, collector, light, toGun,
-						new Vector3f(side * -0.02f, -0.98f - 0.6f * equip, -0.2f), model.leftWrist(), frame.lhand, base);
+						new Vector3f(side * -0.65f, -0.7f - 0.6f * equip, -0.65f), model.leftWrist(), frame.lhand, base);
 				continue;
 			}
 			float[] offset = null;
@@ -145,6 +146,10 @@ public final class GunRenderer {
 		Vector3f from = new Vector3f(side * X + handX + scale * ((wrist[0] + side * offset[0]) / 16f - 0.5f),
 				base + handY + scale * ((wrist[1] + offset[1]) / 16f - 0.5f),
 				Z + handZ + scale * ((wrist[2] + offset[2]) / 16f - 0.5f));
+		// A hand reaching far forward takes its elbow along, so the arm does not turn into a long pole.
+		// It drops as it goes, which keeps the end of the sleeve below the screen.
+		float ahead = Math.max(-0.7f, Math.min(0f, scale * offset[2] / 16f) * 0.9f);
+		elbow.add(0f, ahead * 0.8f, ahead);
 		Vector3f along = toGun.transformPosition(elbow).sub(from);
 		float length = along.length();
 		// Each hand has its own copy: a model state can only be submitted once per frame.

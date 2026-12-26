@@ -277,7 +277,8 @@ public final class GunAnim {
 		f.lift += 0.025f * bump(p, 0.555f, 0.68f);
 
 		float[] rest = new float[3];
-		float[] atMag = minus(model.mag(), model.support(), 0, top ? 1.5f : model.pistol() ? -1.2f : -1.8f, 0);
+		// A magazine on top is taken by its front end, so the arm does not cross the whole gun.
+		float[] atMag = minus(model.mag(), model.support(), 0, top ? 1.5f : model.pistol() ? -1.2f : -1.8f, top ? -6 : 0);
 		// The top of the slide or the charging handle.
 		float[] atBolt = minus(model.bolt(), model.support(), 0, -0.3f, 0);
 		atBolt[0] = Math.min(model.bolt()[0], 8) - 0.8f - model.support()[0];
@@ -334,13 +335,14 @@ public final class GunAnim {
 
 	/** A new rocket is pushed in from the front. */
 	private static void rocket(Frame f, float p) {
-		float[] start = {0, -9, -10};
-		float[] lined = {0, 0, -7};
+		float[] start = {0, -9, -6};
+		float[] lined = {0, 0, -5};
 		if (p < 0.45f) mix(f.mag, start, lined, window(p, 0.18f, 0.45f));
 		else mix(f.mag, lined, new float[3], window(p, 0.45f, 0.62f));
 		f.magVisible = p > 0.18f;
 		GunModelData.Gun model = GunModelData.of(GunSpec.RPG7);
-		float[] atRocket = minus(model.mag(), model.support(), 0, -1.5f, 0);
+		// Held by the back of the warhead, the closest part to the shooter.
+		float[] atRocket = minus(model.mag(), model.support(), 0, -1.5f, 4);
 		float[] hand = plus(atRocket, f.mag[0], f.mag[1], f.mag[2]);
 		if (p < 0.18f) mix(f.lhand, new float[3], plus(atRocket, start[0], start[1], start[2]), window(p, 0.02f, 0.18f));
 		else mix(f.lhand, hand, new float[3], window(p, 0.68f, 0.95f));

@@ -255,7 +255,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 		// Reloads, sampled along the way so the animation can be looked at.
 		server.runCommand("gamemode survival @p");
 		this.reload(context, server, GunSpec.AK74, 6, 11, 17, 24, 30, 37, 41, 46);
-		this.reload(context, server, GunSpec.GLOCK17, 6, 10, 16, 22, 26);
+		this.reload(context, server, GunSpec.GLOCK17, 6, 10, 16, 22, 24, 26);
 		this.reload(context, server, GunSpec.P90, 8, 14, 22, 30);
 		this.reload(context, server, GunSpec.M870, 3, 6, 9);
 		this.reload(context, server, GunSpec.AWP, 9, 30, 46, 53);
