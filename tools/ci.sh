@@ -8,6 +8,12 @@ tail -100 out/build.log
 [ "$status" = 0 ] || exit "$status"
 cp build/libs/*.jar out/
 
+# A look at the game's own classes, only when asked for.
+if [ -f tools/probe-classes.txt ]; then
+  bash tools/probe.sh
+  exit 0
+fi
+
 # Software OpenGL/Vulkan so the game can open a window without a graphics card.
 {
   sudo apt-get update -qq
