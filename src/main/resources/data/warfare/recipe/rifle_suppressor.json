@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_muzzles",
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:polymer"
+ ],
+ "result": {
+  "id": "warfare:rifle_suppressor",
+  "count": 1
+ }
+}

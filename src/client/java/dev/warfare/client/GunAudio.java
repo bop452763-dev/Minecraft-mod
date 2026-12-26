@@ -1,6 +1,7 @@
 package dev.warfare.client;
 
 import dev.warfare.item.GunSpec;
+import dev.warfare.net.Payloads;
 import dev.warfare.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,8 +44,8 @@ public final class GunAudio {
 		LAST_TAIL.clear();
 	}
 
-	/** A shot fired at pos; own means the local player pulled the trigger. */
-	public static void shot(int shooter, GunSpec gun, Vec3 pos, boolean own) {
+	/** A shot fired at pos; own means the local player pulled the trigger. Flags are those of the muzzle payload. */
+	public static void shot(int shooter, GunSpec gun, Vec3 pos, boolean own, int flags) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
 		ClientLevel level = client.level;
@@ -56,7 +57,13 @@ public final class GunAudio {
 		int delay = (int) (distance / 17);
 		SoundSource source = own ? SoundSource.PLAYERS : SoundSource.HOSTILE;
 
-		if (own) {
+		boolean suppressed = (flags & Payloads.Muzzle.SUPPRESSED) != 0;
+		boolean launcher = gun == GunSpec.RPG7 || gun == GunSpec.M32;
+		if (suppressed) {
+			// A muffled cough and the clatter of the action: no boom far away and no echo.
+			if (own) own(ModSounds.suppressed(gun), 0.8f, pitch);
+			else later(delay, () -> at(pos, ModSounds.suppressed(gun), source, 0.9f, pitch));
+		} else if (own) {
 			own(ModSounds.shot(gun, false), 1f, pitch);
 		} else {
 			later(delay, () -> {
@@ -66,7 +73,7 @@ public final class GunAudio {
 			});
 		}
 
-		if (distance < 80 && now - LAST_TAIL.getOrDefault(shooter, -100) >= 5) {
+		if (!suppressed && (flags & Payloads.Muzzle.SUBSONIC) == 0 && distance < 80 && now - LAST_TAIL.getOrDefault(shooter, -100) >= 5) {
 			LAST_TAIL.put(shooter, now);
 			boolean indoor = covered(level, player, own ? player.getEyePosition() : pos);
 			SoundEvent tail = indoor ? gun.heavy ? ModSounds.TAIL_IN_HEAVY : ModSounds.TAIL_IN_LIGHT
@@ -79,7 +86,6 @@ public final class GunAudio {
 		}
 
 		// Pump and bolt guns throw their case when they are cycled; launchers have none.
-		boolean launcher = gun == GunSpec.RPG7 || gun == GunSpec.M32;
 		if (!launcher && gun.cycle == 0 && distance < 12) {
 			casing(gun, 8 + random.nextInt(4), own ? null : pos);
 		}

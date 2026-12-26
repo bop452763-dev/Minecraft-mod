@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_sights",
+  "warfare:lens",
+  "warfare:circuit_board",
+  "warfare:copper_plate"
+ ],
+ "result": {
+  "id": "warfare:reflex_sight",
+  "count": 1
+ }
+}

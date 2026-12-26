@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "#minecraft:planks",
+  "minecraft:stick",
+  "warfare:copper_wire"
+ ],
+ "result": {
+  "id": "warfare:wooden_bat",
+  "count": 1
+ }
+}

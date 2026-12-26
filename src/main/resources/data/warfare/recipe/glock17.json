@@ -1,15 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_glock17",
-  "N": "minecraft:iron_nugget"
- },
- "pattern": [
-  "III",
-  "BNI",
-  "  I"
+ "ingredients": [
+  "warfare:blueprint_glock17",
+  "warfare:pistol_receiver",
+  "warfare:pistol_barrel",
+  "warfare:pistol_slide",
+  "warfare:trigger_group",
+  "warfare:polymer_grip",
+  "warfare:pistol_magazine"
  ],
  "result": {
   "id": "warfare:glock17",

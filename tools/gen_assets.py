@@ -3,6 +3,8 @@
 import json, math, os, random, shutil, subprocess, tempfile, wave
 import numpy as np
 from PIL import Image, ImageDraw
+import gen_attach
+import gen_craft
 import gen_guns
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,8 +34,8 @@ def shade(c, k):
 
 MATS = {"metal": (52, 54, 58), "steel": (128, 132, 138), "black": (32, 33, 36), "wood": (126, 80, 42),
         "tan": (170, 146, 104), "olive": (90, 100, 60), "bakelite": (146, 66, 30), "glove": (58, 54, 46),
-        "sleeve": (86, 94, 58), "brass": (196, 158, 62), "red": (240, 40, 30), "glass": (80, 130, 170),
-        "silver": (178, 182, 190), "cloth": (206, 196, 170), "green": (60, 130, 70), "flame": (255, 150, 30)}
+        "sleeve": (86, 94, 58), "brass": (196, 158, 62), "red": (240, 40, 30), "glass": (60, 140, 230),
+        "silver": (178, 182, 190), "cloth": (206, 196, 170), "green": (70, 190, 80), "flame": (255, 150, 30)}
 MAT_ORDER = list(MATS)
 
 def palette():
@@ -120,7 +122,7 @@ def gun_parts(name, g):
     """The separately moving pieces the first person animation is built from."""
     # gloves only: the forearm is a separate piece, stretched every frame from the glove to the elbow
     hands = gen_guns.right_hand(g)[:3], gen_guns.left_hand(g["support"])[:3]
-    parts = {key: [e for e in g["parts"] if e["g"] == key] for key in ("body", "mag", "bolt", "pump")}
+    parts = {key: [e for e in g["parts"] if e["g"] == key] for key in ("body", "mag", "bolt", "pump", "sight", "stock")}
     parts["rhand"], parts["lhand"] = hands
     parts["sleeve"] = [b(6.85, 6.85, 8, 9.15, 9.15, 24, "sleeve")]
     if name in SHELLS:
@@ -132,18 +134,80 @@ def gun_parts(name, g):
 def guns():
     for name, g in GUNS.items():
         display = gun_display(g)
+        # The gun without its sight and stock: those are separate, so that attachments can replace them.
+        bare = dict(g, parts=[e for e in g["parts"] if e["g"] not in ("sight", "stock")])
         for stage in range(5):
             for hands, tag in ((True, "fp"), (False, "w")):
-                dump(model(gen_guns.stage_elements(g, stage, hands), display),
+                dump(model(gen_guns.stage_elements(bare, stage, hands), display),
                      ASSETS, "models/item/gun/%s_%s_%d.json" % (name, tag, stage))
-        for part, elements in gun_parts(name, g).items():
-            dump(model(elements, display), ASSETS, "models/item/part/%s_%s.json" % (name, part))
-            dump({"model": {"type": "minecraft:model", "model": "warfare:item/part/%s_%s" % (name, part)}},
-                 ASSETS, "items/part/%s_%s.json" % (name, part))
-        dump({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
-                        "cases": [{"when": ["firstperson_righthand", "firstperson_lefthand"],
-                                   "model": range_model("warfare:item/gun/%s_fp" % name)}],
-                        "fallback": range_model("warfare:item/gun/%s_w" % name)}}, ASSETS, "items/%s.json" % name)
+        own = gun_parts(name, g)
+        for part, elements in own.items():
+            part_model(name, part, elements, display)
+        fitted = {}
+        for att, (slot, _, _) in gen_attach.ATTACHMENTS.items():
+            elements = gen_attach.geometry(att, name, g)
+            if elements is None:
+                continue
+            elements, shift = gen_attach.inside(elements)
+            part_model(name, "att_" + att, elements, gen_attach.compensate(display, shift))
+            fitted.setdefault(slot, []).append(att)
+        ref = lambda part: {"type": "minecraft:model", "model": "warfare:item/part/%s_%s" % (name, part)}
+        models = [{"type": "minecraft:select", "property": "minecraft:display_context",
+                   "cases": [{"when": ["firstperson_righthand", "firstperson_lefthand"],
+                              "model": range_model("warfare:item/gun/%s_fp" % name)}],
+                   "fallback": range_model("warfare:item/gun/%s_w" % name)}]
+        for slot in ("sight", "stock", "muzzle", "laser", "grip", "magazine"):
+            fallback = ref(slot) if slot in own else {"type": "minecraft:empty"}
+            if slot in fitted:
+                models.append({"type": "minecraft:select", "property": "minecraft:component",
+                               "component": "warfare:att_" + slot,
+                               "cases": [{"when": att, "model": ref("att_" + att)} for att in fitted[slot]],
+                               "fallback": fallback})
+            elif slot in own:
+                models.append(fallback)
+        dump({"model": {"type": "minecraft:composite", "models": models}}, ASSETS, "items/%s.json" % name)
+
+def part_model(gun, part, elements, display):
+    dump(model(elements, display), ASSETS, "models/item/part/%s_%s.json" % (gun, part))
+    dump({"model": {"type": "minecraft:model", "model": "warfare:item/part/%s_%s" % (gun, part)}},
+         ASSETS, "items/part/%s_%s.json" % (gun, part))
+
+def held_display(scale):
+    """Like a vanilla tool, for a model that stands upright with its grip near the bottom."""
+    return {"thirdperson_righthand": tr([0, -90, 10], [0, 4.0, 0.5], scale), "thirdperson_lefthand": tr([0, 90, -10], [0, 4.0, 0.5], scale),
+            "firstperson_righthand": tr([0, -90, -18], [1.13, 3.2, 1.13], scale * .8),
+            "firstperson_lefthand": tr([0, 90, 18], [1.13, 3.2, 1.13], scale * .8),
+            "gui": tr([0, 0, -45], [0, 0, 0], .68), "ground": tr([0, 0, 0], [0, 3, 0], .5), "fixed": tr([0, 0, -45], [0, 0, 0], .68)}
+
+def melee():
+    scales = {"combat_knife": .85, "machete": .9, "sledgehammer": 1.05, "iron_bat": .95, "wooden_bat": .95}
+    for name, elements in gen_craft.melee_shapes().items():
+        display = held_display(scales[name])
+        # fill the slot whatever the length of the weapon
+        lo, hi = bounds(elements)
+        k = round(min(1.0, 20.0 / (hi[1] - lo[1])), 3)
+        centre = (lo[1] + hi[1]) / 2 - 8
+        turned = math.radians(45)
+        for context in ("gui", "fixed"):
+            display[context] = tr([0, 0, -45], [-centre * k * math.sin(turned), -centre * k * math.cos(turned), 0], k)
+        dump(model(elements, display), ASSETS, "models/item/%s.json" % name)
+        dump({"model": {"type": "minecraft:model", "model": "warfare:item/%s" % name}}, ASSETS, "items/%s.json" % name)
+
+def craft_icons():
+    for name, img in gen_craft.material_icons().items():
+        flat(name, img)
+    for name, elements in gen_craft.part_shapes().items():
+        flat(name, gen_craft.silhouette(elements, MATS))
+    flat("gunsmith_manual", gen_craft.manual_icon())
+    # each attachment looks as it does on the first gun it fits
+    for att in gen_attach.ATTACHMENTS:
+        gun = next(g for g in ("m4a1", "mp5", "svd", "m870", "glock17") if gen_attach.fits(att, g))
+        elements = gen_attach.geometry(att, gun, GUNS[gun])
+        if att.endswith("magazine"):
+            elements = elements + [e for e in GUNS[gun]["parts"] if e["g"] == "mag"]
+        flat(att, gen_craft.silhouette(elements, MATS))
+    for name, img in gen_craft.sight_icons().items():
+        flat(name, img)
 
 def small_display(scale):
     return {"firstperson_righthand": tr([0, -20, 10], [1, 2, 1], scale), "firstperson_lefthand": tr([0, 20, -10], [1, 2, 1], scale),
@@ -191,7 +255,12 @@ def ammo_icons():
             "ammo_556": (3, 9, (196, 158, 62), (90, 130, 90)), "ammo_762x39": (3, 9, (150, 120, 70), (180, 110, 60)),
             "ammo_762x51": (3, 11, (196, 158, 62), (180, 110, 60)), "ammo_12g": (3, 8, (190, 45, 40), (196, 158, 62)),
             "ammo_338": (2, 12, (196, 158, 62), (120, 90, 70)), "ammo_50bmg": (2, 14, (196, 158, 62), (50, 50, 55))}
+    looks = [(name, name, values, None) for name, values in spec.items()]
     for name, (n, h, case, tip) in spec.items():
+        for kind in gen_craft.CALIBRE_KINDS[name]:
+            tip_colour, band = gen_craft.KIND_LOOK[kind]
+            looks.append((name + gen_craft.SUFFIX[kind], name, (n, h, case, tip_colour), band))
+    for out, name, (n, h, case, tip), band in looks:
         img = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(img)
         w = 3 if n == 3 else 4
         x = (16 - n * (w + 1)) // 2 + 1
@@ -206,8 +275,12 @@ def ammo_icons():
                 d.rectangle([x + 1, top, x + w - 2, top], fill=tip)
                 d.line([x, 13, x + w - 1, 13], fill=shade(case, .6))
             d.line([x, top + 2, x, 14], fill=shade(case, 1.3))
+            if band:
+                at = 14 - h // 3
+                d.line([x, at, x + w - 1, at], fill=band)
+                d.line([x, at + 1, x + w - 1, at + 1], fill=shade(band, .7))
             x += w + 1
-        flat(name, img)
+        flat(out, img)
 
 def gear_icons():
     o, d, k, s, g = (92, 102, 62), (62, 70, 42), (30, 30, 32), (140, 144, 150), (90, 255, 110)
@@ -285,6 +358,19 @@ def blueprint_icons(targets):
             d.ellipse([10, 12, 22, 25], fill=white); d.rectangle([13, 8, 19, 12], fill=white); d.line([19, 9, 24, 14], fill=white, width=2)
         elif t == "helmets":
             d.pieslice([7, 9, 25, 29], 180, 360, fill=white); d.rectangle([6, 19, 26, 21], fill=white)
+        elif t == "muzzles":
+            d.rectangle([7, 13, 23, 19], fill=white); d.rectangle([23, 15, 26, 17], fill=white)
+        elif t == "sights":
+            d.ellipse([9, 9, 23, 23], outline=white, width=2); d.line([16, 6, 16, 26], fill=white); d.line([6, 16, 26, 16], fill=white)
+        elif t == "stocks":
+            d.polygon([(7, 11), (25, 13), (25, 18), (17, 18), (12, 23), (7, 23)], fill=white)
+        elif t == "lasers":
+            d.rectangle([6, 13, 13, 19], fill=white); d.line([14, 16, 24, 16], fill=white); d.ellipse([22, 13, 27, 19], fill=white)
+        elif t == "tactical":
+            d.rectangle([7, 10, 25, 13], fill=white); d.rectangle([9, 13, 13, 25], fill=white); d.polygon([(18, 13), (23, 13), (25, 25), (20, 25)], fill=white)
+        elif t == "special_ammo":
+            for x in (8, 14, 20):
+                d.rectangle([x, 14, x + 4, 25], fill=white); d.polygon([(x, 13), (x + 2, 7), (x + 4, 13)], fill=white)
         elif t == "armor":
             d.polygon([(9, 8), (13, 8), (13, 12), (19, 12), (19, 8), (23, 8), (24, 25), (8, 25)], fill=white)
         else:
@@ -341,6 +427,46 @@ def particles():
                     k = int(235 - (y * 1.6) + rnd.uniform(-9, 9))
                     img.putpixel((x, y), (k, k, k, int(255 * a)))
         puffs.append(img)
+    red = Image.new("RGBA", (8, 8))
+    for y in range(8):
+        for x in range(8):
+            r = math.hypot(x - 3.5, y - 3.5)
+            if r < 3.5: red.putpixel((x, y), (255, int(200 - 45 * r), int(150 - 40 * r), int(255 * (1 - r / 5))))
+    dots = {}
+    for colour, c in (("red", (255, 40, 30)), ("green", (60, 255, 80)), ("blue", (70, 150, 255))):
+        img = Image.new("RGBA", (8, 8))
+        for y in range(8):
+            for x in range(8):
+                r = math.hypot(x - 3.5, y - 3.5)
+                if r < 1.6: img.putpixel((x, y), tuple(min(255, v + 120) for v in c) + (255,))
+                elif r < 3.8: img.putpixel((x, y), c + (int(230 * (1 - (r - 1.6) / 2.6)),))
+        dots[colour] = img
+    drops = []
+    for v in range(3):
+        img = Image.new("RGBA", (8, 8))
+        for y in range(8):
+            for x in range(8):
+                r = math.hypot(x - 3.5, (y - 3.5) * (1.0 + .2 * v)) + rnd.uniform(-.5, .5)
+                if r < 3: img.putpixel((x, y), (int(150 - 20 * r), 6, 6, 255))
+        drops.append(img)
+    splats = []
+    for v in range(4):
+        img = Image.new("RGBA", (16, 16))
+        d = ImageDraw.Draw(img)
+        for i in range(7):
+            cx, cy = 7.5 + rnd.uniform(-3, 3), 7.5 + rnd.uniform(-3, 3)
+            r = rnd.uniform(1.4, 3.4)
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(rnd.randint(96, 126), 4, 4, 225))
+        for i in range(9):
+            a, far = rnd.uniform(0, 6.28), rnd.uniform(5, 7.4)
+            x, y = int(7.5 + far * math.cos(a)), int(7.5 + far * math.sin(a))
+            img.putpixel((max(0, min(15, x)), max(0, min(15, y))), (110, 6, 6, 230))
+        splats.append(img)
+    dump({"textures": puts("tracer_red", [red])}, ASSETS, "particles/tracer_red.json")
+    for colour, img in dots.items():
+        dump({"textures": puts("laser_" + colour, [img])}, ASSETS, "particles/laser_%s.json" % colour)
+    dump({"textures": puts("blood", drops)}, ASSETS, "particles/blood.json")
+    dump({"textures": puts("blood_splat", splats)}, ASSETS, "particles/blood_splat.json")
     dump({"textures": puts("bullet_hole", holes)}, ASSETS, "particles/bullet_hole.json")
     dump({"textures": puts("muzzle_flash", flashes)}, ASSETS, "particles/muzzle_flash.json")
     dump({"textures": puts("tracer", [tracer])}, ASSETS, "particles/tracer.json")
@@ -460,7 +586,7 @@ def armor():
 
 SOUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sounds")
 # how many blocks away each kind of sound still carries
-CARRY = {"shot": 64, "far": 200, "mech": 16, "tail.out": 80, "tail.in": 24, "casing": 10, "hull": 10, "flyby": 12,
+CARRY = {"shot": 64, "far": 200, "suppressed": 24, "mech": 16, "tail.out": 80, "tail.in": 24, "casing": 10, "hull": 10, "flyby": 12,
          "ricochet": 32, "explosion": 64, "explosion_far": 200, "draw": 12, "pin": 16, "hiss": 32, "nvg": 16}
 
 def sounds():
@@ -471,9 +597,8 @@ def sounds():
     for f in files:
         shutil.copyfile(os.path.join(SOUND_DIR, f + ".ogg"), path(ASSETS, "sounds", f + ".ogg"))
         base = f.rstrip("0123456789")
-        gun = next((g for g in GUNS if f.startswith(g + "_shot") or f.startswith(g + "_far")), None)
+        gun, kind = next(((g, k) for g in GUNS for k in ("shot", "far", "suppressed") if f.startswith(g + "_" + k)), (None, None))
         if gun:
-            kind = "shot" if f.startswith(gun + "_shot") else "far"
             event, carry, subtitle = "gun.%s.%s" % (gun, kind), CARRY[kind], "shot"
         elif base.startswith("tail_"):
             side = base.split("_")[1]
@@ -493,35 +618,18 @@ def sounds():
 
 # ------------------------------------------------------------------ recipes and blueprints
 
-LETTERS = {"I": "minecraft:iron_ingot", "N": "minecraft:iron_nugget", "X": "minecraft:iron_block", "C": "minecraft:copper_ingot",
+LETTERS = {"s": "warfare:steel_ingot", "c": "warfare:copper_plate", "I": "minecraft:iron_ingot", "N": "minecraft:iron_nugget", "X": "minecraft:iron_block", "C": "minecraft:copper_ingot",
            "G": "minecraft:gunpowder", "P": "#minecraft:planks", "R": "minecraft:redstone", "S": "minecraft:string",
            "T": "minecraft:stick", "L": "minecraft:leather", "O": "minecraft:gold_ingot", "D": "minecraft:diamond",
            "A": "minecraft:glass_pane", "K": "minecraft:charcoal", "E": "minecraft:green_dye", "W": "#minecraft:wool",
            "F": "#minecraft:leaves", "Y": "minecraft:paper", "Q": "minecraft:quartz", "M": "minecraft:amethyst_shard",
            "Z": "minecraft:tnt", "H": "minecraft:tripwire_hook", "J": "minecraft:glass_bottle", "U": "minecraft:coal",
            "V": "warfare:frag_grenade", "1": "warfare:combat_helmet", "2": "warfare:plate_carrier"}
-EXAMPLE = {"#minecraft:planks": "minecraft:oak_planks", "#minecraft:wool": "minecraft:white_wool",
+EXAMPLE = {"#minecraft:planks": "minecraft:oak_planks", "#minecraft:coals": "minecraft:coal", "#minecraft:wool": "minecraft:white_wool",
            "#minecraft:leaves": "minecraft:oak_leaves"}
 
 # blueprint -> list of (result, count, rows); B in a row is the blueprint itself
 BLUEPRINT_RECIPES = {
-    "glock17": [("glock17", 1, ["III", "BNI", "  I"])],
-    "deagle": [("deagle", 1, ["III", "BOI", "  I"])],
-    "uzi": [("uzi", 1, ["III", "BRI", " I "])],
-    "mp5": [("mp5", 1, ["III", "BRI", "I I"])],
-    "p90": [("p90", 1, ["AAA", "IBI", "IRI"])],
-    "ak74": [("ak74", 1, ["III", "PBP", " I "])],
-    "m4a1": [("m4a1", 1, ["IAI", "IBI", " I "])],
-    "aug": [("aug", 1, ["AAI", "EBE", "I I"])],
-    "scar": [("scar", 1, ["IAI", "IBI", "I O"])],
-    "m249": [("m249", 1, ["III", "XBI", "I I"])],
-    "m870": [("m870", 1, ["III", "IBP", "  P"])],
-    "aa12": [("aa12", 1, ["III", "XBI", " I "])],
-    "svd": [("svd", 1, [" A ", "IBP", "IPP"])],
-    "awp": [("awp", 1, [" D ", "IBI", "EEI"])],
-    "m82": [("m82", 1, [" D ", "XBI", "IXI"])],
-    "rpg7": [("rpg7", 1, ["III", "PBP", " R "])],
-    "m32": [("m32", 1, ["XII", "IBI", " I "])],
     "explosives": [("frag_grenade", 3, ["BN ", "IGI", " I "]), ("smoke_grenade", 3, ["BN ", "IKI", " G "]),
                    ("molotov", 2, ["BS ", " U ", " J "]), ("tripwire_kit", 1, ["BH ", " V ", " T "])],
     "helmets": [("combat_helmet", 1, ["III", "IBI"]), ("assault_helmet", 1, ["IXI", "IBI"]),
@@ -530,46 +638,60 @@ BLUEPRINT_RECIPES = {
               ("ghillie_cloak", 1, ["FBF", "FSF", "F F"])],
     "uniform": [("camo_pants", 1, ["WBW", "E E", "W W"]), ("tactical_boots", 1, [" B ", "L L", "I I"])],
 }
-AMMO_RECIPES = [("ammo_9mm", 24, [" C ", " G ", " N "]), ("ammo_556", 24, [" C ", " G ", " C "]),
-                ("ammo_762x39", 24, [" C ", " G ", " I "]), ("ammo_762x51", 16, [" I ", " G ", " C "]),
-                ("ammo_50ae", 16, [" I ", " G ", " N "]), ("ammo_12g", 12, [" Y ", " G ", " C "]),
-                ("ammo_338", 10, [" C ", " G ", " G "]), ("ammo_50bmg", 10, [" I ", " G ", " G "])]
-EXPLOSIVE_AMMO = [("ammo_rocket", 2, [" I ", "IZI", "BG "]), ("ammo_40mm", 6, ["NIN", "NGN", "BC "])]
+EXPLOSIVE_AMMO = [("ammo_rocket", 2, [" s ", "cZc", "BG "]), ("ammo_40mm", 6, ["NsN", "NGN", "Bc "])]
 
-def recipe(name, result, count, rows):
-    keys = {}
-    for row in rows:
-        for ch in row:
-            if ch == " ": continue
-            keys[ch] = "warfare:blueprint_" + name if ch == "B" else LETTERS[ch]
-    dump({"type": "minecraft:crafting_shaped", "category": "equipment", "key": keys, "pattern": rows,
+def shaped_json(blueprint, result, count, recipe):
+    dump({"type": "minecraft:crafting_shaped", "category": "equipment", "key": recipe["keys"], "pattern": recipe["rows"],
           "result": {"id": "warfare:" + result, "count": count}}, DATA, "recipe/%s.json" % result)
 
+def every_recipe():
+    """result -> (blueprint or None, count, recipe): the shaped ones of this file and everything from gen_craft."""
+    out = gen_craft.all_recipes()
+    older = [(bp, entry) for bp, lst in BLUEPRINT_RECIPES.items() for entry in lst]
+    older += [("explosives", entry) for entry in EXPLOSIVE_AMMO]
+    for bp, (result, count, rows) in older:
+        keys = {ch: "warfare:blueprint_" + bp if ch == "B" else LETTERS[ch] for row in rows for ch in row if ch != " "}
+        assert result not in out, result
+        out[result] = (bp, count, {"rows": rows, "keys": keys})
+    return out
+
+def grid(recipe):
+    """The nine cells as shown on a blueprint."""
+    example = lambda item: EXAMPLE.get(item, item)
+    if "items" in recipe:
+        cells = [example(i) for i in recipe["items"]]
+        return cells + [""] * (9 - len(cells))
+    rows = recipe["rows"]
+    cells = []
+    for r in range(3):
+        for c in range(3):
+            ch = rows[r][c] if r < len(rows) and c < len(rows[r]) else " "
+            cells.append("" if ch == " " else example(recipe["keys"][ch]))
+    return cells
+
 def recipes():
-    for bp, lst in BLUEPRINT_RECIPES.items():
-        for result, count, rows in lst: recipe(bp, result, count, rows)
-    for result, count, rows in AMMO_RECIPES: recipe(None, result, count, rows)
-    for result, count, rows in EXPLOSIVE_AMMO: recipe("explosives", result, count, rows)
-    data = {k: list(v) for k, v in BLUEPRINT_RECIPES.items()}
-    data["explosives"] += EXPLOSIVE_AMMO
+    everything = every_recipe()
+    pages = {}
+    for result, (bp, count, recipe) in everything.items():
+        if "items" in recipe:
+            dump({"type": "minecraft:crafting_shapeless", "category": "equipment", "ingredients": recipe["items"],
+                  "result": {"id": "warfare:" + result, "count": count}}, DATA, "recipe/%s.json" % result)
+        else:
+            shaped_json(bp, result, count, recipe)
+        # what needs no blueprint is written down in the gunsmith's manual
+        pages.setdefault(bp or "manual", []).append((result, count, grid(recipe)))
     lines = []
-    for bp, lst in data.items():
-        entries = []
-        for result, count, rows in lst:
-            cells = []
-            for r in range(3):
-                for c in range(3):
-                    ch = rows[r][c] if r < len(rows) and c < len(rows[r]) else " "
-                    if ch == " ": cells.append("")
-                    elif ch == "B": cells.append("warfare:blueprint_" + bp)
-                    else: cells.append(EXAMPLE.get(LETTERS[ch], LETTERS[ch]))
-            entries.append('new Recipe("warfare:%s", %d, new String[] {%s})' % (result, count, ", ".join('"%s"' % c for c in cells)))
+    for bp, lst in pages.items():
+        entries = ['new Recipe("warfare:%s", %d, new String[] {%s})' % (result, count, ", ".join('"%s"' % c for c in cells))
+                   for result, count, cells in lst]
         lines.append('\t\tMap.entry("%s", List.of(\n\t\t\t\t%s))' % (bp, ",\n\t\t\t\t".join(entries)))
     java = ("package dev.warfare.item;\n\nimport java.util.List;\nimport java.util.Map;\n\n"
-            "/** Generated by tools/gen_assets.py: what every blueprint teaches. */\npublic final class BlueprintData {\n"
+            "/** Generated by tools/gen_assets.py: what every blueprint and the manual teach. */\npublic final class BlueprintData {\n"
             "\tpublic record Recipe(String result, int count, String[] grid) {\n\t}\n\n"
             "\tpublic static final Map<String, List<Recipe>> RECIPES = Map.ofEntries(\n" + ",\n".join(lines) + ");\n}\n")
     with open(path(ROOT, "src/main/java/dev/warfare/item/BlueprintData.java"), "w") as fh: fh.write(java)
+    # the game test crafts every one of them
+    with open(path(ROOT, "src/gametest/resources/warfare-recipes.txt"), "w") as fh: fh.write("\n".join(sorted(everything)) + "\n")
 
 def wrists(g):
     """Where the sleeves start, in model pixels."""
@@ -587,26 +709,33 @@ def gun_java():
         grip, support = g["grip"], g["support"]
         right_wrist, left_wrist = wrists(g)
         parts = ", ".join('"%s"' % key for key in gun_parts(name, g))
-        cases.append("\t\t\tcase %s -> new Gun(%.3ff, %s, %s,\n\t\t\t\t\t%s, %s, %s, %s, %s, %s, %s, %.2ff, %s,\n\t\t\t\t\tnew String[] {%s});\n"
+        mount = gen_attach.MOUNTS[name][0][0]
+        cases.append("\t\t\tcase %s -> new Gun(%.3ff, %s, %s,\n\t\t\t\t\t%s, %s, %s, %s, %s, %s, %s, %.2ff, %s, %.2ff, %.2ff,\n\t\t\t\t\tnew String[] {%s});\n"
                      % (name.upper(), scale, vec(hand), vec(aim_offset(g)), vec(g["mag"]), vec(g["bolt"]), vec(g["support"]),
-                        vec(g["grip"]), vec(port), vec(right_wrist), vec(left_wrist), g["cycle_move"], str(g["pistol"]).lower(), parts))
-    java = ("package dev.warfare.client;\n\nimport dev.warfare.item.GunSpec;\n\n"
+                        vec(g["grip"]), vec(port), vec(right_wrist), vec(left_wrist), g["cycle_move"], str(g["pistol"]).lower(), g["sight"], mount, parts))
+    eyes = "".join("\t\t\tcase %s -> %.2ff;\n" % (att.upper(), height) for att, height in gen_attach.EYE.items())
+    java = ("package dev.warfare.client;\n\nimport dev.warfare.item.Attachment;\nimport dev.warfare.item.GunSpec;\n\n"
             "/** Generated by tools/gen_assets.py: the shape of every gun, for the first person animation. */\n"
             "public final class GunModelData {\n"
             "\t/**\n\t * scale and hand place the model in front of the camera (blocks), aim brings the sights to the eye;\n"
-            "\t * the other points are model pixels.\n\t */\n"
+            "\t * the other points are model pixels. sight is the eye height of the gun's own sight, mount where others sit.\n\t */\n"
             "\tpublic record Gun(float scale, float[] hand, float[] aim, float[] mag, float[] bolt, float[] support, float[] grip,\n"
-            "\t\t\tfloat[] port, float[] rightWrist, float[] leftWrist, float cycleMove, boolean pistol, String[] parts) {\n\t}\n\n"
+            "\t\t\tfloat[] port, float[] rightWrist, float[] leftWrist, float cycleMove, boolean pistol, float sight, float mount,\n"
+            "\t\t\tString[] parts) {\n\t}\n\n"
+            "\t/** How high above its mount the eye looks through an attached sight. */\n"
+            "\tpublic static float eye(Attachment sight) {\n\t\treturn switch (sight) {\n" + eyes +
+            "\t\t\tdefault -> 1.5f;\n\t\t};\n\t}\n\n"
             "\tpublic static Gun of(GunSpec spec) {\n\t\treturn switch (spec) {\n"
             + "".join(cases) + "\t\t};\n\t}\n}\n")
     with open(path(ROOT, "src/client/java/dev/warfare/client/GunModelData.java"), "w") as fh: fh.write(java)
 
 def damage():
-    for name in ("bullet", "shrapnel"):
-        dump({"message_id": "warfare." + name, "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1},
+    for name, message in (("bullet", "bullet"), ("bullet_ap", "bullet"), ("shrapnel", "shrapnel")):
+        dump({"message_id": "warfare." + message, "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1},
              DATA, "damage_type/%s.json" % name)
-    for tag, values in {"bypasses_cooldown": ["warfare:bullet"], "is_projectile": ["warfare:bullet"],
-                        "no_knockback": ["warfare:bullet"], "is_explosion": ["warfare:shrapnel"]}.items():
+    rounds = ["warfare:bullet", "warfare:bullet_ap"]
+    for tag, values in {"bypasses_cooldown": rounds, "is_projectile": rounds, "no_knockback": rounds,
+                        "bypasses_armor": ["warfare:bullet_ap"], "is_explosion": ["warfare:shrapnel"]}.items():
         dump({"values": values}, RES, "data/minecraft/tags/damage_type/%s.json" % tag)
 
 def mod_icon():
@@ -623,8 +752,8 @@ def mod_icon():
 def main():
     shutil.rmtree(ASSETS, ignore_errors=True)
     shutil.rmtree(os.path.join(DATA, "recipe"), ignore_errors=True)
-    palette(); guns(); throwables(); ammo_icons(); gear_icons(); egg_icons()
-    blueprint_icons(list(BLUEPRINT_RECIPES)); particles(); skins(); armor(); sounds(); recipes(); gun_java(); damage(); mod_icon()
+    palette(); guns(); throwables(); melee(); ammo_icons(); craft_icons(); gear_icons(); egg_icons()
+    blueprint_icons(list(GUNS) + list(BLUEPRINT_RECIPES) + ["muzzles", "sights", "stocks", "lasers", "tactical", "special_ammo"]); particles(); skins(); armor(); sounds(); recipes(); gun_java(); damage(); mod_icon()
     import gen_lang
     gen_lang.write(ASSETS, dump)
 

@@ -1,16 +1,16 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "D": "minecraft:diamond",
-  "X": "minecraft:iron_block",
-  "B": "warfare:blueprint_m82",
-  "I": "minecraft:iron_ingot"
- },
- "pattern": [
-  " D ",
-  "XBI",
-  "IXI"
+ "ingredients": [
+  "warfare:blueprint_m82",
+  "warfare:heavy_receiver",
+  "warfare:sniper_barrel",
+  "warfare:heavy_bolt",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:box_magazine",
+  "warfare:lens",
+  "minecraft:diamond"
  ],
  "result": {
   "id": "warfare:m82",

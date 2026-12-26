@@ -117,6 +117,125 @@ add("subtitles.warfare.shot", "Gunshot", "Выстрел")
 add("subtitles.warfare.explosive", "Grenade", "Граната")
 add("subtitles.warfare.gear", "Weapon handling", "Лязг оружия")
 
+# ---------------------------------------------------------------- crafting
+
+for i, en, ru in (
+        ("gunsmith_manual", "Gunsmith's Manual", "Справочник оружейника"),
+        ("blueprint_muzzles", "Blueprint: Muzzle Devices", "Чертёж: Дульные насадки"),
+        ("blueprint_sights", "Blueprint: Sights", "Чертёж: Прицелы"),
+        ("blueprint_stocks", "Blueprint: Stocks", "Чертёж: Приклады"),
+        ("blueprint_lasers", "Blueprint: Laser Sights", "Чертёж: Лазерные целеуказатели"),
+        ("blueprint_tactical", "Blueprint: Grips and Magazines", "Чертёж: Рукояти и магазины"),
+        ("blueprint_special_ammo", "Blueprint: Special Ammunition", "Чертёж: Особые патроны"),
+        ("steel_ingot", "Steel Ingot", "Стальной слиток"), ("brass_ingot", "Brass Ingot", "Латунный слиток"),
+        ("polymer", "Polymer", "Полимер"), ("copper_plate", "Copper Plate", "Медная пластина"),
+        ("copper_wire", "Copper Wire", "Медная проволока"), ("spring", "Spring", "Пружина"), ("lens", "Lens", "Линза"),
+        ("circuit_board", "Circuit Board", "Плата"), ("pistol_casings", "Pistol Casings", "Пистолетные гильзы"),
+        ("rifle_casings", "Rifle Casings", "Винтовочные гильзы"), ("heavy_casings", "Heavy Casings", "Крупнокалиберные гильзы"),
+        ("shell_hulls", "Shotgun Hulls", "Дробовые гильзы"),
+        ("pistol_receiver", "Pistol Frame", "Пистолетная рамка"), ("rifle_receiver", "Rifle Receiver", "Ствольная коробка винтовки"),
+        ("heavy_receiver", "Heavy Receiver", "Тяжёлая ствольная коробка"), ("pistol_barrel", "Pistol Barrel", "Пистолетный ствол"),
+        ("rifle_barrel", "Rifle Barrel", "Винтовочный ствол"), ("shotgun_barrel", "Shotgun Barrel", "Гладкий ствол"),
+        ("sniper_barrel", "Sniper Barrel", "Снайперский ствол"), ("launcher_tube", "Launcher Tube", "Труба гранатомёта"),
+        ("pistol_slide", "Pistol Slide", "Затвор-кожух пистолета"), ("rifle_bolt", "Rifle Bolt", "Затвор"),
+        ("heavy_bolt", "Heavy Bolt", "Тяжёлый затвор"), ("trigger_group", "Trigger Group", "Ударно-спусковой механизм"),
+        ("polymer_grip", "Pistol Grip", "Пистолетная рукоять"), ("polymer_furniture", "Polymer Furniture", "Полимерное цевьё и приклад"),
+        ("wood_furniture", "Wooden Furniture", "Деревянное цевьё и приклад"), ("pistol_magazine", "Pistol Magazine", "Пистолетный магазин"),
+        ("rifle_magazine", "Rifle Magazine", "Винтовочный магазин"), ("box_magazine", "Box Magazine", "Пулемётный короб"),
+        ("shell_tube", "Shell Tube", "Трубчатый магазин"), ("revolver_cylinder", "Cylinder", "Барабан гранатомёта"),
+        ("combat_knife", "Combat Knife", "Боевой нож"), ("machete", "Machete", "Мачете"), ("sledgehammer", "Sledgehammer", "Кувалда"),
+        ("iron_bat", "Iron Bat", "Железная бита"), ("wooden_bat", "Wooden Bat", "Деревянная бита"),
+        ("pistol_suppressor", "Pistol Suppressor", "Пистолетный глушитель"), ("rifle_suppressor", "Rifle Suppressor", "Винтовочный глушитель"),
+        ("heavy_suppressor", "Heavy Suppressor", "Крупнокалиберный глушитель"),
+        ("shotgun_suppressor", "Shotgun Suppressor", "Глушитель для дробовика"), ("compensator", "Compensator", "Компенсатор"),
+        ("muzzle_brake", "Muzzle Brake", "Дульный тормоз"), ("flash_hider", "Flash Hider", "Пламегаситель"),
+        ("barrel_extension", "Barrel Extension", "Удлинитель ствола"), ("choke", "Choke", "Чок"),
+        ("red_dot", "Red Dot Sight", "Коллиматорный прицел"), ("reflex_sight", "Reflex Sight", "Открытый коллиматор"),
+        ("holo_sight", "Holographic Sight", "Голографический прицел"), ("acog_scope", "ACOG Scope", "Прицел ACOG 4x"),
+        ("sniper_scope", "Sniper Scope", "Снайперский прицел 8x"),
+        ("light_stock", "Light Stock", "Лёгкий приклад"), ("heavy_stock", "Heavy Stock", "Тяжёлый приклад"),
+        ("sniper_stock", "Sniper Stock", "Снайперский приклад"), ("pistol_stock", "Pistol Stock", "Пистолетный приклад"),
+        ("red_laser", "Red Laser", "Красный лазер"), ("green_laser", "Green Laser", "Зелёный лазер"),
+        ("blue_laser", "Blue Laser", "Синий лазер"), ("vertical_grip", "Vertical Grip", "Вертикальная рукоять"),
+        ("angled_grip", "Angled Grip", "Угловая рукоять"), ("bipod", "Bipod", "Сошки"),
+        ("extended_magazine", "Extended Magazine", "Увеличенный магазин"), ("drum_magazine", "Drum Magazine", "Барабанный магазин"),
+        ("quick_magazine", "Quick Magazine", "Спаренный магазин")):
+    item(i, en, ru)
+
+# id suffix, English, Russian
+KINDS = {"hollow": ("_hp", "hollow point", "экспансивные"), "piercing": ("_ap", "armour piercing", "бронебойные"),
+         "incendiary": ("_inc", "incendiary", "зажигательные"), "tracer": ("_tr", "tracer", "трассирующие"),
+         "subsonic": ("_sub", "subsonic", "дозвуковые"), "slug": ("_slug", "slug", "пулевые")}
+CALIBRES = {"ammo_9mm": "9x19 mm", "ammo_50ae": ".50 AE", "ammo_556": "5.56x45 mm", "ammo_762x39": "7.62x39 mm",
+            "ammo_762x51": "7.62x51 mm", "ammo_338": ".338 Lapua", "ammo_50bmg": ".50 BMG", "ammo_12g": "12 Gauge"}
+for calibre, label in CALIBRES.items():
+    for kind, (suffix, en, ru) in KINDS.items():
+        if calibre == "ammo_12g":
+            if kind not in ("slug", "incendiary", "piercing"):
+                continue
+            name_en = {"slug": "12 Gauge Slugs", "incendiary": "12 Gauge Dragon's Breath", "piercing": "12 Gauge Flechettes"}[kind]
+            name_ru = {"slug": "Пули 12 калибра", "incendiary": "Зажигательная дробь 12 калибра",
+                       "piercing": "Стреловидная дробь 12 калибра"}[kind]
+        elif kind == "slug" or kind == "subsonic" and calibre in ("ammo_50ae", "ammo_338", "ammo_50bmg"):
+            continue
+        else:
+            name_en = "%s (%s)" % (label, en)
+            name_ru = "Патроны %s (%s)" % (label.replace("5.56", "5,56").replace("7.62", "7,62").replace(" mm", " мм"), ru)
+        item(calibre + suffix, name_en, name_ru)
+
+for kind, en, ru in (("hollow", "Hits unarmoured targets much harder, armoured ones weaker", "Сильнее по незащищённым, слабее по броне"),
+                     ("piercing", "Ignores armour and goes through two targets", "Игнорирует броню и пробивает двух противников"),
+                     ("incendiary", "Sets targets on fire, a little less damage", "Поджигает цели, урон чуть меньше"),
+                     ("tracer", "Bright trail; marks the target through walls", "Яркий след; подсвечивает цель сквозь стены"),
+                     ("subsonic", "Quiet and soft shooting, shorter range", "Тихий выстрел и слабая отдача, меньше дальность"),
+                     ("slug", "One heavy bullet: accurate and far", "Одна тяжёлая пуля: точно и далеко")):
+    add("hint.warfare.ammo_kind." + kind, en, ru)
+for kind, (suffix, en, ru) in KINDS.items():
+    add("ammo_kind.warfare." + kind, "Loaded: " + en, "Заряжены: " + ru)
+
+# ---------------------------------------------------------------- attachments
+
+add("key.warfare.modify", "Weapon attachments", "Обвесы оружия")
+add("key.warfare.ammo_kind", "Switch ammo type", "Сменить тип патронов")
+add("hint.warfare.gun.kind", "[%s] - other ammo", "[%s] — другие патроны")
+add("hint.warfare.gun.modify", "[%s] - attachments", "[%s] — обвесы")
+add("hint.warfare.attachment", "[%s] with a gun in hand - attach", "[%s] с оружием в руке — установить")
+add("hint.warfare.manual", "[%s] - read about parts and materials", "[%s] — рецепты деталей и материалов")
+add("hint.warfare.component", "Used to assemble weapons", "Нужно для сборки оружия")
+
+two("combat_knife", "Fast; double damage in the back", "Hold the left button on a target",
+    "Быстрый; удар в спину вдвое сильнее", "ЛКМ по цели")
+two("machete", "Deep cuts that keep bleeding", "Hold the left button on a target", "Оставляет кровоточащие раны", "ЛКМ по цели")
+two("sledgehammer", "Very heavy and slow, throws back", "Staggers the target",
+    "Очень тяжёлая и медленная, отбрасывает", "Оглушает противника")
+two("iron_bat", "Knocks back and slows", "Hold the left button on a target", "Отбрасывает и замедляет", "ЛКМ по цели")
+two("wooden_bat", "Cheap, knocks back", "Breaks sooner than steel", "Дешёвая, отбрасывает", "Ломается быстрее стальной")
+
+for slot, en, ru in (("muzzle", "Muzzle", "Дуло"), ("sight", "Sight", "Прицел"), ("stock", "Stock", "Приклад"),
+                     ("laser", "Laser", "Лазер"), ("grip", "Grip", "Рукоять"), ("magazine", "Magazine", "Магазин")):
+    add("slot.warfare." + slot, "Slot: " + en, "Слот: " + ru.lower())
+    add("screen.warfare.modify." + slot, en + ": %s", ru + ": %s")
+
+for stat, en, ru in (("recoil", "Recoil", "Отдача"), ("hip", "Hip spread", "Разброс от бедра"), ("aim", "Aimed spread", "Разброс в прицеле"),
+                     ("damage", "Damage", "Урон"), ("range", "Range", "Дальность"), ("loudness", "Loudness", "Громкость"),
+                     ("magazine", "Magazine", "Магазин"), ("reload", "Reload time", "Время перезарядки"),
+                     ("aim_speed", "Aiming speed", "Скорость прицеливания")):
+    add("stat.warfare." + stat, en + ": %s", ru + ": %s")
+add("stat.warfare.no_flash", "No muzzle flash", "Нет вспышки")
+add("stat.warfare.crouched", "Works only while crouching", "Действует только присев")
+
+add("screen.warfare.modify.title", "Attachments", "Обвесы")
+add("screen.warfare.modify.ammo", "%s", "%s")
+add("screen.warfare.modify.done", "Done", "Готово")
+for stat, en, ru in (("damage", "Damage", "Урон"), ("recoil", "Recoil", "Отдача"), ("hip", "Hip spread", "Разброс"),
+                     ("aim", "Aimed spread", "В прицеле"), ("range", "Range", "Дальность"), ("magazine", "Magazine", "Магазин"),
+                     ("reload", "Reload, s", "Перезарядка, с"), ("loudness", "Loudness", "Громкость")):
+    add("screen.warfare.modify.stat." + stat, en + ": %s", ru + ": %s")
+
+add("message.warfare.no_attachment", "No attachment for this slot in your inventory", "В инвентаре нет обвеса для этого слота")
+add("message.warfare.no_other_ammo", "You have no other ammo for this gun", "Других патронов для этого оружия нет")
+add("message.warfare.ammo_kind", "Loading: %s", "Заряжаем: %s")
+
 def write(assets, dump):
     for i, code in enumerate(("en_us", "ru_ru")):
         dump({k: v[i] for k, v in T.items()}, assets, "lang/%s.json" % code)

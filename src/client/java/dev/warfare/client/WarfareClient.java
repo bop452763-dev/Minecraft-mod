@@ -1,6 +1,9 @@
 package dev.warfare.client;
 
+import dev.warfare.client.particle.BloodParticle;
+import dev.warfare.client.particle.BloodSplatParticle;
 import dev.warfare.client.particle.BulletHoleParticle;
+import dev.warfare.client.particle.LaserDotParticle;
 import dev.warfare.client.particle.MuzzleFlashParticle;
 import dev.warfare.client.particle.SmokeParticle;
 import dev.warfare.client.particle.TracerParticle;
@@ -26,6 +29,12 @@ public class WarfareClient implements ClientModInitializer {
 		particles.register(ModParticles.TRACER, TracerParticle.Provider::new);
 		particles.register(ModParticles.SMOKE_CLOUD, sprites -> new SmokeParticle.Provider(sprites, true));
 		particles.register(ModParticles.GUN_SMOKE, sprites -> new SmokeParticle.Provider(sprites, false));
+		particles.register(ModParticles.TRACER_RED, sprites -> new TracerParticle.Provider(sprites, 0.07f));
+		particles.register(ModParticles.BLOOD, BloodParticle.Provider::new);
+		particles.register(ModParticles.BLOOD_SPLAT, BloodSplatParticle.Provider::new);
+		particles.register(ModParticles.LASER_RED, LaserDotParticle.Provider::new);
+		particles.register(ModParticles.LASER_GREEN, LaserDotParticle.Provider::new);
+		particles.register(ModParticles.LASER_BLUE, LaserDotParticle.Provider::new);
 
 		ModEntities.SOLDIERS.values().forEach(type -> EntityRendererRegistry.register(type, SoldierRenderer::new));
 		EntityRendererRegistry.register(ModEntities.FRAG, ThrownItemRenderer::new);

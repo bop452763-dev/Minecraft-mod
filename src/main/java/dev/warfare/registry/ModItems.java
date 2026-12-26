@@ -3,7 +3,13 @@ package dev.warfare.registry;
 import dev.warfare.Warfare;
 import dev.warfare.entity.GrenadeEntity;
 import dev.warfare.entity.SoldierRole;
+import dev.warfare.item.AmmoKind;
 import dev.warfare.item.AmmoType;
+import dev.warfare.item.Attachment;
+import dev.warfare.item.AttachmentItem;
+import dev.warfare.item.ManualItem;
+import dev.warfare.item.MeleeItem;
+import dev.warfare.item.MeleeKind;
 import dev.warfare.item.BlueprintItem;
 import dev.warfare.item.GunItem;
 import dev.warfare.item.GunSpec;
@@ -11,6 +17,7 @@ import dev.warfare.item.ThrowableWarItem;
 import dev.warfare.item.TripwireItem;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -37,19 +44,48 @@ public final class ModItems {
 	public static final List<Item> ALL = new ArrayList<>();
 	public static final List<Item> BLUEPRINTS = new ArrayList<>();
 	private static final Map<GunSpec, Item> GUNS = new EnumMap<>(GunSpec.class);
-	private static final Map<AmmoType, Item> AMMO = new EnumMap<>(AmmoType.class);
+	private static final Map<AmmoType, Map<AmmoKind, Item>> AMMO = new EnumMap<>(AmmoType.class);
+	private static final Map<Attachment, Item> ATTACHMENTS = new EnumMap<>(Attachment.class);
+	/** Metals and other materials, then the parts guns are assembled from. */
+	public static final String[] MATERIALS = {"steel_ingot", "brass_ingot", "polymer", "copper_plate", "copper_wire",
+			"spring", "lens", "circuit_board", "pistol_casings", "rifle_casings", "heavy_casings", "shell_hulls"};
+	public static final String[] PARTS = {"pistol_receiver", "rifle_receiver", "heavy_receiver", "pistol_barrel",
+			"rifle_barrel", "shotgun_barrel", "sniper_barrel", "launcher_tube", "pistol_slide", "rifle_bolt",
+			"heavy_bolt", "trigger_group", "polymer_grip", "polymer_furniture", "wood_furniture", "pistol_magazine",
+			"rifle_magazine", "box_magazine", "shell_tube", "revolver_cylinder"};
+	private static final Map<String, Item> COMPONENTS = new HashMap<>();
 
 	static {
 		for (GunSpec spec : GunSpec.values()) {
 			GUNS.put(spec, register(spec.id, p -> new GunItem(spec, p), new Item.Properties().stacksTo(1)));
 		}
 		for (AmmoType type : AmmoType.values()) {
-			AMMO.put(type, register(type.id, Item::new, new Item.Properties().stacksTo(type.stack)));
+			Map<AmmoKind, Item> kinds = new EnumMap<>(AmmoKind.class);
+			for (AmmoKind kind : AmmoKind.values()) {
+				if (kind.fits(type)) {
+					kinds.put(kind, register(type.id + kind.suffix, Item::new, new Item.Properties().stacksTo(type.stack)));
+				}
+			}
+			AMMO.put(type, kinds);
+		}
+		for (Attachment attachment : Attachment.values()) {
+			ATTACHMENTS.put(attachment, register(attachment.id, p -> new AttachmentItem(attachment, p),
+					new Item.Properties().stacksTo(1)));
+		}
+		for (String name : MATERIALS) COMPONENTS.put(name, register(name, Item::new, new Item.Properties()));
+		for (String name : PARTS) COMPONENTS.put(name, register(name, Item::new, new Item.Properties().stacksTo(16)));
+	}
+
+	static {
+		for (MeleeKind kind : MeleeKind.values()) {
+			register(kind.id, p -> new MeleeItem(kind, p), MeleeItem.properties(kind));
 		}
 	}
 
-	public static final Item AMMO_ROCKET = AMMO.get(AmmoType.ROCKET);
-	public static final Item AMMO_40MM = AMMO.get(AmmoType.MM40);
+	public static final Item MANUAL = register("gunsmith_manual", ManualItem::new, new Item.Properties().stacksTo(1));
+
+	public static final Item AMMO_ROCKET = ammo(AmmoType.ROCKET);
+	public static final Item AMMO_40MM = ammo(AmmoType.MM40);
 
 	public static final Item FRAG_GRENADE = throwable("frag_grenade", GrenadeEntity.Kind.FRAG);
 	public static final Item SMOKE_GRENADE = throwable("smoke_grenade", GrenadeEntity.Kind.SMOKE);
@@ -75,6 +111,9 @@ public final class ModItems {
 		blueprint("helmets");
 		blueprint("armor");
 		blueprint("uniform");
+		for (String target : new String[] {"muzzles", "sights", "stocks", "lasers", "tactical", "special_ammo"}) {
+			blueprint(target);
+		}
 		for (SoldierRole role : SoldierRole.values()) {
 			register(role.id + "_spawn_egg", SpawnEggItem::new,
 					new Item.Properties().spawnEgg(ModEntities.SOLDIERS.get(role)));
@@ -121,7 +160,33 @@ public final class ModItems {
 	}
 
 	public static Item ammo(AmmoType type) {
-		return AMMO.get(type);
+		return AMMO.get(type).get(AmmoKind.STANDARD);
+	}
+
+	/** Null when the calibre has no such kind. */
+	public static Item ammo(AmmoType type, AmmoKind kind) {
+		return AMMO.get(type).get(kind);
+	}
+
+	public static Item attachment(Attachment attachment) {
+		return ATTACHMENTS.get(attachment);
+	}
+
+	/** A material or gun part. */
+	public static Item component(String name) {
+		return COMPONENTS.get(name);
+	}
+
+	/** Whether the item is a material or a gun part. */
+	public static boolean isComponent(Item item) {
+		return COMPONENTS.containsValue(item);
+	}
+
+	/** A material or, less often, a finished part. */
+	public static ItemStack randomComponent(RandomSource random, int count) {
+		boolean part = random.nextFloat() < 0.3f;
+		String name = part ? PARTS[random.nextInt(PARTS.length)] : MATERIALS[random.nextInt(MATERIALS.length)];
+		return new ItemStack(COMPONENTS.get(name), part ? 1 : count);
 	}
 
 	public static Item randomBlueprint(RandomSource random) {

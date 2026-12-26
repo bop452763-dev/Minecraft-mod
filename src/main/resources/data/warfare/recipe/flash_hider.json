@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_muzzles",
+  "warfare:steel_ingot",
+  "warfare:steel_ingot"
+ ],
+ "result": {
+  "id": "warfare:flash_hider",
+  "count": 1
+ }
+}

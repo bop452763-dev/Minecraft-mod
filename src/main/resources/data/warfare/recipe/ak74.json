@@ -1,15 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "P": "#minecraft:planks",
-  "B": "warfare:blueprint_ak74"
- },
- "pattern": [
-  "III",
-  "PBP",
-  " I "
+ "ingredients": [
+  "warfare:blueprint_ak74",
+  "warfare:rifle_receiver",
+  "warfare:rifle_barrel",
+  "warfare:rifle_bolt",
+  "warfare:trigger_group",
+  "warfare:wood_furniture",
+  "warfare:rifle_magazine"
  ],
  "result": {
   "id": "warfare:ak74",

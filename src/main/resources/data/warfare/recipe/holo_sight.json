@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_sights",
+  "warfare:lens",
+  "warfare:lens",
+  "warfare:circuit_board",
+  "warfare:polymer"
+ ],
+ "result": {
+  "id": "warfare:holo_sight",
+  "count": 1
+ }
+}

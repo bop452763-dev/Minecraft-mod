@@ -32,6 +32,7 @@ public final class ModSounds {
 		for (GunSpec gun : GunSpec.values()) {
 			register("gun." + gun.id + ".shot");
 			register("gun." + gun.id + ".far");
+			register("gun." + gun.id + ".suppressed");
 			for (String action : new String[] {"mag_out", "mag_in", "bolt_back", "bolt_fwd", "dry"}) {
 				if (!ALL.containsKey("mech." + gun.family + "." + action)) register("mech." + gun.family + "." + action);
 			}
@@ -49,6 +50,10 @@ public final class ModSounds {
 	/** The report of a gun, close by or from a distance. */
 	public static SoundEvent shot(GunSpec gun, boolean far) {
 		return ALL.get("gun." + gun.id + (far ? ".far" : ".shot"));
+	}
+
+	public static SoundEvent suppressed(GunSpec gun) {
+		return ALL.get("gun." + gun.id + ".suppressed");
 	}
 
 	/** A part of the gun moving: mag_out, mag_in, bolt_back, bolt_fwd, dry or shell. */

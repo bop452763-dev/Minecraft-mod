@@ -4,10 +4,15 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.warfare.client.BlueprintScreen;
 import dev.warfare.client.GunController;
+import dev.warfare.client.GunModScreen;
+import dev.warfare.item.Loadout;
+import dev.warfare.item.Slot;
+import dev.warfare.registry.ModComponents;
 import dev.warfare.item.GunSpec;
 import dev.warfare.registry.ModItems;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +57,9 @@ public class WarfareClientTest implements FabricClientGameTest {
 			this.grenades(context, world, server);
 			this.soldiers(context, world, server);
 			this.gear(context, world, server);
+			this.mods(context, server);
+			this.melee(context, server);
+			this.manual(context, server);
 			this.structures(context, world, server);
 			this.crafting(server);
 			this.loot(context, server);
@@ -66,7 +74,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 	private void data(TestServerContext server) {
 		long recipes = server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream()
 				.filter(r -> r.id().identifier().getNamespace().equals("warfare")).count());
-		this.check(recipes == 40, "recipes loaded: " + recipes);
+		this.check(recipes == recipeNames().size(), "recipes loaded: " + recipes + " of " + recipeNames().size());
 		int structures = server.computeOnServer(s -> (int) s.registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet()
 				.stream().filter(k -> k.getNamespace().equals("warfare")).count());
 		this.check(structures == 4, "structures registered: " + structures);
@@ -77,9 +85,24 @@ public class WarfareClientTest implements FabricClientGameTest {
 		}
 	}
 
+	/** The list is written by the asset generator. */
+	private static List<String> recipeNames() {
+		try (InputStream in = WarfareClientTest.class.getResourceAsStream("/warfare-recipes.txt")) {
+			return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> !l.isBlank()).toList();
+		} catch (IOException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	private static ItemStack ingredient(String id) {
+		String item = id.replace("#minecraft:planks", "minecraft:oak_planks").replace("#minecraft:wool", "minecraft:white_wool")
+				.replace("#minecraft:leaves", "minecraft:oak_leaves").replace("#minecraft:coals", "minecraft:coal");
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item)));
+	}
+
 	/** Every recipe can really be crafted, and the blueprint stays in the grid. */
 	private void crafting(TestServerContext server) {
-		String[] names = {"aa12", "ak74", "ammo_12g", "ammo_338", "ammo_40mm", "ammo_50ae", "ammo_50bmg", "ammo_556", "ammo_762x39", "ammo_762x51", "ammo_9mm", "ammo_rocket", "assault_helmet", "aug", "awp", "camo_pants", "combat_helmet", "deagle", "frag_grenade", "gas_mask", "ghillie_cloak", "glock17", "juggernaut_vest", "m249", "m32", "m4a1", "m82", "m870", "molotov", "mp5", "nvg_helmet", "p90", "plate_carrier", "rpg7", "scar", "smoke_grenade", "svd", "tactical_boots", "tripwire_kit", "uzi"};
+		List<String> names = recipeNames();
 		for (String name : names) {
 			String problem = server.computeOnServer(s -> {
 				JsonObject json;
@@ -89,22 +112,22 @@ public class WarfareClientTest implements FabricClientGameTest {
 					return e.toString();
 				}
 				List<ItemStack> grid = new ArrayList<>();
-				var pattern = json.getAsJsonArray("pattern");
-				int width = pattern.get(0).getAsString().length();
-				for (var row : pattern) {
-					for (char key : row.getAsString().toCharArray()) {
-						if (key == ' ') {
-							grid.add(ItemStack.EMPTY);
-							continue;
+				CraftingInput input;
+				if (json.has("pattern")) {
+					var pattern = json.getAsJsonArray("pattern");
+					int width = pattern.get(0).getAsString().length();
+					for (var row : pattern) {
+						for (char key : row.getAsString().toCharArray()) {
+							grid.add(key == ' ' ? ItemStack.EMPTY
+									: ingredient(json.getAsJsonObject("key").get(String.valueOf(key)).getAsString()));
 						}
-						String id = json.getAsJsonObject("key").get(String.valueOf(key)).getAsString()
-								.replace("#minecraft:planks", "minecraft:oak_planks")
-								.replace("#minecraft:wool", "minecraft:white_wool")
-								.replace("#minecraft:leaves", "minecraft:oak_leaves");
-						grid.add(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id))));
 					}
+					input = CraftingInput.of(width, pattern.size(), grid);
+				} else {
+					for (var id : json.getAsJsonArray("ingredients")) grid.add(ingredient(id.getAsString()));
+					while (grid.size() < 9) grid.add(ItemStack.EMPTY);
+					input = CraftingInput.of(3, 3, grid);
 				}
-				CraftingInput input = CraftingInput.of(width, pattern.size(), grid);
 				var found = s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, s.overworld());
 				if (found.isEmpty()) return "no match";
 				ItemStack result = found.get().value().assemble(input);
@@ -117,7 +140,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 			});
 			if (!problem.isEmpty()) this.check(false, "recipe " + name + ": " + problem);
 		}
-		this.check(true, "crafted recipes: " + names.length);
+		this.check(true, "crafted recipes: " + names.size());
 	}
 
 	private static int count(TestServerContext server, int x, java.util.function.Predicate<ItemStack> wanted) {
@@ -447,10 +470,12 @@ public class WarfareClientTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @p armor.chest with warfare:plate_carrier");
 		server.runCommand("item replace entity @p armor.legs with warfare:camo_pants");
 		server.runCommand("item replace entity @p armor.feet with warfare:tactical_boots");
-		server.runCommand("item replace entity @p weapon.mainhand with warfare:m4a1[warfare:ammo=30]");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:m4a1[warfare:ammo=30,warfare:att_muzzle=\"rifle_suppressor\","
+				+ "warfare:att_sight=\"holo_sight\",warfare:att_stock=\"heavy_stock\",warfare:att_magazine=\"drum_magazine\"]");
 		context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(20);
 		context.takeScreenshot("gear_third_person");
+		context.takeScreenshot("new_00_third_person");
 		context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 		server.runCommand("time set midnight");
 		context.waitTicks(10);
@@ -478,6 +503,178 @@ public class WarfareClientTest implements FabricClientGameTest {
 				.getItemBySlot(EquipmentSlot.CHEST).getItem() == ModItems.PLATE_CARRIER);
 		this.check(head, "equipment worn");
 		this.check(BuiltInRegistries.ITEM.keySet().stream().anyMatch(k -> k.getNamespace().equals("warfare")), "items registered");
+	}
+
+	private static ItemStack mainHand(TestServerContext server) {
+		return server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getMainHandItem().copy());
+	}
+
+	private static int carried(TestServerContext server, String id) {
+		return server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory()
+				.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse("warfare:" + id))));
+	}
+
+	/** A real click at a place of the screen, in interface coordinates. */
+	private static void click(ClientGameTestContext context, int x, int y) {
+		double scale = context.computeOnClient(c -> (double) c.getWindow().getGuiScale());
+		context.getInput().setCursorPos(x * scale, y * scale);
+		context.waitTick();
+		context.getInput().pressMouse(0);
+		context.waitTicks(8);
+	}
+
+	/** Attachments are put on through their screen, change the stats and can be taken off again. */
+	private void mods(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("gamemode survival @p");
+		server.runCommand("clear @p");
+		server.runCommand("tp @p 0.5 -60 -200.5 0 0");
+		server.runCommand("fill -4 -60 -193 4 -56 -193 minecraft:smooth_stone");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:ak74[warfare:ammo=30]");
+		String[] wanted = {"rifle_suppressor", "red_dot", "heavy_stock", "green_laser", "vertical_grip", "drum_magazine"};
+		for (String item : wanted) server.runCommand("give @p warfare:" + item);
+		context.waitTicks(20);
+		context.getInput().pressKey(GunController.modifyKey);
+		context.waitForScreen(GunModScreen.class);
+		context.waitTicks(10);
+		context.takeScreenshot("new_01_screen_empty");
+		for (int i = 0; i < wanted.length; i++) click(context, 81, 31 + i * 20);
+		context.waitTicks(10);
+		ItemStack gun = mainHand(server);
+		for (Slot slot : Slot.values()) {
+			String on = gun.getOrDefault(ModComponents.attachment(slot), "");
+			this.check(on.equals(wanted[slot.ordinal()]), "attached to " + slot.id + ": " + on);
+			this.check(carried(server, wanted[slot.ordinal()]) == 0, wanted[slot.ordinal()] + " left the inventory");
+		}
+		context.takeScreenshot("new_02_screen_full");
+		click(context, 81, 31 + Slot.STOCK.ordinal() * 20);
+		this.check(mainHand(server).getOrDefault(ModComponents.attachment(Slot.STOCK), "").isEmpty()
+				&& carried(server, "heavy_stock") == 1, "the stock comes off and back into the inventory");
+		click(context, 81, 31 + Slot.STOCK.ordinal() * 20);
+		context.getInput().pressKey(GunController.modifyKey);
+		context.waitTicks(20);
+		this.check(context.computeOnClient(c -> c.gui.screen() == null), "the same key closes the screen");
+		context.takeScreenshot("new_03_modded_hip");
+		context.runOnClient(c -> GunController.forceAim = true);
+		context.waitTicks(12);
+		context.takeScreenshot("new_04_modded_aim");
+		context.runOnClient(c -> GunController.forceAim = false);
+		context.waitTicks(8);
+
+		Loadout modded = Loadout.of(mainHand(server));
+		Loadout bare = Loadout.of(GunSpec.AK74);
+		this.check(modded.recoil < bare.recoil * 0.5f, "attachments tame the recoil: " + modded.recoil + " from " + bare.recoil);
+		this.check(modded.suppressed && modded.loudness < 0.5f, "the suppressor quietens the shot: " + modded.loudness);
+		this.check(modded.magazine == 75, "drum magazine size: " + modded.magazine);
+
+		server.runCommand("give @p warfare:ammo_762x39 64");
+		context.waitTicks(5);
+		context.getInput().pressKey(GunController.reloadKey);
+		context.waitTicks(modded.reload + 15);
+		this.check(mainHand(server).getOrDefault(ModComponents.AMMO, 0) == 75, "the drum fills up to 75: "
+				+ mainHand(server).getOrDefault(ModComponents.AMMO, 0));
+
+		server.runCommand("give @p warfare:ammo_762x39_ap 40");
+		context.waitTicks(5);
+		context.getInput().pressKey(GunController.ammoKey);
+		context.waitTicks(modded.reload + 15);
+		gun = mainHand(server);
+		this.check(gun.getOrDefault(ModComponents.AMMO_KIND, "").equals("piercing")
+				&& gun.getOrDefault(ModComponents.AMMO, 0) == 40, "switched to armour piercing: "
+				+ gun.getOrDefault(ModComponents.AMMO_KIND, "") + " " + gun.getOrDefault(ModComponents.AMMO, 0));
+		this.check(carried(server, "ammo_762x39") == 94, "the ordinary rounds came back: " + carried(server, "ammo_762x39"));
+
+		context.getInput().pressKey(GunController.modifyKey);
+		context.waitForScreen(GunModScreen.class);
+		context.waitTicks(5);
+		click(context, 81, 31 + Slot.MAGAZINE.ordinal() * 20);
+		context.getInput().pressKey(GunController.modifyKey);
+		context.waitTicks(10);
+		gun = mainHand(server);
+		this.check(gun.getOrDefault(ModComponents.AMMO, 0) == 30 && carried(server, "ammo_762x39_ap") == 10,
+				"a smaller magazine hands the excess back: " + gun.getOrDefault(ModComponents.AMMO, 0));
+
+		context.getInput().holdKey(o -> o.keyAttack);
+		context.waitTicks(3);
+		context.takeScreenshot("new_05_suppressed_shot");
+		context.getInput().releaseKey(o -> o.keyAttack);
+
+		for (String item : List.of("steel_ingot", "brass_ingot", "polymer", "copper_plate", "copper_wire", "spring", "lens",
+				"circuit_board", "rifle_receiver", "rifle_bolt", "trigger_group", "wood_furniture", "gunsmith_manual",
+				"blueprint_sights", "combat_knife", "machete", "sledgehammer", "iron_bat", "wooden_bat", "acog_scope",
+				"ammo_12g_slug", "ammo_9mm_tr")) {
+			server.runCommand("give @p warfare:" + item);
+		}
+		context.waitTicks(5);
+		context.getInput().pressKey(o -> o.keyInventory);
+		context.waitTicks(10);
+		context.takeScreenshot("new_06_inventory");
+		context.getInput().pressKey(o -> o.keyInventory);
+		context.waitTicks(5);
+		server.runCommand("fill -4 -60 -193 4 -56 -193 minecraft:air");
+	}
+
+	private static float health(TestServerContext server, String type) {
+		return server.computeOnServer(s -> {
+			var found = s.overworld().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+					new AABB(-10, -64, -250, 10, -40, -215),
+					e -> e.isAlive() && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals(type));
+			return found.isEmpty() ? 0f : found.getFirst().getHealth();
+		});
+	}
+
+	/** Melee weapons hit, the machete leaves a bleeding wound, and blood flies. */
+	private void melee(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("gamemode creative @p");
+		server.runCommand("clear @p");
+		server.runCommand("tp @p 0.5 -60 -230.5 0 18");
+		server.runCommand("summon minecraft:cow 0.5 -60 -227.5 {NoAI:1b}");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:m4a1[warfare:ammo=30]");
+		context.waitTicks(20);
+		context.getInput().holdKey(o -> o.keyAttack);
+		context.waitTicks(2);
+		context.takeScreenshot("new_07_blood_shot");
+		context.getInput().releaseKey(o -> o.keyAttack);
+		context.waitTicks(30);
+		context.takeScreenshot("new_08_blood_ground");
+
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("tp @p 0.5 -60 -230.5 0 10");
+		server.runCommand("summon minecraft:villager 0.5 -60 -228.5 {NoAI:1b}");
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:machete");
+		context.waitTicks(30);
+		context.getInput().pressKey(o -> o.keyAttack);
+		context.waitTicks(3);
+		context.takeScreenshot("new_09_machete");
+		float struck = health(server, "villager");
+		context.waitTicks(100);
+		float later = health(server, "villager");
+		this.check(struck < 20f && later < struck, "the machete cut keeps bleeding: " + struck + " then " + later);
+
+		int number = 10;
+		for (String weapon : List.of("combat_knife", "sledgehammer", "iron_bat", "wooden_bat")) {
+			server.runCommand("kill @e[type=!minecraft:player]");
+			server.runCommand("summon minecraft:iron_golem 0.5 -60 -228.5 {NoAI:1b}");
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + weapon);
+			context.waitTicks(40);
+			context.takeScreenshot("new_" + number++ + "_" + weapon);
+			context.getInput().pressKey(o -> o.keyAttack);
+			context.waitTicks(8);
+			float left = health(server, "iron_golem");
+			this.check(left > 0 && left < 100f, weapon + " hurts: golem at " + left);
+		}
+		server.runCommand("kill @e[type=!minecraft:player]");
+	}
+
+	private void manual(ClientGameTestContext context, TestServerContext server) {
+		int number = 14;
+		for (String target : List.of("manual", "ak74", "sights", "special_ammo")) {
+			context.setScreen(() -> new BlueprintScreen(target));
+			context.waitTicks(5);
+			context.takeScreenshot("new_" + number++ + "_" + target);
+			context.setScreen(() -> null);
+		}
 	}
 
 	private void structures(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {

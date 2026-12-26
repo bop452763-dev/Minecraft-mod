@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_muzzles",
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:copper_plate"
+ ],
+ "result": {
+  "id": "warfare:shotgun_suppressor",
+  "count": 1
+ }
+}

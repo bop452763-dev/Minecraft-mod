@@ -1,15 +1,11 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "G": "minecraft:gunpowder",
-  "C": "minecraft:copper_ingot"
- },
- "pattern": [
-  " I ",
-  " G ",
-  " C "
+ "ingredients": [
+  "warfare:rifle_casings",
+  "minecraft:gunpowder",
+  "minecraft:gunpowder",
+  "minecraft:copper_ingot"
  ],
  "result": {
   "id": "warfare:ammo_762x51",

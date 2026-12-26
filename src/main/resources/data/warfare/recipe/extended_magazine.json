@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_tactical",
+  "warfare:rifle_magazine",
+  "warfare:spring",
+  "warfare:polymer"
+ ],
+ "result": {
+  "id": "warfare:extended_magazine",
+  "count": 1
+ }
+}

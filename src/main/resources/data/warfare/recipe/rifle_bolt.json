@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "s": "warfare:steel_ingot",
+  "r": "warfare:spring"
+ },
+ "pattern": [
+  "srs"
+ ],
+ "result": {
+  "id": "warfare:rifle_bolt",
+  "count": 1
+ }
+}

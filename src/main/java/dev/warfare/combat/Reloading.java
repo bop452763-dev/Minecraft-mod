@@ -1,7 +1,9 @@
 package dev.warfare.combat;
 
+import dev.warfare.item.AmmoKind;
 import dev.warfare.item.GunItem;
 import dev.warfare.item.GunSpec;
+import dev.warfare.item.Loadout;
 import dev.warfare.registry.ModComponents;
 import dev.warfare.registry.ModItems;
 import dev.warfare.registry.ModSounds;
@@ -23,15 +25,66 @@ import net.minecraft.world.item.component.CustomModelData;
  */
 public final class Reloading {
 	public static void start(ServerPlayer player, ItemStack stack, GunSpec spec) {
-		if (GunItem.reloadLeft(stack) > 0 || GunItem.ammo(stack) >= spec.magazine) return;
-		if (!player.hasInfiniteMaterials() && count(player, spec) == 0) {
-			player.sendOverlayMessage(Component.translatable("message.warfare.no_ammo",
-					Component.translatable("item.warfare." + spec.ammo.id)));
-			return;
+		Loadout loadout = Loadout.of(stack);
+		if (GunItem.reloadLeft(stack) > 0 || GunItem.ammo(stack) >= loadout.magazine) return;
+		if (!player.hasInfiniteMaterials() && count(player, spec, loadout.ammo) == 0) {
+			// Nothing left of this kind: an empty gun takes whatever else fits it.
+			AmmoKind other = GunItem.ammo(stack) == 0 ? nextKind(player, spec, loadout.ammo) : null;
+			if (other == null) {
+				player.sendOverlayMessage(Component.translatable("message.warfare.no_ammo",
+						ammoName(spec, loadout.ammo)));
+				return;
+			}
+			setKind(stack, other);
+			loadout = Loadout.of(stack);
 		}
-		stack.set(ModComponents.RELOAD, spec.reload);
+		stack.set(ModComponents.RELOAD, loadout.reload);
 		stack.remove(ModComponents.CYCLE);
 		if (!spec.perShell) sound(player, ModSounds.mech(spec, "mag_out"));
+	}
+
+	/** Unloads the gun and loads the next kind of ammo that is at hand. */
+	public static void switchKind(ServerPlayer player, ItemStack stack, GunSpec spec) {
+		Loadout loadout = Loadout.of(stack);
+		AmmoKind next = nextKind(player, spec, loadout.ammo);
+		if (next == null) {
+			player.sendOverlayMessage(Component.translatable("message.warfare.no_other_ammo"));
+			return;
+		}
+		cancel(stack);
+		unload(player, stack, spec, loadout.ammo, GunItem.ammo(stack));
+		setKind(stack, next);
+		player.sendOverlayMessage(Component.translatable("message.warfare.ammo_kind", ammoName(spec, next)));
+		start(player, stack, spec);
+	}
+
+	private static AmmoKind nextKind(ServerPlayer player, GunSpec spec, AmmoKind current) {
+		AmmoKind[] kinds = AmmoKind.values();
+		for (int i = 1; i < kinds.length; i++) {
+			AmmoKind kind = kinds[(current.ordinal() + i) % kinds.length];
+			if (kind.fits(spec.ammo) && (player.hasInfiniteMaterials() || count(player, spec, kind) > 0)) return kind;
+		}
+		return null;
+	}
+
+	private static void setKind(ItemStack stack, AmmoKind kind) {
+		if (kind == AmmoKind.STANDARD) stack.remove(ModComponents.AMMO_KIND);
+		else stack.set(ModComponents.AMMO_KIND, kind.id);
+	}
+
+	private static Component ammoName(GunSpec spec, AmmoKind kind) {
+		return Component.translatable("item.warfare." + spec.ammo.id + kind.suffix);
+	}
+
+	/** Takes rounds out of the gun and gives them back to the player. */
+	public static void unload(ServerPlayer player, ItemStack stack, GunSpec spec, AmmoKind kind, int rounds) {
+		if (rounds <= 0) return;
+		stack.set(ModComponents.AMMO, GunItem.ammo(stack) - rounds);
+		if (!player.hasInfiniteMaterials()) give(player, new ItemStack(ModItems.ammo(spec.ammo, kind), rounds));
+	}
+
+	public static void give(ServerPlayer player, ItemStack stack) {
+		if (!player.getInventory().add(stack)) player.spawnAtLocation(player.level(), stack);
 	}
 
 	public static void cancel(ItemStack stack) {
@@ -50,7 +103,7 @@ public final class Reloading {
 		}
 		if (reload > 0) {
 			reload--;
-			float progress = 1f - (float) reload / spec.reload;
+			float progress = 1f - (float) reload / Loadout.of(stack).reload;
 			int before = stage(stack);
 			// The charging handle is only needed when the magazine ran dry.
 			boolean empty = GunItem.ammo(stack) == 0;
@@ -85,18 +138,21 @@ public final class Reloading {
 
 	private static void finish(ServerPlayer player, ItemStack stack, GunSpec spec) {
 		stack.remove(ModComponents.RELOAD);
+		Loadout loadout = Loadout.of(stack);
 		int ammo = GunItem.ammo(stack);
-		int want = spec.perShell ? 1 : spec.magazine - ammo;
-		int got = player.hasInfiniteMaterials() ? want : take(player, spec, want);
+		int want = spec.perShell ? 1 : loadout.magazine - ammo;
+		int got = player.hasInfiniteMaterials() ? want : take(player, spec, loadout.ammo, want);
 		stack.set(ModComponents.AMMO, ammo + got);
 		stage(stack, 0);
-		if (spec.perShell && got > 0 && ammo + got < spec.magazine) {
-			if (player.hasInfiniteMaterials() || count(player, spec) > 0) stack.set(ModComponents.RELOAD, spec.reload);
+		if (spec.perShell && got > 0 && ammo + got < loadout.magazine) {
+			if (player.hasInfiniteMaterials() || count(player, spec, loadout.ammo) > 0) {
+				stack.set(ModComponents.RELOAD, loadout.reload);
+			}
 		}
 	}
 
-	public static int count(ServerPlayer player, GunSpec spec) {
-		Item item = ModItems.ammo(spec.ammo);
+	public static int count(ServerPlayer player, GunSpec spec, AmmoKind kind) {
+		Item item = ModItems.ammo(spec.ammo, kind);
 		Inventory inventory = player.getInventory();
 		int count = 0;
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
@@ -106,8 +162,8 @@ public final class Reloading {
 		return count;
 	}
 
-	private static int take(ServerPlayer player, GunSpec spec, int want) {
-		Item item = ModItems.ammo(spec.ammo);
+	private static int take(ServerPlayer player, GunSpec spec, AmmoKind kind, int want) {
+		Item item = ModItems.ammo(spec.ammo, kind);
 		Inventory inventory = player.getInventory();
 		int taken = 0;
 		for (int i = 0; i < inventory.getContainerSize() && taken < want; i++) {

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.warfare.client.GunController;
 import dev.warfare.client.GunRenderer;
 import dev.warfare.item.GunItem;
+import dev.warfare.item.Loadout;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
@@ -31,7 +32,7 @@ public class HandsMixin {
 			original.call(player, hands, partial, pitch, hand, attack, stack, equip, pose, collector, light);
 			return;
 		}
-		if (gun.spec.scoped && GunController.aim(partial) > 0.85f) return;
+		if (GunController.aim(partial) > 0.85f && Loadout.of(stack).overlay != Loadout.Overlay.NONE) return;
 		GunRenderer.render(gun.spec, stack, partial, equip, pose, collector, light);
 	}
 }

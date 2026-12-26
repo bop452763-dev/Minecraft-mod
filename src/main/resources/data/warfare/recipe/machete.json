@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:polymer",
+  "minecraft:leather"
+ ],
+ "result": {
+  "id": "warfare:machete",
+  "count": 1
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "minecraft:paper",
+  "warfare:brass_ingot"
+ ],
+ "result": {
+  "id": "warfare:shell_hulls",
+  "count": 2
+ }
+}

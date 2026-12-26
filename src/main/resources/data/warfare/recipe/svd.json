@@ -1,16 +1,15 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "A": "minecraft:glass_pane",
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_svd",
-  "P": "#minecraft:planks"
- },
- "pattern": [
-  " A ",
-  "IBP",
-  "IPP"
+ "ingredients": [
+  "warfare:blueprint_svd",
+  "warfare:rifle_receiver",
+  "warfare:sniper_barrel",
+  "warfare:rifle_bolt",
+  "warfare:trigger_group",
+  "warfare:wood_furniture",
+  "warfare:rifle_magazine",
+  "warfare:lens"
  ],
  "result": {
   "id": "warfare:svd",

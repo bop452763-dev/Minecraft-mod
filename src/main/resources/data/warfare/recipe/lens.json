@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "minecraft:glass",
+  "minecraft:glass",
+  "minecraft:copper_ingot"
+ ],
+ "result": {
+  "id": "warfare:lens",
+  "count": 2
+ }
+}

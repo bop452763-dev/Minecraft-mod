@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_special_ammo",
+  "warfare:rifle_casings",
+  "minecraft:gunpowder",
+  "minecraft:gunpowder",
+  "minecraft:copper_ingot",
+  "warfare:steel_ingot"
+ ],
+ "result": {
+  "id": "warfare:ammo_762x51_ap",
+  "count": 10
+ }
+}

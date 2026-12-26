@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_special_ammo",
+  "warfare:pistol_casings",
+  "minecraft:gunpowder",
+  "minecraft:gunpowder",
+  "minecraft:copper_ingot",
+  "minecraft:redstone"
+ ],
+ "result": {
+  "id": "warfare:ammo_50ae_tr",
+  "count": 10
+ }
+}

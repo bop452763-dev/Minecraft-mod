@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_special_ammo",
+  "warfare:rifle_casings",
+  "minecraft:gunpowder",
+  "minecraft:gunpowder",
+  "minecraft:copper_ingot",
+  "warfare:copper_plate"
+ ],
+ "result": {
+  "id": "warfare:ammo_762x51_hp",
+  "count": 10
+ }
+}

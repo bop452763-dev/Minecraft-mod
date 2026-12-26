@@ -2,14 +2,15 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "I": "minecraft:iron_ingot",
+  "s": "warfare:steel_ingot",
+  "c": "warfare:copper_plate",
   "Z": "minecraft:tnt",
   "B": "warfare:blueprint_explosives",
   "G": "minecraft:gunpowder"
  },
  "pattern": [
-  " I ",
-  "IZI",
+  " s ",
+  "cZc",
   "BG "
  ],
  "result": {

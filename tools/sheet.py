@@ -8,6 +8,8 @@ import sys
 from PIL import Image, ImageDraw
 
 folder, word = sys.argv[1], sys.argv[2]
+# the marker in front of every line of the output, so that several sheets can share a log
+mark = sys.argv[3] if len(sys.argv) > 3 else "SHEET:"
 names = sorted((f for f in os.listdir(folder) if word in f), key=lambda f: f[f.index(word):])
 if names:
     w, h, columns = 320, 180, 4
@@ -20,4 +22,4 @@ if names:
     sheet.save(buffer, "JPEG", quality=62)
     data = base64.b64encode(buffer.getvalue()).decode()
     for i in range(0, len(data), 3000):
-        print("SHEET:" + data[i:i + 3000])
+        print(mark + data[i:i + 3000])

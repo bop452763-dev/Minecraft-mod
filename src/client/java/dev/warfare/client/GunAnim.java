@@ -2,6 +2,7 @@ package dev.warfare.client;
 
 import dev.warfare.item.GunItem;
 import dev.warfare.item.GunSpec;
+import dev.warfare.item.Loadout;
 import dev.warfare.registry.ModComponents;
 import dev.warfare.registry.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -34,6 +35,8 @@ public final class GunAnim {
 		public float lift;
 		public float kick;
 		public float sprint;
+		/** 0 to 1: how far the gun is turned aside to work on its attachments. */
+		public float inspect;
 		public float time;
 	}
 
@@ -51,6 +54,10 @@ public final class GunAnim {
 	private static float reloadPoseOld;
 	private static float sprint;
 	private static float sprintOld;
+	private static float inspect;
+	private static float inspectOld;
+	/** Length of the current reload in ticks; magazines and attachments change it. */
+	private static int length = 1;
 	private static final float[] SHOTS = new float[8];
 	private static int nextShot;
 
@@ -60,6 +67,8 @@ public final class GunAnim {
 		ticks++;
 		reloadPoseOld = reloadPose;
 		sprintOld = sprint;
+		inspectOld = inspect;
+		inspect = Mth.clamp(inspect + (client.gui.screen() instanceof GunModScreen ? 0.12f : -0.16f), 0f, 1f);
 		GunSpec held = GunController.heldGun();
 		int selected = player == null ? -1 : player.getInventory().getSelectedSlot();
 		if (held != gun || held != null && selected != slot) {
@@ -74,9 +83,10 @@ public final class GunAnim {
 		ItemStack stack = player.getMainHandItem();
 
 		int left = GunItem.reloadLeft(stack);
+		length = Loadout.of(stack).reload;
 		int before = reload;
 		if (left > 0) {
-			int server = gun.reload - left;
+			int server = length - left;
 			if (reload < 0 || left > reloadLeft) {
 				// A new reload, or the next shell.
 				reload = server;
@@ -89,7 +99,7 @@ public final class GunAnim {
 			reloadLeft = left;
 		} else if (reload >= 0) {
 			// The last ticks play out even though the server is already done.
-			reload = reload >= gun.reload - 4 && reload < gun.reload ? reload + 1 : -1;
+			reload = reload >= length - 4 && reload < length ? reload + 1 : -1;
 		}
 		if (reload >= 0) reloadSounds(before, reload);
 
@@ -109,7 +119,7 @@ public final class GunAnim {
 			cycle = -1;
 		}
 
-		boolean reloading = left > 0 && (gun.perShell || reload < gun.reload * 0.88f);
+		boolean reloading = left > 0 && (gun.perShell || reload < length * 0.88f);
 		reloadPose = Mth.clamp(reloadPose + (reloading ? 0.2f : -0.2f), 0f, 1f);
 		sprint = Mth.clamp(sprint + (player.isSprinting() && left <= 0 ? 0.2f : -0.25f), 0f, 1f);
 	}
@@ -129,7 +139,6 @@ public final class GunAnim {
 	}
 
 	private static void reloadSounds(int before, int after) {
-		int length = gun.reload;
 		if (gun.perShell) {
 			if (passed(before, after, 0.52f, length)) play("shell");
 			return;
@@ -202,10 +211,11 @@ public final class GunAnim {
 		f.time = ticks + partial;
 		boolean live = spec == gun;
 		int ammo = GunItem.ammo(stack);
-		float p = live && reload >= 0 ? Mth.clamp((reload + partial) / spec.reload, 0f, 1f) : -1;
+		float p = live && reload >= 0 ? Mth.clamp((reload + partial) / length, 0f, 1f) : -1;
 		float q = live && cycle >= 0 ? Mth.clamp((cycle + partial) / spec.cycle, 0f, 1f) : -1;
 		f.reload = live ? smooth(Mth.lerp(partial, reloadPoseOld, reloadPose)) : 0;
 		f.sprint = live ? smooth(Mth.lerp(partial, sprintOld, sprint)) : 0;
+		f.inspect = live ? smooth(Mth.lerp(partial, inspectOld, inspect)) : 0;
 
 		float sum = 0;
 		float since = 1000;

@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_muzzles",
+  "warfare:rifle_barrel",
+  "warfare:steel_ingot"
+ ],
+ "result": {
+  "id": "warfare:barrel_extension",
+  "count": 1
+ }
+}

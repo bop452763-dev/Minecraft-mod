@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:copper_wire",
+  "warfare:copper_wire",
+  "minecraft:redstone",
+  "warfare:copper_plate"
+ ],
+ "result": {
+  "id": "warfare:circuit_board",
+  "count": 1
+ }
+}

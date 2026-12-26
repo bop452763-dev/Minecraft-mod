@@ -3,6 +3,7 @@ package dev.warfare.client;
 import dev.warfare.item.BlueprintData;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -13,11 +14,43 @@ import net.minecraft.world.item.ItemStack;
 public class BlueprintScreen extends Screen {
 	private static final int CARD_WIDTH = 118;
 	private static final int CARD_HEIGHT = 78;
+	private static final int PER_PAGE = 4;
 	private final List<BlueprintData.Recipe> recipes;
+	private int page;
 
 	public BlueprintScreen(String target) {
-		super(Component.translatable("item.warfare.blueprint_" + target));
+		super(Component.translatable(target.equals("manual") ? "item.warfare.gunsmith_manual" : "item.warfare.blueprint_" + target));
 		this.recipes = BlueprintData.RECIPES.get(target);
+	}
+
+	private int pages() {
+		return (this.recipes.size() + PER_PAGE - 1) / PER_PAGE;
+	}
+
+	private int panelHeight() {
+		int shown = Math.min(PER_PAGE, this.recipes.size());
+		return (shown + 1) / 2 * CARD_HEIGHT + 34;
+	}
+
+	@Override
+	protected void init() {
+		if (this.pages() < 2) return;
+		int y = (this.height - this.panelHeight()) / 2 + this.panelHeight() + 2;
+		this.addRenderableWidget(Button.builder(Component.literal("<"), b -> this.turn(-1))
+				.bounds(this.width / 2 - 60, y, 30, 18).build());
+		this.addRenderableWidget(Button.builder(Component.literal(">"), b -> this.turn(1))
+				.bounds(this.width / 2 + 30, y, 30, 18).build());
+	}
+
+	private void turn(int by) {
+		this.page = Math.floorMod(this.page + by, this.pages());
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (this.pages() < 2 || scrollY == 0) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+		this.turn(scrollY < 0 ? 1 : -1);
+		return true;
 	}
 
 	@Override
@@ -34,9 +67,10 @@ public class BlueprintScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
 		super.extractRenderState(graphics, mouseX, mouseY, partial);
 		int columns = Math.min(2, this.recipes.size());
-		int rows = (this.recipes.size() + 1) / 2;
 		int width = columns * CARD_WIDTH + 12;
-		int height = rows * CARD_HEIGHT + 34;
+		int height = this.panelHeight();
+		int first = this.page * PER_PAGE;
+		int shown = Math.min(PER_PAGE, this.recipes.size() - first);
 		int left = (this.width - width) / 2;
 		int top = (this.height - height) / 2;
 		graphics.fill(left, top, left + width, top + height, 0xF01E4E96);
@@ -45,8 +79,12 @@ public class BlueprintScreen extends Screen {
 		graphics.centeredText(this.font, Component.translatable("screen.warfare.blueprint"), this.width / 2, top + height - 12, 0xFFAAC8F0);
 
 		ItemStack hovered = ItemStack.EMPTY;
-		for (int i = 0; i < this.recipes.size(); i++) {
-			BlueprintData.Recipe recipe = this.recipes.get(i);
+		if (this.pages() > 1) {
+			graphics.centeredText(this.font, Component.literal((this.page + 1) + " / " + this.pages()), this.width / 2,
+					top + height + 7, 0xFFFFFFFF);
+		}
+		for (int i = 0; i < shown; i++) {
+			BlueprintData.Recipe recipe = this.recipes.get(first + i);
 			int x = left + 6 + (i % 2) * CARD_WIDTH;
 			int y = top + 20 + (i / 2) * CARD_HEIGHT;
 			for (int cell = 0; cell < 9; cell++) {

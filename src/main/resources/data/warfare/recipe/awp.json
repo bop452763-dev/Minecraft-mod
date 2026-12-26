@@ -1,16 +1,16 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "D": "minecraft:diamond",
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_awp",
-  "E": "minecraft:green_dye"
- },
- "pattern": [
-  " D ",
-  "IBI",
-  "EEI"
+ "ingredients": [
+  "warfare:blueprint_awp",
+  "warfare:heavy_receiver",
+  "warfare:sniper_barrel",
+  "warfare:heavy_bolt",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:rifle_magazine",
+  "warfare:lens",
+  "minecraft:diamond"
  ],
  "result": {
   "id": "warfare:awp",

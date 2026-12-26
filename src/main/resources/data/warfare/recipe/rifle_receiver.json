@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "p": "warfare:polymer",
+  "s": "warfare:steel_ingot"
+ },
+ "pattern": [
+  "sss",
+  "ps "
+ ],
+ "result": {
+  "id": "warfare:rifle_receiver",
+  "count": 1
+ }
+}

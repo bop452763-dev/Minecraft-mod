@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "p": "warfare:polymer"
+ },
+ "pattern": [
+  "pp",
+  "p "
+ ],
+ "result": {
+  "id": "warfare:polymer_grip",
+  "count": 1
+ }
+}

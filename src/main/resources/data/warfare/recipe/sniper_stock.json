@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_stocks",
+  "warfare:wood_furniture",
+  "warfare:spring",
+  "warfare:steel_ingot"
+ ],
+ "result": {
+  "id": "warfare:sniper_stock",
+  "count": 1
+ }
+}

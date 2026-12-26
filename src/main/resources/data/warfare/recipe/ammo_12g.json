@@ -1,15 +1,10 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "Y": "minecraft:paper",
-  "G": "minecraft:gunpowder",
-  "C": "minecraft:copper_ingot"
- },
- "pattern": [
-  " Y ",
-  " G ",
-  " C "
+ "ingredients": [
+  "warfare:shell_hulls",
+  "minecraft:gunpowder",
+  "minecraft:iron_nugget"
  ],
  "result": {
   "id": "warfare:ammo_12g",

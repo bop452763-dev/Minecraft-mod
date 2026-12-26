@@ -1,15 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "X": "minecraft:iron_block",
-  "B": "warfare:blueprint_m249"
- },
- "pattern": [
-  "III",
-  "XBI",
-  "I I"
+ "ingredients": [
+  "warfare:blueprint_m249",
+  "warfare:heavy_receiver",
+  "warfare:rifle_barrel",
+  "warfare:heavy_bolt",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:box_magazine"
  ],
  "result": {
   "id": "warfare:m249",

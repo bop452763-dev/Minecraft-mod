@@ -1,16 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "A": "minecraft:glass_pane",
-  "B": "warfare:blueprint_scar",
-  "O": "minecraft:gold_ingot"
- },
- "pattern": [
-  "IAI",
-  "IBI",
-  "I O"
+ "ingredients": [
+  "warfare:blueprint_scar",
+  "warfare:rifle_receiver",
+  "warfare:rifle_barrel",
+  "warfare:heavy_bolt",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:rifle_magazine"
  ],
  "result": {
   "id": "warfare:scar",

@@ -13,14 +13,14 @@ import net.minecraft.util.RandomSource;
 /** A short glowing streak that flies along the path of a bullet until it meets a block. */
 public class TracerParticle extends SingleQuadParticle {
 	protected TracerParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz,
-			TextureAtlasSprite sprite) {
+			TextureAtlasSprite sprite, float size) {
 		super(level, x, y, z, sprite);
 		this.xd = dx * 6;
 		this.yd = dy * 6;
 		this.zd = dz * 6;
 		this.hasPhysics = false;
 		this.lifetime = 12;
-		this.quadSize = 0.035f;
+		this.quadSize = size;
 	}
 
 	@Override
@@ -50,14 +50,21 @@ public class TracerParticle extends SingleQuadParticle {
 	public static class Provider implements ParticleProvider<SimpleParticleType> {
 		private final FabricSpriteSet sprites;
 
+		private final float size;
+
 		public Provider(FabricSpriteSet sprites) {
+			this(sprites, 0.035f);
+		}
+
+		public Provider(FabricSpriteSet sprites, float size) {
 			this.sprites = sprites;
+			this.size = size;
 		}
 
 		@Override
 		public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
 				double dx, double dy, double dz, RandomSource random) {
-			return new TracerParticle(level, x, y, z, dx, dy, dz, this.sprites.get(random));
+			return new TracerParticle(level, x, y, z, dx, dy, dz, this.sprites.get(random), this.size);
 		}
 	}
 }

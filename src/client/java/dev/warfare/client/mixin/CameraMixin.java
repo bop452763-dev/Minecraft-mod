@@ -1,7 +1,7 @@
 package dev.warfare.client.mixin;
 
 import dev.warfare.client.GunController;
-import dev.warfare.item.GunSpec;
+import dev.warfare.item.Loadout;
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +16,7 @@ public class CameraMixin {
 	private void warfare$zoom(float partial, CallbackInfoReturnable<Float> info) {
 		// Runs every frame: the place to move the view smoothly.
 		GunController.frame();
-		GunSpec gun = GunController.heldGun();
+		Loadout gun = GunController.held();
 		if (gun == null) return;
 		float aim = GunController.aim(partial);
 		if (aim > 0) info.setReturnValue(info.getReturnValueF() * Mth.lerp(aim, 1f, gun.zoom));

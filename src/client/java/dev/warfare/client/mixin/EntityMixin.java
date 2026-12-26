@@ -1,7 +1,7 @@
 package dev.warfare.client.mixin;
 
 import dev.warfare.client.GunController;
-import dev.warfare.item.GunSpec;
+import dev.warfare.item.Loadout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,7 +23,7 @@ public class EntityMixin {
 
 	private double warfare$sensitivity() {
 		if ((Object) this != Minecraft.getInstance().player) return 1;
-		GunSpec gun = GunController.heldGun();
+		Loadout gun = GunController.held();
 		if (gun == null) return 1;
 		float aim = GunController.aim(1f);
 		return 1 - aim * (1 - Math.max(0.2f, gun.zoom));

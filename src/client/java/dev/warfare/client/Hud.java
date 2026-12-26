@@ -1,9 +1,14 @@
 package dev.warfare.client;
 
 import dev.warfare.Warfare;
+import dev.warfare.item.AmmoKind;
+import dev.warfare.item.AmmoType;
+import dev.warfare.item.AttachmentItem;
 import dev.warfare.item.BlueprintItem;
 import dev.warfare.item.GunItem;
 import dev.warfare.item.GunSpec;
+import dev.warfare.item.Loadout;
+import dev.warfare.item.ManualItem;
 import dev.warfare.item.TripwireItem;
 import dev.warfare.registry.ModComponents;
 import dev.warfare.registry.ModItems;
@@ -50,9 +55,10 @@ public final class Hud {
 				graphics.outline(i * 3, i * 3, width - i * 6, height - i * 6, (0xB0 - i * 14) << 24);
 			}
 		}
-		GunSpec gun = GunController.heldGun();
-		if (gun != null && gun.scoped && GunController.aim(delta.getGameTimeDeltaPartialTick(true)) > 0.85f) {
-			scope(graphics, width, height);
+		Loadout gun = GunController.held();
+		if (gun != null && GunController.aim(delta.getGameTimeDeltaPartialTick(true)) > 0.85f) {
+			if (gun.overlay == Loadout.Overlay.SNIPER) scope(graphics, width, height);
+			else if (gun.overlay == Loadout.Overlay.ACOG) acog(graphics, width, height);
 		}
 	}
 
@@ -80,6 +86,31 @@ public final class Hud {
 		graphics.fill(cx, cy, cx + 1, cy + 1, 0xFFFF2020);
 	}
 
+	/** A wider, clearer glass than the sniper scope, with a red chevron to aim with. */
+	private static void acog(GuiGraphicsExtractor graphics, int width, int height) {
+		int cx = width / 2;
+		int cy = height / 2;
+		int radius = Math.min(width, height) / 2 - 2;
+		for (int y = 0; y < height; y++) {
+			int dy = y - cy;
+			if (Math.abs(dy) >= radius) {
+				graphics.fill(0, y, width, y + 1, 0xD8000000);
+				continue;
+			}
+			int half = (int) Math.sqrt((double) radius * radius - (double) dy * dy);
+			graphics.fill(0, y, cx - half, y + 1, 0xD8000000);
+			graphics.fill(cx + half, y, width, y + 1, 0xD8000000);
+			graphics.fill(cx - half, y, cx - half + 4, y + 1, 0xC0000000);
+			graphics.fill(cx + half - 4, y, cx + half, y + 1, 0xC0000000);
+		}
+		for (int i = 0; i < 6; i++) {
+			graphics.fill(cx - i, cy + i, cx - i + 1, cy + i + 2, 0xFFFF2020);
+			graphics.fill(cx + i, cy + i, cx + i + 1, cy + i + 2, 0xFFFF2020);
+		}
+		graphics.fill(cx, cy + 10, cx + 1, cy + radius / 2, 0xFF000000);
+		for (int i = 1; i <= 3; i++) graphics.fill(cx - 6 + i, cy + 10 + i * 10, cx + 7 - i, cy + 11 + i * 10, 0xFF000000);
+	}
+
 	private static void panel(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
@@ -93,10 +124,10 @@ public final class Hud {
 		lines.add(stack.getItem().getName(stack).copy().withStyle(ChatFormatting.GOLD));
 		lines.addAll(hints(client, stack));
 
-		GunSpec gun = stack.getItem() instanceof GunItem item ? item.spec : null;
+		Loadout gun = stack.getItem() instanceof GunItem ? Loadout.of(stack) : null;
 		if (gun != null) {
 			int reserve = 0;
-			var ammo = ModItems.ammo(gun.ammo);
+			var ammo = ModItems.ammo(gun.gun.ammo, gun.ammo);
 			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 				ItemStack slot = player.getInventory().getItem(i);
 				if (slot.getItem() == ammo) reserve += slot.getCount();
@@ -110,7 +141,7 @@ public final class Hud {
 
 		int screenWidth = graphics.guiWidth();
 		if (gun != null && GunItem.reloadLeft(stack) > 0) {
-			float progress = 1f - (float) GunItem.reloadLeft(stack) / gun.reload;
+			float progress = Math.max(0f, 1f - (float) GunItem.reloadLeft(stack) / gun.reload);
 			int cx = screenWidth / 2;
 			int cy = graphics.guiHeight() / 2 + 16;
 			graphics.fill(cx - 31, cy - 1, cx + 31, cy + 4, 0xA0000000);
@@ -159,7 +190,13 @@ public final class Hud {
 			lines.add(Component.translatable(gun.spec.auto ? "hint.warfare.gun.auto" : "hint.warfare.gun.semi", key(options.keyAttack)));
 			lines.add(Component.translatable("hint.warfare.gun.aim", key(options.keyUse)));
 			lines.add(Component.translatable("hint.warfare.gun.reload", key(GunController.reloadKey)));
-			lines.add(Component.translatable("hint.warfare.gun.ammo", Component.translatable("item.warfare." + gun.spec.ammo.id)));
+			Loadout loadout = Loadout.of(stack);
+			lines.add(Component.translatable("hint.warfare.gun.ammo",
+					ModItems.ammo(gun.spec.ammo, loadout.ammo).getDefaultInstance().getHoverName()));
+			if (gun.spec.ammo != AmmoType.ROCKET && gun.spec.ammo != AmmoType.MM40) {
+				lines.add(Component.translatable("hint.warfare.gun.kind", key(GunController.ammoKey)));
+			}
+			lines.add(Component.translatable("hint.warfare.gun.modify", key(GunController.modifyKey)));
 		} else if (stack.getItem() instanceof TripwireItem) {
 			lines.add(Component.translatable("hint.warfare.tripwire.1", key(options.keyUse)));
 			lines.add(Component.translatable("hint.warfare.tripwire.2", key(options.keyShift)));
@@ -177,6 +214,18 @@ public final class Hud {
 			lines.add(Component.translatable("hint.warfare.spawn_egg", key(options.keyUse)));
 		} else if (name.startsWith("ammo_")) {
 			lines.add(Component.translatable("hint.warfare.ammo"));
+			for (AmmoKind kind : AmmoKind.values()) {
+				if (kind != AmmoKind.STANDARD && name.endsWith(kind.suffix)) {
+					lines.add(Component.translatable("hint.warfare.ammo_kind." + kind.id).withStyle(ChatFormatting.AQUA));
+				}
+			}
+		} else if (stack.getItem() instanceof AttachmentItem item) {
+			lines.add(Component.translatable("hint.warfare.attachment", key(GunController.modifyKey)));
+			lines.addAll(AttachmentItem.effects(item.attachment));
+		} else if (stack.getItem() instanceof ManualItem) {
+			lines.add(Component.translatable("hint.warfare.manual", key(options.keyUse)));
+		} else if (ModItems.isComponent(stack.getItem())) {
+			lines.add(Component.translatable("hint.warfare.component"));
 		} else {
 			// Grenades and equipment have their own two lines.
 			Object[] keys = {key(options.keyUse), key(options.keyShift), key(GunController.nightVisionKey)};

@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_special_ammo",
+  "warfare:shell_hulls",
+  "minecraft:gunpowder",
+  "minecraft:iron_nugget",
+  "warfare:steel_ingot"
+ ],
+ "result": {
+  "id": "warfare:ammo_12g_ap",
+  "count": 8
+ }
+}

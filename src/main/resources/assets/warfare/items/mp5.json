@@ -1,14 +1,58 @@
 {
  "model": {
-  "type": "minecraft:select",
-  "property": "minecraft:display_context",
-  "cases": [
+  "type": "minecraft:composite",
+  "models": [
    {
-    "when": [
-     "firstperson_righthand",
-     "firstperson_lefthand"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+     {
+      "when": [
+       "firstperson_righthand",
+       "firstperson_lefthand"
+      ],
+      "model": {
+       "type": "minecraft:range_dispatch",
+       "property": "minecraft:custom_model_data",
+       "index": 0,
+       "entries": [
+        {
+         "threshold": 1,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/mp5_fp_1"
+         }
+        },
+        {
+         "threshold": 2,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/mp5_fp_2"
+         }
+        },
+        {
+         "threshold": 3,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/mp5_fp_3"
+         }
+        },
+        {
+         "threshold": 4,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/mp5_fp_4"
+         }
+        }
+       ],
+       "fallback": {
+        "type": "minecraft:model",
+        "model": "warfare:item/gun/mp5_fp_0"
+       }
+      }
+     }
     ],
-    "model": {
+    "fallback": {
      "type": "minecraft:range_dispatch",
      "property": "minecraft:custom_model_data",
      "index": 0,
@@ -17,76 +61,211 @@
        "threshold": 1,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/mp5_fp_1"
+        "model": "warfare:item/gun/mp5_w_1"
        }
       },
       {
        "threshold": 2,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/mp5_fp_2"
+        "model": "warfare:item/gun/mp5_w_2"
        }
       },
       {
        "threshold": 3,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/mp5_fp_3"
+        "model": "warfare:item/gun/mp5_w_3"
        }
       },
       {
        "threshold": 4,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/mp5_fp_4"
+        "model": "warfare:item/gun/mp5_w_4"
        }
       }
      ],
      "fallback": {
       "type": "minecraft:model",
-      "model": "warfare:item/gun/mp5_fp_0"
+      "model": "warfare:item/gun/mp5_w_0"
      }
     }
-   }
-  ],
-  "fallback": {
-   "type": "minecraft:range_dispatch",
-   "property": "minecraft:custom_model_data",
-   "index": 0,
-   "entries": [
-    {
-     "threshold": 1,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/mp5_w_1"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_sight",
+    "cases": [
+     {
+      "when": "red_dot",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_red_dot"
+      }
+     },
+     {
+      "when": "reflex_sight",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_reflex_sight"
+      }
+     },
+     {
+      "when": "holo_sight",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_holo_sight"
+      }
+     },
+     {
+      "when": "acog_scope",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_acog_scope"
+      }
      }
-    },
-    {
-     "threshold": 2,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/mp5_w_2"
-     }
-    },
-    {
-     "threshold": 3,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/mp5_w_3"
-     }
-    },
-    {
-     "threshold": 4,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/mp5_w_4"
-     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "warfare:item/part/mp5_sight"
     }
-   ],
-   "fallback": {
-    "type": "minecraft:model",
-    "model": "warfare:item/gun/mp5_w_0"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_stock",
+    "cases": [
+     {
+      "when": "light_stock",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_light_stock"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "warfare:item/part/mp5_stock"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_muzzle",
+    "cases": [
+     {
+      "when": "pistol_suppressor",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_pistol_suppressor"
+      }
+     },
+     {
+      "when": "compensator",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_compensator"
+      }
+     },
+     {
+      "when": "flash_hider",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_flash_hider"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_laser",
+    "cases": [
+     {
+      "when": "red_laser",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_red_laser"
+      }
+     },
+     {
+      "when": "green_laser",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_green_laser"
+      }
+     },
+     {
+      "when": "blue_laser",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_blue_laser"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_grip",
+    "cases": [
+     {
+      "when": "vertical_grip",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_vertical_grip"
+      }
+     },
+     {
+      "when": "angled_grip",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_angled_grip"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_magazine",
+    "cases": [
+     {
+      "when": "extended_magazine",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_extended_magazine"
+      }
+     },
+     {
+      "when": "drum_magazine",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_drum_magazine"
+      }
+     },
+     {
+      "when": "quick_magazine",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/mp5_att_quick_magazine"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
    }
-  }
+  ]
  }
 }

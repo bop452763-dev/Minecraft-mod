@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_muzzles",
+  "warfare:steel_ingot",
+  "warfare:spring"
+ ],
+ "result": {
+  "id": "warfare:choke",
+  "count": 1
+ }
+}

@@ -1,15 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "X": "minecraft:iron_block",
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_m32"
- },
- "pattern": [
-  "XII",
-  "IBI",
-  " I "
+ "ingredients": [
+  "warfare:blueprint_m32",
+  "warfare:heavy_receiver",
+  "warfare:launcher_tube",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:revolver_cylinder",
+  "warfare:lens"
  ],
  "result": {
   "id": "warfare:m32",

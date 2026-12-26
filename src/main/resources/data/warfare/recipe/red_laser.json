@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_lasers",
+  "warfare:circuit_board",
+  "warfare:lens",
+  "minecraft:redstone"
+ ],
+ "result": {
+  "id": "warfare:red_laser",
+  "count": 1
+ }
+}

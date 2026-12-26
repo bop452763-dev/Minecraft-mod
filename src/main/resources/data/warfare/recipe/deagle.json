@@ -1,15 +1,15 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_deagle",
-  "O": "minecraft:gold_ingot"
- },
- "pattern": [
-  "III",
-  "BOI",
-  "  I"
+ "ingredients": [
+  "warfare:blueprint_deagle",
+  "warfare:pistol_receiver",
+  "warfare:pistol_barrel",
+  "warfare:pistol_slide",
+  "warfare:trigger_group",
+  "warfare:polymer_grip",
+  "warfare:pistol_magazine",
+  "minecraft:gold_ingot"
  ],
  "result": {
   "id": "warfare:deagle",

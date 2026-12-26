@@ -25,6 +25,19 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "gun.aa12.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:aa12_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:aa12_suppressed2",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
  "gun.ak74.far": {
   "sounds": [
    {
@@ -55,6 +68,27 @@
    {
     "name": "warfare:ak74_shot4",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.ak74.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:ak74_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:ak74_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:ak74_suppressed3",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:ak74_suppressed4",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -175,6 +209,19 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "gun.aug.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:aug_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:aug_suppressed2",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
  "mech.autoshotgun.bolt_back": {
   "sounds": [
    {
@@ -242,6 +289,19 @@
    {
     "name": "warfare:awp_shot2",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.awp.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:awp_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:awp_suppressed2",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -378,6 +438,19 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "gun.deagle.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:deagle_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:deagle_suppressed2",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
  "draw": {
   "sounds": [
    {
@@ -460,6 +533,23 @@
    {
     "name": "warfare:glock17_shot3",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.glock17.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:glock17_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:glock17_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:glock17_suppressed3",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -663,6 +753,23 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "gun.m249.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:m249_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:m249_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:m249_suppressed3",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
  "gun.m32.far": {
   "sounds": [
    {
@@ -685,6 +792,19 @@
    {
     "name": "warfare:m32_shot2",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m32.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:m32_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:m32_suppressed2",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -715,6 +835,19 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "gun.m4a1.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:m4a1_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:m4a1_suppressed2",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
  "gun.m82.far": {
   "sounds": [
    {
@@ -737,6 +870,19 @@
    {
     "name": "warfare:m82_shot2",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.m82.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:m82_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:m82_suppressed2",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -767,6 +913,19 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "gun.m870.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:m870_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:m870_suppressed2",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
  "gun.mp5.far": {
   "sounds": [
    {
@@ -793,6 +952,23 @@
    {
     "name": "warfare:mp5_shot3",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.mp5.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:mp5_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:mp5_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:mp5_suppressed3",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -836,6 +1012,27 @@
    {
     "name": "warfare:p90_shot4",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.p90.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:p90_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:p90_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:p90_suppressed3",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:p90_suppressed4",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -1036,6 +1233,19 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "gun.rpg7.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:rpg7_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:rpg7_suppressed2",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
  "gun.scar.far": {
   "sounds": [
    {
@@ -1062,6 +1272,23 @@
    {
     "name": "warfare:scar_shot3",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.scar.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:scar_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:scar_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:scar_suppressed3",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -1141,6 +1368,27 @@
    {
     "name": "warfare:svd_shot4",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.svd.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:svd_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:svd_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:svd_suppressed3",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:svd_suppressed4",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"
@@ -1264,6 +1512,23 @@
    {
     "name": "warfare:uzi_shot3",
     "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.shot"
+ },
+ "gun.uzi.suppressed": {
+  "sounds": [
+   {
+    "name": "warfare:uzi_suppressed1",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:uzi_suppressed2",
+    "attenuation_distance": 24
+   },
+   {
+    "name": "warfare:uzi_suppressed3",
+    "attenuation_distance": 24
    }
   ],
   "subtitle": "subtitles.warfare.shot"

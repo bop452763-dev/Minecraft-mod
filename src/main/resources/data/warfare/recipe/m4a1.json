@@ -1,15 +1,15 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "A": "minecraft:glass_pane",
-  "B": "warfare:blueprint_m4a1"
- },
- "pattern": [
-  "IAI",
-  "IBI",
-  " I "
+ "ingredients": [
+  "warfare:blueprint_m4a1",
+  "warfare:rifle_receiver",
+  "warfare:rifle_barrel",
+  "warfare:rifle_bolt",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:polymer_grip",
+  "warfare:rifle_magazine"
  ],
  "result": {
   "id": "warfare:m4a1",

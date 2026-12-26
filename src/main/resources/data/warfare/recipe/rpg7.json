@@ -1,16 +1,13 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "P": "#minecraft:planks",
-  "B": "warfare:blueprint_rpg7",
-  "R": "minecraft:redstone"
- },
- "pattern": [
-  "III",
-  "PBP",
-  " R "
+ "ingredients": [
+  "warfare:blueprint_rpg7",
+  "warfare:launcher_tube",
+  "warfare:trigger_group",
+  "warfare:wood_furniture",
+  "warfare:polymer_grip",
+  "warfare:lens"
  ],
  "result": {
   "id": "warfare:rpg7",

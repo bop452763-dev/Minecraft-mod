@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "#minecraft:coals",
+  "#minecraft:coals",
+  "minecraft:clay_ball",
+  "minecraft:clay_ball"
+ ],
+ "result": {
+  "id": "warfare:polymer",
+  "count": 4
+ }
+}

@@ -1,15 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_mp5",
-  "R": "minecraft:redstone"
- },
- "pattern": [
-  "III",
-  "BRI",
-  "I I"
+ "ingredients": [
+  "warfare:blueprint_mp5",
+  "warfare:rifle_receiver",
+  "warfare:pistol_barrel",
+  "warfare:rifle_bolt",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:rifle_magazine"
  ],
  "result": {
   "id": "warfare:mp5",

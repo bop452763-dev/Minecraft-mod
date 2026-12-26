@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_tactical",
+  "warfare:polymer",
+  "warfare:steel_ingot"
+ ],
+ "result": {
+  "id": "warfare:angled_grip",
+  "count": 1
+ }
+}

@@ -31,4 +31,6 @@ find build/run -path '*screenshots*' -name '*.png' -exec cp {} out/shots/ \;
 python3 -m pip install -q --break-system-packages pillow > /dev/null 2>&1
 python3 tools/sheet.py out/shots anim_ > out/sheet.txt 2>&1
 cat out/sheet.txt
+python3 tools/sheet.py out/shots new_ PICS: > out/pics.txt 2>&1
+cat out/pics.txt
 exit $test_status

@@ -1,15 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_m870",
-  "P": "#minecraft:planks"
- },
- "pattern": [
-  "III",
-  "IBP",
-  "  P"
+ "ingredients": [
+  "warfare:blueprint_m870",
+  "warfare:rifle_receiver",
+  "warfare:shotgun_barrel",
+  "warfare:rifle_bolt",
+  "warfare:trigger_group",
+  "warfare:wood_furniture",
+  "warfare:shell_tube"
  ],
  "result": {
   "id": "warfare:m870",

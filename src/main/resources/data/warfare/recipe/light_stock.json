@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_stocks",
+  "warfare:polymer",
+  "warfare:polymer",
+  "warfare:steel_ingot"
+ ],
+ "result": {
+  "id": "warfare:light_stock",
+  "count": 1
+ }
+}

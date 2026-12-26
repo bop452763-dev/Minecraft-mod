@@ -348,7 +348,31 @@ def extras():
     save("nvg", np.sin(2 * np.pi * (900 * x + 2400 * x * x)) * np.exp(-x * 5), 0.35)
 
 
+def suppressed():
+    """Muffled reports, made from the shots already in the folder, so no recordings are needed:
+
+        python3 gen_sounds.py --suppressed
+    """
+    for name in sorted(os.listdir(OUT)):
+        stem = name[:-4]
+        if "_shot" not in stem:
+            continue
+        gun, n = stem.split("_shot")
+        shot = load(os.path.join(OUT, name))
+        # what a suppressor leaves: a short dull thud, the hiss of gas and the clatter of the action
+        x = shot[:int(SR * 0.34)]
+        x = norm(filt(filt(x, "lowpass", 1500, 3), "highpass", 110)) * np.exp(-t(len(x) / SR)[:len(x)] * 17)
+        seed = sum(map(ord, stem))
+        hiss = filt(noise(int(SR * .16), seed), "bandpass", [1200, 6000]) * np.exp(-t(.16) * 34) * np.minimum(1, t(.16) * 900)
+        click = filt(shot[:int(SR * 0.02)], "highpass", 2500)
+        out = mix((x, 1.0, 0), (norm(hiss), 0.42, 0.002), (norm(click), 0.22, 0.028), (thump(95, 0.12, 34), 0.5, 0))
+        save("%s_suppressed%s" % (gun, n), fade(out, 0.001, 0.06), 0.55)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--suppressed"]:
+        suppressed()
+        sys.exit()
     FFSL, SIDEKICK, SMOKEEM = sys.argv[1], sys.argv[2], os.path.join(sys.argv[3], "src/audio/samples")
     os.makedirs(OUT, exist_ok=True)
     for name in os.listdir(OUT):
@@ -358,4 +382,5 @@ if __name__ == "__main__":
     tails()
     mech()
     extras()
+    suppressed()
     print(len(os.listdir(OUT)), "sounds")

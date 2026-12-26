@@ -1,16 +1,15 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "A": "minecraft:glass_pane",
-  "I": "minecraft:iron_ingot",
-  "E": "minecraft:green_dye",
-  "B": "warfare:blueprint_aug"
- },
- "pattern": [
-  "AAI",
-  "EBE",
-  "I I"
+ "ingredients": [
+  "warfare:blueprint_aug",
+  "warfare:rifle_receiver",
+  "warfare:rifle_barrel",
+  "warfare:rifle_bolt",
+  "warfare:trigger_group",
+  "warfare:polymer_furniture",
+  "warfare:rifle_magazine",
+  "warfare:lens"
  ],
  "result": {
   "id": "warfare:aug",

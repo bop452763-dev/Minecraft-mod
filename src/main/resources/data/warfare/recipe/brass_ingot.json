@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "minecraft:copper_ingot",
+  "minecraft:copper_ingot",
+  "minecraft:gold_nugget"
+ ],
+ "result": {
+  "id": "warfare:brass_ingot",
+  "count": 2
+ }
+}

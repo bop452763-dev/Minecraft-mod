@@ -1,15 +1,14 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "I": "minecraft:iron_ingot",
-  "B": "warfare:blueprint_uzi",
-  "R": "minecraft:redstone"
- },
- "pattern": [
-  "III",
-  "BRI",
-  " I "
+ "ingredients": [
+  "warfare:blueprint_uzi",
+  "warfare:pistol_receiver",
+  "warfare:pistol_barrel",
+  "warfare:pistol_slide",
+  "warfare:trigger_group",
+  "warfare:polymer_grip",
+  "warfare:rifle_magazine"
  ],
  "result": {
   "id": "warfare:uzi",

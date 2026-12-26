@@ -13,6 +13,13 @@ public final class ModParticles {
 	public static final SimpleParticleType SMOKE_CLOUD = register("smoke_cloud");
 	public static final SimpleParticleType GUN_SMOKE = register("gun_smoke");
 
+	public static final SimpleParticleType TRACER_RED = register("tracer_red");
+	public static final SimpleParticleType BLOOD = register("blood");
+	public static final SimpleParticleType BLOOD_SPLAT = register("blood_splat");
+	public static final SimpleParticleType LASER_RED = register("laser_red");
+	public static final SimpleParticleType LASER_GREEN = register("laser_green");
+	public static final SimpleParticleType LASER_BLUE = register("laser_blue");
+
 	private static SimpleParticleType register(String name) {
 		return Registry.register(BuiltInRegistries.PARTICLE_TYPE, Warfare.id(name), FabricParticleTypes.simple(true));
 	}

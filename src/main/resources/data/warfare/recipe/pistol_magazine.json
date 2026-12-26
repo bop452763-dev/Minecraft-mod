@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "c": "warfare:copper_plate",
+  "r": "warfare:spring"
+ },
+ "pattern": [
+  "c",
+  "r"
+ ],
+ "result": {
+  "id": "warfare:pistol_magazine",
+  "count": 1
+ }
+}

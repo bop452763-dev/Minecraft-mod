@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "L": "minecraft:leather",
+  "s": "warfare:steel_ingot"
+ },
+ "pattern": [
+  "s",
+  "s",
+  "L"
+ ],
+ "result": {
+  "id": "warfare:iron_bat",
+  "count": 1
+ }
+}

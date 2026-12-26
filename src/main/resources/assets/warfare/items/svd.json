@@ -1,14 +1,58 @@
 {
  "model": {
-  "type": "minecraft:select",
-  "property": "minecraft:display_context",
-  "cases": [
+  "type": "minecraft:composite",
+  "models": [
    {
-    "when": [
-     "firstperson_righthand",
-     "firstperson_lefthand"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+     {
+      "when": [
+       "firstperson_righthand",
+       "firstperson_lefthand"
+      ],
+      "model": {
+       "type": "minecraft:range_dispatch",
+       "property": "minecraft:custom_model_data",
+       "index": 0,
+       "entries": [
+        {
+         "threshold": 1,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/svd_fp_1"
+         }
+        },
+        {
+         "threshold": 2,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/svd_fp_2"
+         }
+        },
+        {
+         "threshold": 3,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/svd_fp_3"
+         }
+        },
+        {
+         "threshold": 4,
+         "model": {
+          "type": "minecraft:model",
+          "model": "warfare:item/gun/svd_fp_4"
+         }
+        }
+       ],
+       "fallback": {
+        "type": "minecraft:model",
+        "model": "warfare:item/gun/svd_fp_0"
+       }
+      }
+     }
     ],
-    "model": {
+    "fallback": {
      "type": "minecraft:range_dispatch",
      "property": "minecraft:custom_model_data",
      "index": 0,
@@ -17,76 +61,183 @@
        "threshold": 1,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/svd_fp_1"
+        "model": "warfare:item/gun/svd_w_1"
        }
       },
       {
        "threshold": 2,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/svd_fp_2"
+        "model": "warfare:item/gun/svd_w_2"
        }
       },
       {
        "threshold": 3,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/svd_fp_3"
+        "model": "warfare:item/gun/svd_w_3"
        }
       },
       {
        "threshold": 4,
        "model": {
         "type": "minecraft:model",
-        "model": "warfare:item/gun/svd_fp_4"
+        "model": "warfare:item/gun/svd_w_4"
        }
       }
      ],
      "fallback": {
       "type": "minecraft:model",
-      "model": "warfare:item/gun/svd_fp_0"
+      "model": "warfare:item/gun/svd_w_0"
      }
     }
-   }
-  ],
-  "fallback": {
-   "type": "minecraft:range_dispatch",
-   "property": "minecraft:custom_model_data",
-   "index": 0,
-   "entries": [
-    {
-     "threshold": 1,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/svd_w_1"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_sight",
+    "cases": [
+     {
+      "when": "acog_scope",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_acog_scope"
+      }
+     },
+     {
+      "when": "sniper_scope",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_sniper_scope"
+      }
      }
-    },
-    {
-     "threshold": 2,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/svd_w_2"
-     }
-    },
-    {
-     "threshold": 3,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/svd_w_3"
-     }
-    },
-    {
-     "threshold": 4,
-     "model": {
-      "type": "minecraft:model",
-      "model": "warfare:item/gun/svd_w_4"
-     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "warfare:item/part/svd_sight"
     }
-   ],
-   "fallback": {
-    "type": "minecraft:model",
-    "model": "warfare:item/gun/svd_w_0"
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_stock",
+    "cases": [
+     {
+      "when": "sniper_stock",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_sniper_stock"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "warfare:item/part/svd_stock"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_muzzle",
+    "cases": [
+     {
+      "when": "heavy_suppressor",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_heavy_suppressor"
+      }
+     },
+     {
+      "when": "muzzle_brake",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_muzzle_brake"
+      }
+     },
+     {
+      "when": "barrel_extension",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_barrel_extension"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_laser",
+    "cases": [
+     {
+      "when": "red_laser",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_red_laser"
+      }
+     },
+     {
+      "when": "green_laser",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_green_laser"
+      }
+     },
+     {
+      "when": "blue_laser",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_blue_laser"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_grip",
+    "cases": [
+     {
+      "when": "bipod",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_bipod"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
+   },
+   {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "warfare:att_magazine",
+    "cases": [
+     {
+      "when": "extended_magazine",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_extended_magazine"
+      }
+     },
+     {
+      "when": "quick_magazine",
+      "model": {
+       "type": "minecraft:model",
+       "model": "warfare:item/part/svd_att_quick_magazine"
+      }
+     }
+    ],
+    "fallback": {
+     "type": "minecraft:empty"
+    }
    }
-  }
+  ]
  }
 }

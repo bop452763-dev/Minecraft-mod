@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_tactical",
+  "warfare:polymer",
+  "warfare:polymer"
+ ],
+ "result": {
+  "id": "warfare:vertical_grip",
+  "count": 1
+ }
+}

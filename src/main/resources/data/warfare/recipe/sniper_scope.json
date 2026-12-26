@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_sights",
+  "warfare:lens",
+  "warfare:lens",
+  "warfare:lens",
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:copper_plate"
+ ],
+ "result": {
+  "id": "warfare:sniper_scope",
+  "count": 1
+ }
+}

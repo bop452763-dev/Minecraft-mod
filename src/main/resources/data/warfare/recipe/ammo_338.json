@@ -1,14 +1,11 @@
 {
- "type": "minecraft:crafting_shaped",
+ "type": "minecraft:crafting_shapeless",
  "category": "equipment",
- "key": {
-  "C": "minecraft:copper_ingot",
-  "G": "minecraft:gunpowder"
- },
- "pattern": [
-  " C ",
-  " G ",
-  " G "
+ "ingredients": [
+  "warfare:heavy_casings",
+  "minecraft:gunpowder",
+  "minecraft:gunpowder",
+  "minecraft:copper_ingot"
  ],
  "result": {
   "id": "warfare:ammo_338",

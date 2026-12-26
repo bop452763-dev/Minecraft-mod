@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "c": "warfare:copper_plate",
+  "s": "warfare:steel_ingot",
+  "r": "warfare:spring"
+ },
+ "pattern": [
+  "csc",
+  "srs",
+  "csc"
+ ],
+ "result": {
+  "id": "warfare:revolver_cylinder",
+  "count": 1
+ }
+}

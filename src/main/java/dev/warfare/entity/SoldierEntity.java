@@ -1,6 +1,8 @@
 package dev.warfare.entity;
 
 import dev.warfare.combat.Smoke;
+import dev.warfare.item.AmmoKind;
+import dev.warfare.item.Attachment;
 import dev.warfare.registry.ModEntities;
 import dev.warfare.registry.ModItems;
 import net.minecraft.server.level.ServerLevel;
@@ -124,6 +126,16 @@ public class SoldierEntity extends PathfinderMob {
 			this.spawnAtLocation(level, new ItemStack(ModItems.randomBlueprint(random)));
 		}
 		if (random.nextFloat() < 0.08f) this.spawnAtLocation(level, new ItemStack(ModItems.FRAG_GRENADE));
+		// Something from the pockets to build with.
+		if (random.nextFloat() < 0.4f) this.spawnAtLocation(level, ModItems.randomComponent(random, 1 + random.nextInt(2)));
+		AmmoKind kind = AmmoKind.values()[1 + random.nextInt(AmmoKind.values().length - 1)];
+		if (kind.fits(this.role().gun.ammo) && random.nextFloat() < 0.15f) {
+			this.spawnAtLocation(level, new ItemStack(ModItems.ammo(this.role().gun.ammo, kind), 4 + random.nextInt(8)));
+		}
+		if (killedByPlayer && random.nextFloat() < 0.04f) {
+			Attachment[] attachments = Attachment.values();
+			this.spawnAtLocation(level, new ItemStack(ModItems.attachment(attachments[random.nextInt(attachments.length)])));
+		}
 	}
 
 	@Override

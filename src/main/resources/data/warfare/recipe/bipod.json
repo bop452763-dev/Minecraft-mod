@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_tactical",
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:spring"
+ ],
+ "result": {
+  "id": "warfare:bipod",
+  "count": 1
+ }
+}

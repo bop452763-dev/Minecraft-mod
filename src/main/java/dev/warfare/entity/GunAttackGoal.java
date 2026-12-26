@@ -2,6 +2,7 @@ package dev.warfare.entity;
 
 import dev.warfare.combat.Ballistics;
 import dev.warfare.item.GunSpec;
+import dev.warfare.item.Loadout;
 import dev.warfare.registry.ModSounds;
 import java.util.EnumSet;
 import net.minecraft.server.level.ServerLevel;
@@ -90,7 +91,7 @@ public class GunAttackGoal extends Goal {
 		if (this.burstLeft <= 0) this.burstLeft = role.burst;
 		Vec3 aim = target.position().add(0, target.getBbHeight() * 0.65, 0).subtract(this.soldier.getEyePosition());
 		float spread = gun.aimSpread + (role.distance >= 40 ? 1.0f : 2.2f);
-		Ballistics.fire(level, this.soldier, gun, aim.normalize(), spread, 0.45f, false);
+		Ballistics.fire(level, this.soldier, Loadout.of(gun), aim.normalize(), spread, 0.45f, false);
 		this.ammo--;
 		this.burstLeft--;
 		this.cooldown = this.burstLeft > 0 ? Math.max(1, Math.round(gun.delay))

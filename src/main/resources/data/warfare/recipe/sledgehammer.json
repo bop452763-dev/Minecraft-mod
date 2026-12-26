@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "T": "minecraft:stick",
+  "s": "warfare:steel_ingot"
+ },
+ "pattern": [
+  "sss",
+  " T ",
+  " T "
+ ],
+ "result": {
+  "id": "warfare:sledgehammer",
+  "count": 1
+ }
+}

@@ -1,5 +1,6 @@
 package dev.warfare;
 
+import dev.warfare.combat.Gore;
 import dev.warfare.combat.Heat;
 import dev.warfare.combat.Smoke;
 import dev.warfare.net.Net;
@@ -31,14 +32,17 @@ public class Warfare implements ModInitializer {
 		ModItems.init();
 		Net.init();
 		ModLoot.init();
+		Gore.init();
 		ModSpawns.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			Heat.tick();
 			Smoke.tick();
+			Gore.tick();
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			Heat.clear();
 			Smoke.clear();
+			Gore.clear();
 		});
 	}
 }

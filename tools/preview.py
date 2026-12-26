@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import gen_assets
+import gen_attach
 import gen_guns
 
 W, H = 480, 270
@@ -207,7 +208,7 @@ def raster(img, depth, quad, colour):
         img[ly:hy, lx:hx][hit] = colour
 
 
-def render(name, p, label=None, aim=0.0):
+def render(name, p, label=None, aim=0.0, atts=(), inspect=0.0):
     """One frame: p is how far the reload is, or None for holding the gun."""
     g = GUNS[name]
     s, _ = gen_assets.hold(g)
@@ -215,10 +216,15 @@ def render(name, p, label=None, aim=0.0):
     f = anim(name, g, p)
     reload = f["reload"]
     lifted = 0.4 if name in ("p90", "m249", "aa12") else 1.0
-    pose = (move(vec(*gen_assets.aim_offset(g)) * aim)
+    slots = {gen_attach.ATTACHMENTS[a][0]: a for a in atts if gen_attach.fits(a, name)}
+    offset = vec(*gen_assets.aim_offset(g))
+    if "sight" in slots:
+        offset[1] -= (gen_attach.MOUNTS[name][0][0] + gen_attach.EYE[slots["sight"]] - g["sight"]) * s / 16
+    pose = (move(offset * aim)
             @ move((-0.2 * reload * lifted, 0.2 * reload * lifted, -0.06 * reload)) @ move((0, f["lift"], 0))
-            @ move((X, Y, Z)) @ turn("x", reload * 8 + f["pitch"]) @ turn("z", reload * -22 + f["roll"])
-            @ turn("y", reload * 14) @ move((-X, -Y, -Z)))
+            @ move((-0.2 * inspect, 0.09 * inspect, -0.04 * inspect))
+            @ move((X, Y, Z)) @ turn("x", reload * 8 + f["pitch"] + 3 * inspect)
+            @ turn("z", reload * -22 + f["roll"] - 9 * inspect) @ turn("y", reload * 14 + 40 * inspect) @ move((-X, -Y, -Z)))
     img = np.zeros((H, W, 3), dtype=np.uint8)
     img[:H // 2], img[H // 2:] = (170, 200, 255), (90, 125, 60)
     depth = np.zeros((H, W))
@@ -232,10 +238,15 @@ def render(name, p, label=None, aim=0.0):
         return vec(X, Y, Z) + hand + s * (pts / 16 - 0.5) + offset * s / 16
 
     parts = gen_assets.gun_parts(name, g)
-    for part, elements in parts.items():
+    for slot, att in slots.items():
+        parts.pop(slot if slot in ("sight", "stock") else "", None)
+        parts["att_" + slot] = gen_attach.geometry(att, name, g)
+    for part, elements in list(parts.items()):
+        if part == "att_magazine" and not f["mag_shown"]:
+            continue
         if part == "sleeve" or part == "mag" and not f["mag_shown"] or part == "shell" and not f["shell_shown"]:
             continue
-        offset = f.get(part, vec(0, 0, 0))
+        offset = f.get("mag" if part == "att_magazine" else part, vec(0, 0, 0))
         for e in elements:
             pts = local(corners(e), offset)
             if part == "mag" and f["tilt"]:

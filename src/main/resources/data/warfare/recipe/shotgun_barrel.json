@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "s": "warfare:steel_ingot"
+ },
+ "pattern": [
+  "sss",
+  "sss"
+ ],
+ "result": {
+  "id": "warfare:shotgun_barrel",
+  "count": 1
+ }
+}

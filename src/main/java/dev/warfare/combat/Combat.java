@@ -15,6 +15,8 @@ import net.minecraft.world.level.Level;
 /** Damage types of the mod and the extra protection given by its equipment. */
 public final class Combat {
 	public static final ResourceKey<DamageType> BULLET = key("bullet");
+	/** Armor piercing: the game's armor does not count against it. */
+	public static final ResourceKey<DamageType> BULLET_AP = key("bullet_ap");
 	public static final ResourceKey<DamageType> SHRAPNEL = key("shrapnel");
 
 	private static ResourceKey<DamageType> key(String name) {
@@ -30,14 +32,14 @@ public final class Combat {
 	}
 
 	/** Damage of one bullet after headshot bonus and equipment. */
-	public static float bulletDamage(LivingEntity target, float damage, boolean head) {
+	public static float bulletDamage(LivingEntity target, float damage, boolean head, boolean piercing) {
 		var helmet = target.getItemBySlot(EquipmentSlot.HEAD).getItem();
 		if (head) {
 			boolean protectedHead = helmet == ModItems.COMBAT_HELMET || helmet == ModItems.ASSAULT_HELMET
 					|| helmet == ModItems.NVG_HELMET;
-			if (!protectedHead) damage *= 1.7f;
+			if (!protectedHead || piercing) damage *= 1.7f;
 			else if (helmet == ModItems.ASSAULT_HELMET) damage *= 0.75f;
-		} else {
+		} else if (!piercing) {
 			if (wears(target, EquipmentSlot.CHEST, ModItems.PLATE_CARRIER)) damage *= 0.7f;
 			if (wears(target, EquipmentSlot.CHEST, ModItems.JUGGERNAUT_VEST)) damage *= 0.5f;
 		}

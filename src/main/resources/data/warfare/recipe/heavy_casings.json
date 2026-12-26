@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "b": "warfare:brass_ingot"
+ },
+ "pattern": [
+  "b b",
+  "b b"
+ ],
+ "result": {
+  "id": "warfare:heavy_casings",
+  "count": 2
+ }
+}

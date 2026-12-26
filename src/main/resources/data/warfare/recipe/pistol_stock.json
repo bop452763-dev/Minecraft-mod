@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_stocks",
+  "warfare:steel_ingot",
+  "warfare:spring",
+  "warfare:copper_wire"
+ ],
+ "result": {
+  "id": "warfare:pistol_stock",
+  "count": 1
+ }
+}

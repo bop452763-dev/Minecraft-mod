@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "p": "warfare:polymer"
+ },
+ "pattern": [
+  "ppp",
+  "p p"
+ ],
+ "result": {
+  "id": "warfare:polymer_furniture",
+  "count": 1
+ }
+}

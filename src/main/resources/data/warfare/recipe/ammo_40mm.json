@@ -3,15 +3,15 @@
  "category": "equipment",
  "key": {
   "N": "minecraft:iron_nugget",
-  "I": "minecraft:iron_ingot",
+  "s": "warfare:steel_ingot",
   "G": "minecraft:gunpowder",
   "B": "warfare:blueprint_explosives",
-  "C": "minecraft:copper_ingot"
+  "c": "warfare:copper_plate"
  },
  "pattern": [
-  "NIN",
+  "NsN",
   "NGN",
-  "BC "
+  "Bc "
  ],
  "result": {
   "id": "warfare:ammo_40mm",

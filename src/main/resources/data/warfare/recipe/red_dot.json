@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:blueprint_sights",
+  "warfare:lens",
+  "warfare:circuit_board",
+  "warfare:polymer"
+ ],
+ "result": {
+  "id": "warfare:red_dot",
+  "count": 1
+ }
+}
