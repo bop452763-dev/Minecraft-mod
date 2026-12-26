@@ -519,7 +519,8 @@ public class WarfareClientTest implements FabricClientGameTest {
 		double scale = context.computeOnClient(c -> (double) c.getWindow().getGuiScale());
 		context.getInput().setCursorPos(x * scale, y * scale);
 		context.waitTick();
-		context.getInput().pressMouse(0);
+		// Minecraft 26.3 numbers the left mouse button as 1, not the old GLFW value 0.
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(8);
 	}
 
@@ -548,9 +549,12 @@ public class WarfareClientTest implements FabricClientGameTest {
 		}
 		context.takeScreenshot("new_02_screen_full");
 		click(context, 81, 31 + Slot.STOCK.ordinal() * 20);
-		this.check(mainHand(server).getOrDefault(ModComponents.attachment(Slot.STOCK), "").isEmpty()
+		this.check(!gun.getOrDefault(ModComponents.attachment(Slot.STOCK), "").isEmpty()
+				&& mainHand(server).getOrDefault(ModComponents.attachment(Slot.STOCK), "").isEmpty()
 				&& carried(server, "heavy_stock") == 1, "the stock comes off and back into the inventory");
 		click(context, 81, 31 + Slot.STOCK.ordinal() * 20);
+		this.check(mainHand(server).getOrDefault(ModComponents.attachment(Slot.STOCK), "").equals("heavy_stock")
+				&& carried(server, "heavy_stock") == 0, "the stock can be fitted again");
 		context.getInput().pressKey(GunController.modifyKey);
 		context.waitTicks(20);
 		this.check(context.computeOnClient(c -> c.gui.screen() == null), "the same key closes the screen");
@@ -638,6 +642,20 @@ public class WarfareClientTest implements FabricClientGameTest {
 		context.getInput().releaseKey(o -> o.keyAttack);
 		context.waitTicks(30);
 		context.takeScreenshot("new_08_blood_ground");
+
+		server.runCommand("kill @e[type=!minecraft:player]");
+		context.waitTicks(40);
+		server.runCommand("tp @p 0.5 -60 -229.5 0 45");
+		server.runCommand("summon minecraft:cow 0.5 -60 -228 {NoAI:1b,Silent:1b}");
+		server.runCommand("item replace entity @p weapon.mainhand with minecraft:iron_sword");
+		context.getInput().pressKey(o -> o.keyToggleGui);
+		context.waitTicks(30);
+		context.getInput().pressKey(o -> o.keyAttack);
+		context.waitTicks(4);
+		context.takeScreenshot("new_08a_blood_flying");
+		context.waitTicks(30);
+		context.takeScreenshot("new_08b_blood_splats");
+		context.getInput().pressKey(o -> o.keyToggleGui);
 
 		server.runCommand("kill @e[type=!minecraft:player]");
 		server.runCommand("tp @p 0.5 -60 -230.5 0 10");

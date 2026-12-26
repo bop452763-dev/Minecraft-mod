@@ -181,8 +181,12 @@ def held_display(scale):
 
 def melee():
     scales = {"combat_knife": .85, "machete": .9, "sledgehammer": 1.05, "iron_bat": .95, "wooden_bat": .95}
+    raised = {"combat_knife": 3.8, "machete": 2.8, "sledgehammer": 1.4, "iron_bat": 2.4, "wooden_bat": 2.4}
     for name, elements in gen_craft.melee_shapes().items():
         display = held_display(scales[name])
+        # leaning forward and towards the middle of the screen; a long weapon is gripped lower
+        for hand, side in (("firstperson_righthand", 1), ("firstperson_lefthand", -1)):
+            display[hand] = tr([16.1, -66.5 * side, 44.6 * side], [-1, raised[name], 0], scales[name] * .8)
         # fill the slot whatever the length of the weapon
         lo, hi = bounds(elements)
         k = round(min(1.0, 20.0 / (hi[1] - lo[1])), 3)
