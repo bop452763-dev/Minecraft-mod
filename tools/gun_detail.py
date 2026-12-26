@@ -235,6 +235,7 @@ def ak74(p):
             for x in (-.79, .79):
                 grooves(p, x, y + .15, z + .3, 3, .7, e["t"][1] - y - .3, "mag", "metal")
     ring(p, 1.35, 8.5, -6.8)
+    p.append(box(1.2, 9.7, 10.4, -7.8, -7.3, "metal", "sight"))
     ribs(p, 2.08, 5, 9, 26.3, 3, .45, "black", "stock")
     for x in (-.48, .48):
         p.append(box(.15, 10.3, 11.7, -7.8, -7.3, "metal", "sight", x))
@@ -264,6 +265,9 @@ def m4a1(p):
 
 
 def aug(p):
+    # Bridge both raised receiver posts; also remains when an optic is replaced.
+    # The original sight starts between the posts, not directly over either one.
+    p.append(box(1.2, 11.25, 11.4, 9, 15, "metal"))
     port(p, 1.34, 8.1, 18.5, 3.6, 1.2)
     for x in (-1.34, 1.34):
         pin(p, x, 7.1, 24.4)
@@ -275,6 +279,7 @@ def aug(p):
     ribs(p, 1.52, 3.4, 7.1, 4.6, 4, .38, "metal")
     ring(p, 1.1, 8.5, -.8)
     p.extend([box(.35, 8.9, 10, 8.2, 8.6, "black", x=-1.6),
+              box(2.0, 8.8, 9.55, 2.3, 3.8, "metal"),
               box(.7, 9.4, 9.8, 2.3, 3.8, "black", x=1),
               box(1.45, 6.2, 6.5, 20.5, 22, "black")])
     ribs(p, 2.75, 5.3, 10.1, 26.6, 3, .35, "metal", "stock")
@@ -294,16 +299,22 @@ def scar(p):
     for x in (-.85, .85):
         grooves(p, x, 2.6, 8.1, 4, .75, 4.1, "mag", "black")
     rail(p, 6.4, .1, 5.5)
+    p.append(box(.7, 6.5, 6.9, .1, 5.5, "black"))
+    p.append(box(.6, 6.8, 7.3, 12.4, 12.9, "metal"))
 
 
 def m249(p):
     hollow_handguard(p, 2, 4, "olive")
     # Hinged feed cover, belt links, quick-change handle and gas regulator.
     rail(p, 11.2, 8.5, 15.4)
+    # Join the front sight tower and off-axis barrel handle to the gas tube.
+    p.append(box(.7, 9.5, 11.3, -.1, 1.1, "metal"))
+    p.append(box(.5, 9.4, 9.7, -10.5, -10, "metal"))
+    p.append(box(2.6, 10.15, 10.4, 1.2, 2.3, "metal"))
     p.extend([box(.35, 10.2, 12.8, 1.3, 1.8, "metal", x=1.1),
               box(1.8, 12.5, 12.9, 1.3, 2.2, "black", x=1.8),
               box(.35, 8.6, 10.6, 5.3, 5.7, "steel", x=-1.7),
-              box(2.3, 9.5, 9.8, 5.2, 7.2, "metal")])
+              box(3.8, 9.5, 9.8, 5.2, 7.2, "metal")])
     for z in (8.7, 9.25, 9.8, 10.35):
         p.append(box(2.5, 7.45, 7.8, z, z + .33, "brass", "mag", x=-1.15))
         p.append(box(.6, 7.4, 7.9, z + .13, z + .23, "metal", "mag", x=-1.2))
@@ -348,6 +359,7 @@ def aa12(p):
 
 def svd(p):
     hollow_handguard(p, 1, 6, "wood")
+    p.append(box(.5, 8.8, 9.1, -11, -10.4, "metal"))
     for z in (10, 15):
         p.append(box(.9, 9.55, 10.5, z, z + 1, "metal", "sight"))
     port(p, 1.15, 8.4, 10, 3.5, .9)
@@ -451,7 +463,7 @@ def m32(p):
         p.append(box(.4, y - .2, y + .2, 5.06, 5.12, "brass", "mag", x))
     p.extend([box(.35, 7.2, 9.8, 12.6, 13.1, "steel", x=-2),
               box(.35, 7.2, 7.6, 5, 13.1, "steel", x=-2),
-              box(.4, 9.5, 10, 13.5, 14.2, "steel", x=-1.4)])
+              box(.9, 9.5, 10, 13.5, 14.2, "steel", x=-1.15)])
     rail(p, 11.4, 1.2, 7.0)
     ribs(p, 1.7, 3.1, 6.3, -.8, 4, .45)
     for x in (-1, 1):

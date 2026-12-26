@@ -149,5 +149,35 @@ class GunModelsTest(unittest.TestCase):
                 self.assertFalse(any(contains(e, point) for e in gun["parts"]), "a solid box closes the muzzle")
 
 
+    def test_elevated_mounts_are_connected_to_receivers(self):
+        # Reproduced in real-client side views, then audited across all models.
+        # Include rotated bounds, but seed at the actual solid receiver.
+        for name, target in (("aug", (8, 11.6, 11.5)), ("m249", (8, 12, .5)),
+                             ("m249", (9.1, 12, 1.5)), ("m249", (6.3, 10, 5.5)),
+                             ("m249", (8, 12, -10.3)), ("ak74", (7.52, 11, -7.5)),
+                             ("svd", (8, 10, -10.7)), ("aug", (9, 9.6, 3)),
+                             ("scar", (8, 6.3, 12.6)), ("scar", (8, 6.5, 1)),
+                             ("m32", (6.6, 9.7, 13.8))):
+            with self.subTest(gun=name):
+                parts = self.guns[name]["parts"]
+                bounds = [gen_assets.bounds([e]) for e in parts]
+                def contains(bounds, point):
+                    return all(a <= p <= b for a, p, b in zip(bounds[0], point, bounds[1]))
+                def touches(a, b):
+                    return all(a[0][k] <= b[1][k] + .001 and b[0][k] <= a[1][k] + .001
+                               for k in range(3))
+                seed = next(i for i, e in enumerate(parts)
+                            if e["g"] == "body" and contains(bounds[i], (8, 9, 14)))
+                visited, todo = {seed}, [seed]
+                while todo:
+                    i = todo.pop()
+                    for j, b in enumerate(bounds):
+                        if j not in visited and touches(bounds[i], b):
+                            visited.add(j)
+                            todo.append(j)
+                self.assertTrue(any(contains(bounds[i], target) for i in visited),
+                                f"{name}: elevated mount floats above the receiver")
+
+
 if __name__ == "__main__":
     unittest.main()
