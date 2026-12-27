@@ -169,7 +169,8 @@ public class SmokeClientTest implements FabricClientGameTest {
 			server.runCommand("tp @p 0 -60 -4 0 0");
 			server.runOnServer(s -> Blast.explode(s.overworld(), new Vec3(0, -60, 10), null, 0, 7));
 			context.waitTicks(80);
-			this.check(this.blocked(server, 0), "fragmentation blast creates sight-blocking layered smoke");
+			this.check(particleCount(context) > 20, "fragmentation blast creates a layered cloud");
+			this.check(!this.blocked(server, 0), "fragmentation blast cloud does not block soldiers' sight");
 			context.takeScreenshot("smoke_blast");
 			server.runOnServer(s -> Smoke.clear());
 			context.waitTicks(140);
@@ -180,7 +181,8 @@ public class SmokeClientTest implements FabricClientGameTest {
 				context.waitTicks(80);
 				boolean sight = server.computeOnServer(s -> Smoke.blocks(s.overworld(),
 						new Vec3(0, -58, 16), new Vec3(0, -58, 28)));
-				this.check(sight, (rocket ? "RPG" : "40mm") + " impact creates a sight-blocking cloud");
+				this.check(particleCount(context) > 20, (rocket ? "RPG" : "40mm") + " impact creates a layered cloud");
+				this.check(!sight, (rocket ? "RPG" : "40mm") + " impact cloud does not block soldiers' sight");
 				server.runOnServer(s -> Smoke.clear());
 				context.waitTicks(140);
 			}

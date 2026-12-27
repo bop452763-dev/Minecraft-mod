@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Server-owned clouds: one envelope drives both the sparse particle stream and soldiers' sight. */
+/** Server-owned clouds: one envelope drives the particle stream and, for smoke screens, soldiers' sight. */
 public final class Smoke {
 	public static final double RADIUS = SmokeProfile.SCREEN_RADIUS;
 
@@ -17,20 +17,26 @@ public final class Smoke {
 		int duration;
 		int age;
 		double radius;
+		boolean blocksSight;
 	}
 
 	private static final List<Zone> ZONES = new ArrayList<>();
 
 	public static void add(Level level, Vec3 center, int ticks) {
-		add(level, center, ticks, RADIUS);
+		add(level, center, ticks, RADIUS, true);
 	}
 
-	public static void add(Level level, Vec3 center, int ticks, double radius) {
+	/** Purely visual cloud after an explosion: soldiers keep seeing through it. */
+	public static void addBlast(Level level, Vec3 center) {
+		add(level, center, SmokeProfile.BLAST_TICKS, SmokeProfile.BLAST_RADIUS, false);
+	}
+
+	private static void add(Level level, Vec3 center, int ticks, double radius, boolean blocksSight) {
 		if (!(level instanceof ServerLevel server) || ticks <= 0 || radius <= 0) return;
 		// Repeated sources at practically the same point share a stream, not layers of duplicates.
 		// Never reset growth or reverse a cloud that has already started dissolving.
 		for (Zone zone : ZONES) {
-			if (zone.level == level && zone.radius == radius && zone.age < zone.duration / 2
+			if (zone.level == level && zone.radius == radius && zone.blocksSight == blocksSight && zone.age < zone.duration / 2
 					&& zone.center.distanceToSqr(center) < 2.25) {
 				zone.duration = Math.max(zone.duration, zone.age + ticks);
 				return;
@@ -41,12 +47,13 @@ public final class Smoke {
 		zone.center = center;
 		zone.duration = ticks;
 		zone.radius = radius;
+		zone.blocksSight = blocksSight;
 		ZONES.add(zone);
 	}
 
 	public static boolean blocks(Level level, Vec3 from, Vec3 to) {
 		for (Zone zone : ZONES) {
-			if (zone.level != level) continue;
+			if (!zone.blocksSight || zone.level != level) continue;
 			double radius = SmokeProfile.radius(zone.age, zone.duration, zone.radius);
 			if (SmokeProfile.intersects(from.x, from.y, from.z, to.x, to.y, to.z,
 					zone.center.x, zone.center.y, zone.center.z, radius)) return true;

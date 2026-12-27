@@ -1,7 +1,6 @@
 package dev.warfare.entity;
 
 import dev.warfare.combat.Smoke;
-import dev.warfare.combat.SmokeProfile;
 import dev.warfare.registry.ModParticles;
 import dev.warfare.registry.ModEntities;
 import dev.warfare.registry.ModItems;
@@ -71,7 +70,7 @@ public class RocketEntity extends Entity implements ItemSupplier {
 			if (hit) {
 				level.explode(this.owner == null ? this : this.owner, end.x, end.y, end.z, this.rocket() ? 4f : 2.8f,
 						this.rocket() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
-				Smoke.add(level, end.add(0, 1.7, 0), SmokeProfile.BLAST_TICKS, SmokeProfile.BLAST_RADIUS);
+				Smoke.addBlast(level, end.add(0, 1.7, 0));
 				this.discard();
 				return;
 			}
