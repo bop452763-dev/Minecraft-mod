@@ -25,6 +25,44 @@ class GunModelsTest(unittest.TestCase):
         actual = {name: {k: v for k, v in g.items() if k not in ("parts", "length_mm")} for name, g in self.guns.items()}
         self.assertEqual(expected, json.loads(json.dumps(actual)))
 
+    def test_attachments_sit_on_the_bore_axis(self):
+        """A suppressor once hung from the lower wall of the new hollow barrels."""
+        axis = {"glock17": 9, "deagle": 9, "uzi": 8.8, "mp5": 8.5, "p90": 8.1, "ak74": 8.5, "m4a1": 8.5, "aug": 8.5,
+                "scar": 8.6, "m249": 9, "m870": 9.2, "aa12": 9, "svd": 8.5, "awp": 9.4, "m82": 9.2, "m32": 9.78}
+        for name, y in axis.items():
+            gun = self.guns[name]
+            self.assertAlmostEqual(gen_attach.barrel(gun)[0], y, 2, name)
+            for att, (slot, _, _) in gen_attach.ATTACHMENTS.items():
+                if "suppressor" not in att:
+                    continue
+                parts = gen_attach.geometry(att, name, gun)
+                if parts:
+                    tube = parts[0]
+                    self.assertAlmostEqual((tube["f"][1] + tube["t"][1]) / 2, y, 2, name + " " + att)
+
+    def test_no_two_surfaces_share_a_plane(self):
+        """Overlapping coplanar faces flicker whenever the gun moves."""
+        turn = lambda e: e.get("r") and (e["r"]["axis"], e["r"]["angle"], tuple(e["r"]["origin"]))
+        for name, gun in self.guns.items():
+            p = gun["parts"]
+            for i, a in enumerate(p):
+                for b in p[i + 1:]:
+                    if turn(a) != turn(b):
+                        continue
+                    for k in range(3):
+                        if all(min(a["t"][o], b["t"][o]) - max(a["f"][o], b["f"][o]) > .05 for o in range(3) if o != k):
+                            for end in "ft":
+                                self.assertGreater(abs(a[end][k] - b[end][k]), .004, (name, a, b))
+
+    def test_pistol_hand_and_magazine_follow_the_grip(self):
+        for name in ("glock17", "deagle"):
+            gun = self.guns[name]
+            magazine = [e for e in gun["parts"] if e["g"] == "mag"]
+            for e in magazine + gen_guns.right_hand(gun)[:2]:
+                self.assertEqual((e["r"]["angle"], tuple(e["r"]["origin"])), (-22.5, (8, 7, 14)))
+            low = gen_assets.bounds([magazine[0]])
+            self.assertTrue(low[0][2] < gun["mag"][2] < low[1][2], "the hand reaches for the magazine's real place")
+
     def test_each_gun_has_unique_volumetric_geometry(self):
         self.assertEqual(set(self.guns), set(PROTOTYPES))
         hashes = set()
@@ -164,7 +202,8 @@ class GunModelsTest(unittest.TestCase):
                 def contains(bounds, point):
                     return all(a <= p <= b for a, p, b in zip(bounds[0], point, bounds[1]))
                 def touches(a, b):
-                    return all(a[0][k] <= b[1][k] + .001 and b[0][k] <= a[1][k] + .001
+                    # Facet ends are inset by up to .02 pixel against flicker: a 1/50 pixel seam is not a gap.
+                    return all(a[0][k] <= b[1][k] + .021 and b[0][k] <= a[1][k] + .021
                                for k in range(3))
                 seed = next(i for i, e in enumerate(parts)
                             if e["g"] == "body" and contains(bounds[i], (8, 9, 14)))

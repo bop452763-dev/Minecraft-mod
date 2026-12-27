@@ -4,7 +4,45 @@ Coordinates and animation pivots belong to gen_guns; all small moving features
 inherit their parent's group. References and chosen variants: docs/gun-models.md.
 """
 import math
-from gen_guns import box, rot
+from gen_guns import box, rot, raked
+
+
+def inset_ends(p, keep):
+    """Overlapping facets must not end on one plane, or the end cap flickers as the gun moves."""
+    for i, e in enumerate(p[keep:]):
+        cut = .004 * (i + 1)
+        e["f"][2] += cut
+        e["t"][2] -= cut
+
+
+def separate_faces(p):
+    """Two surfaces on one plane fight for the same pixels: lift the smaller by an invisible hair."""
+    def turn(e):
+        r = e.get("r")
+        return r and (r["axis"], r["angle"], tuple(r["origin"]))
+    def area(e, k):
+        u, v = (i for i in range(3) if i != k)
+        return (e["t"][u] - e["f"][u]) * (e["t"][v] - e["f"][v])
+    for turnover in range(24):
+        step = .012 * (1 + turnover % 3)
+        clean = True
+        for i, a in enumerate(p):
+            for b in p[i + 1:]:
+                if turn(a) != turn(b):
+                    continue
+                for k in range(3):
+                    if any(min(a["t"][o] , b["t"][o]) - max(a["f"][o], b["f"][o]) < .02 for o in range(3) if o != k):
+                        continue
+                    for end, out in (("f", -1), ("t", 1)):
+                        if abs(a[end][k] - b[end][k]) >= .008:
+                            continue
+                        small = b if area(b, k) <= area(a, k) else a
+                        # Growing a box never opens a joint with its neighbour; shrink only at the model limit.
+                        lift = abs(small[end][k] + out * step - 8) <= 23.9
+                        small[end][k] = round(small[end][k] + (out if lift else -out) * step, 4)
+                        clean = False
+        if clean:
+            return
 
 
 def prism(d, y, z0, z1, mat="metal", g="body", x=0):
@@ -16,6 +54,7 @@ def prism(d, y, z0, z1, mat="metal", g="body", x=0):
             cx, cy = x + dx * d * .207107, y + dy * d * .207107
             p.append(rot(box(d * .414214, cy - d * .207107, cy + d * .207107,
                              z0, z1, mat, g, cx), 45, [8 + cx, cy, (z0 + z1) / 2], "z"))
+    inset_ends(p, 1)
     for e in p:
         e["profile"] = True  # Already faceted; never round its component boxes again.
     return p
@@ -25,7 +64,7 @@ def tube(d, y, z0, z1, mat="metal", g="body", x=0):
     """Eight actual walls around an empty bore, in the native cuboid format."""
     t = min(.12, d * .14)
     p = []
-    for sign in (-1, 1):
+    for sign in (1, -1):
         p.extend([box(d * .414214 + t, y + sign * (d / 2 - t / 2) - t / 2,
                       y + sign * (d / 2 - t / 2) + t / 2, z0, z1, mat, g, x),
                   box(t, y - d * .207107, y + d * .207107, z0, z1, mat, g,
@@ -37,6 +76,7 @@ def tube(d, y, z0, z1, mat="metal", g="body", x=0):
             p.append(rot(box(d * .414214 + t, cy - t / 2, cy + t / 2,
                              z0, z1, mat, g, cx), -45 * sx * sy,
                          [8 + cx, cy, (z0 + z1) / 2], "z"))
+    inset_ends(p, 2)
     for e in p:
         e["profile"] = True
         e["bore_wall"] = (8 + x, y, z0 + .025)
@@ -520,6 +560,11 @@ def apply(guns):
                         "metal", plate_base["g"], edge - 8)
             plate["marking"] = n
             p.append(plate)
+        separate_faces(p)
         for e in p:
             e["gun_material"] = True
+        if name in ("glock17", "deagle"):
+            # The grip leans back, so the magazine well, the hands and the magazine's path lean with it.
+            gun["rake"] = -22.5
+            gun["mag"], gun["support"] = raked(gun, gun["mag"]), raked(gun, gun["support"])
     return guns
