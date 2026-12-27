@@ -7,14 +7,14 @@
     ],
     "support": [
       8,
-      3.6,
-      14.2
+      3.9353,
+      15.4859
     ],
     "sight": 10.7,
     "mag": [
       8,
-      2.4,
-      15.6
+      3.3624,
+      17.2386
     ],
     "bolt": [
       8,
@@ -24,7 +24,8 @@
     "muzzle": 7.5,
     "pistol": true,
     "cycle_group": "bolt",
-    "cycle_move": 2.6
+    "cycle_move": 2.6,
+    "rake": -22.5
   },
   "deagle": {
     "grip": [
@@ -34,14 +35,14 @@
     ],
     "support": [
       8,
-      3.6,
-      14.2
+      3.9353,
+      15.4859
     ],
     "sight": 11.1,
     "mag": [
       8,
-      2.4,
-      15.6
+      3.3624,
+      17.2386
     ],
     "bolt": [
       8,
@@ -51,7 +52,8 @@
     "muzzle": 5.5,
     "pistol": true,
     "cycle_group": "bolt",
-    "cycle_move": 2.6
+    "cycle_move": 2.6,
+    "rake": -22.5
   },
   "uzi": {
     "grip": [

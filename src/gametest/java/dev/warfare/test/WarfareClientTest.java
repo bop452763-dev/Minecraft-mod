@@ -423,10 +423,26 @@ public class WarfareClientTest implements FabricClientGameTest {
 			context.runOnClient(c -> GunController.forceAim = false);
 			context.waitTicks(4);
 		}
+		// Every suppressor as the player sees it while fitting it: it must continue the barrel.
+		for (GunSpec spec : GunSpec.values()) {
+			var suppressor = java.util.Arrays.stream(dev.warfare.item.Attachment.values())
+					.filter(a -> a.id.endsWith("suppressor") && a.fits(spec)).findFirst();
+			if (suppressor.isEmpty()) continue;
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=" + spec.magazine
+					+ ",warfare:att_muzzle=\"" + suppressor.get().id + "\"]");
+			context.waitTicks(6);
+			context.getInput().pressKey(GunController.modifyKey);
+			context.waitForScreen(GunModScreen.class);
+			context.waitTicks(14);
+			context.takeScreenshot("suppressor_" + spec.id);
+			context.getInput().pressKey(GunController.modifyKey);
+			context.waitTicks(8);
+		}
 		// Reloads, sampled along the way so the animation can be looked at.
 		server.runCommand("gamemode survival @p");
 		this.reload(context, server, GunSpec.AK74, 6, 11, 17, 24, 30, 37, 41, 46);
 		this.reload(context, server, GunSpec.GLOCK17, 6, 10, 16, 22, 24, 26);
+		this.reload(context, server, GunSpec.DEAGLE, 6, 8, 16, 18, 22);
 		this.reload(context, server, GunSpec.P90, 8, 14, 22, 30);
 		this.reload(context, server, GunSpec.M870, 3, 6, 9);
 		this.reload(context, server, GunSpec.AWP, 9, 30, 46, 53);

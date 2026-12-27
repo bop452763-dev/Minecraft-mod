@@ -59,6 +59,11 @@ def fits(att, gun):
 
 def barrel(g):
     """Height and position of the end of the barrel."""
+    # A hollow barrel is made of several walls: its axis is the bore, not any one wall.
+    bores = [e["bore_wall"] for e in g["parts"] if e["g"] == "body" and "bore_wall" in e]
+    if bores:
+        _, y, z = min(bores, key=lambda b: b[2])
+        return y, min(e["f"][2] for e in g["parts"] if e["g"] in ("body", "pump"))
     front = min((e for e in g["parts"] if e["g"] in ("body", "pump")), key=lambda e: e["f"][2])
     return (front["f"][1] + front["t"][1]) / 2, front["f"][2]
 
