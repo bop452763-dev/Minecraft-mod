@@ -50,6 +50,15 @@ public class WarfareClientTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("gamemode creative @p");
 			server.runCommand("difficulty normal");
+			if ("1".equals(System.getenv("WARFARE_MODEL_BENCHMARK_ONLY"))) {
+				this.modelBenchmark(context, server);
+				return; // Isolated repeatable diagnostic; unset in the full CI entrypoint.
+			}
+			this.modelGallery(context, server);
+			if ("1".equals(System.getenv("WARFARE_MODEL_GALLERY_ONLY"))) {
+				if (!this.failures.isEmpty()) throw new AssertionError("Failed checks: " + this.failures);
+				return; // Explicit local capture mode; normal CI always runs every scenario below.
+			}
 
 			this.data(server);
 			this.guns(context, world, server);
@@ -261,6 +270,145 @@ public class WarfareClientTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		context.takeScreenshot("wood_splinters");
 		context.getInput().releaseKey(o -> o.keyAttack);
+	}
+
+	/** Same client, scene, camera and warmup for base/head software-renderer comparison. */
+	private void modelBenchmark(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("tp @p 0 -60 0 0 0");
+		for (GunSpec spec : GunSpec.values()) {
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=1]");
+			context.waitTicks(40);
+			for (int sample = 0; sample < 3; sample++) {
+				context.waitTicks(20);
+				int fps = context.computeOnClient(c -> c.getFps());
+				System.out.println("[warfare-model-perf] " + spec.id + " " + sample + " fps=" + fps);
+			}
+		}
+	}
+
+	/** Matching real-client views and interaction checks for every model, not just the AK. */
+	private void modelGallery(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("kill @e[type=!minecraft:player]");
+		server.runCommand("time set noon");
+		server.runCommand("weather clear");
+		server.runCommand("tp @p 0 -60 0 0 0");
+		context.waitTicks(20);
+		server.runCommand("fill -8 -60 -8 8 -54 40 minecraft:air");
+		for (GunSpec spec : GunSpec.values()) {
+			server.runCommand("clear @p");
+			server.runCommand("gamemode survival @p");
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=" + spec.magazine + "]");
+			context.waitTicks(20);
+			context.takeScreenshot("model_" + spec.id + "_hip");
+			context.runOnClient(c -> GunController.forceAim = true);
+			context.waitTicks(12);
+			context.takeScreenshot("model_" + spec.id + "_aim");
+			context.runOnClient(c -> GunController.forceAim = false);
+			context.waitTicks(8);
+			context.getInput().holdKey(o -> o.keyAttack);
+			context.waitTicks(2);
+			context.takeScreenshot("model_" + spec.id + "_fire");
+			context.getInput().releaseKey(o -> o.keyAttack);
+			context.waitTicks(30);
+			this.check(mainHand(server).getOrDefault(ModComponents.AMMO, 0) < spec.magazine,
+					"model fires in game: " + spec.id);
+			// Side-on display uses the actual world item model, with the same transform on both revisions.
+			server.runCommand("summon minecraft:item_display 0 -58.5 3 {Tags:[\"model_gallery\"],"
+					+ "item:{id:\"warfare:" + spec.id + "\",count:1},item_display:\"fixed\","
+					+ "transformation:{scale:[2.5f,2.5f,2.5f],translation:[0f,0f,0f],"
+					+ "left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}");
+			server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+			context.waitTicks(15);
+			context.takeScreenshot("model_" + spec.id + "_side");
+			server.runCommand("kill @e[type=minecraft:item_display]");
+			server.runCommand("item replace entity @p weapon.mainhand with warfare:" + spec.id + "[warfare:ammo=0]");
+			context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(12);
+			context.takeScreenshot("model_" + spec.id + "_third");
+			context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			context.getInput().pressKey(o -> o.keyDrop);
+			server.runCommand("tp @p 0 -60 0 0 35");
+			context.waitTicks(12);
+			context.takeScreenshot("model_" + spec.id + "_dropped");
+			server.runCommand("tp @p 0 -60 0 0 0");
+			this.check(server.computeOnServer(s -> !s.overworld().getEntitiesOfClass(ItemEntity.class,
+					new AABB(-5, -64, -5, 5, -54, 8), e -> e.getItem().is(ModItems.gun(spec))).isEmpty()),
+					"world item exists: " + spec.id);
+			server.runCommand("kill @e[type=minecraft:item]");
+			this.reload(context, server, spec, Math.max(1, spec.reload / 3), Math.max(2, spec.reload * 2 / 3));
+			// Exercise every supported attachment via H and the real six-slot screen.
+			for (Slot slot : Slot.values()) {
+				var candidates = java.util.Arrays.stream(dev.warfare.item.Attachment.values())
+						.filter(a -> a.slot == slot && a.fits(spec)).toList();
+				for (var attachment : candidates) {
+					server.runCommand("give @p warfare:" + attachment.id);
+					context.waitTicks(3);
+					context.getInput().pressKey(GunController.modifyKey);
+					context.waitForScreen(GunModScreen.class);
+					click(context, 81, 31 + slot.ordinal() * 20);
+					this.check(mainHand(server).getOrDefault(ModComponents.attachment(slot), "").equals(attachment.id),
+							"model attachment " + spec.id + ": " + attachment.id);
+					context.getInput().pressKey(GunController.modifyKey);
+					context.waitTicks(3);
+					context.takeScreenshot("model_" + spec.id + "_att_" + attachment.id);
+					context.runOnClient(c -> GunController.forceAim = true);
+					context.waitTicks(8);
+					if (slot == Slot.SIGHT) context.takeScreenshot("model_" + spec.id + "_aim_" + attachment.id);
+					context.runOnClient(c -> GunController.forceAim = false);
+					context.getInput().pressKey(GunController.modifyKey);
+					context.waitForScreen(GunModScreen.class);
+					click(context, 81, 31 + slot.ordinal() * 20);
+					this.check(mainHand(server).getOrDefault(ModComponents.attachment(slot), "").isEmpty(),
+							"model attachment removed " + spec.id + ": " + attachment.id);
+					context.getInput().pressKey(GunController.modifyKey);
+					server.runCommand("clear @p warfare:" + attachment.id);
+				}
+			}
+			this.modelCombined(context, server, spec);
+		}
+		server.runCommand("gamemode creative @p");
+	}
+
+	/** A whole loadout must still aim, fire and reload, not only fit in isolation. */
+	private void modelCombined(ClientGameTestContext context, TestServerContext server, GunSpec spec) {
+		for (Slot slot : Slot.values()) {
+			var first = java.util.Arrays.stream(dev.warfare.item.Attachment.values())
+					.filter(a -> a.slot == slot && a.fits(spec)).findFirst();
+			if (first.isEmpty()) continue;
+			var attachment = first.get();
+			server.runCommand("give @p warfare:" + attachment.id);
+			context.waitTicks(3);
+			context.getInput().pressKey(GunController.modifyKey);
+			context.waitForScreen(GunModScreen.class);
+			click(context, 81, 31 + slot.ordinal() * 20);
+			this.check(mainHand(server).getOrDefault(ModComponents.attachment(slot), "").equals(attachment.id),
+					"combined model attachment " + spec.id + ": " + slot.id);
+			context.getInput().pressKey(GunController.modifyKey);
+			context.waitTicks(3);
+		}
+		context.takeScreenshot("model_" + spec.id + "_combined_hip");
+		context.runOnClient(c -> GunController.forceAim = true);
+		context.waitTicks(12);
+		context.takeScreenshot("model_" + spec.id + "_combined_aim");
+		context.runOnClient(c -> GunController.forceAim = false);
+		context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(12);
+		context.takeScreenshot("model_" + spec.id + "_combined_third");
+		context.runOnClient(c -> c.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		int before = mainHand(server).getOrDefault(ModComponents.AMMO, 0);
+		context.getInput().holdKey(o -> o.keyAttack);
+		context.waitTicks(2);
+		context.getInput().releaseKey(o -> o.keyAttack);
+		context.waitTicks(30);
+		this.check(mainHand(server).getOrDefault(ModComponents.AMMO, 0) < before, "combined model fires: " + spec.id);
+		server.runCommand("give @p warfare:" + spec.ammo.id + " 512");
+		Loadout fitted = Loadout.of(mainHand(server));
+		context.getInput().pressKey(GunController.reloadKey);
+		context.waitTicks(Math.max(1, fitted.reload / 3));
+		context.takeScreenshot("model_" + spec.id + "_combined_reload");
+		context.waitTicks((spec.perShell ? fitted.reload * fitted.magazine : fitted.reload) + 15);
+		this.check(mainHand(server).getOrDefault(ModComponents.AMMO, 0) == fitted.magazine,
+				"combined model reloads: " + spec.id);
 	}
 
 	private void guns(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {

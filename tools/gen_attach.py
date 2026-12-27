@@ -179,8 +179,16 @@ def magazine(att, name, g):
     x0, z0, x1, z1 = foot["f"][0], foot["f"][2], foot["t"][0], foot["t"][2]
     w, cx, cz = x1 - x0, (x0 + x1) / 2 - 8, (z0 + z1) / 2
     if att == "extended_magazine":
-        return [box(w, low - 2.6, low, z0, z1, "metal", x=cx), box(w + .3, low - 3.1, low - 2.6, z0 - .15, z1 + .15, "black", x=cx)]
+        out = [box(w, low - 2.6, low, z0, z1, "metal", x=cx), box(w + .3, low - 3.1, low - 2.6, z0 - .15, z1 + .15, "black", x=cx)]
+        if name in ("glock17", "deagle"):
+            out = [rot(e, -22.5, [8, 7, 14]) for e in out]
+        return out
     if att == "drum_magazine":
+        if name == "aa12":
+            # The standard AA-12 magazine is already a drum; enlarge its shell
+            # in place rather than drawing a second drum underneath it.
+            from gun_detail import drum
+            return drum(6.6, 3.9, 9, -2.1, 2.1, "black")
         cy = low + 1.0
         return [box(3.4, cy - 3.1, cy + 3.1, cz - 1.8, cz + 1.8, "metal", x=cx), box(3.2, cy - 1.8, cy + 1.8, cz - 3.1, cz + 3.1, "metal", x=cx),
                 box(3.3, cy - 2.55, cy + 2.55, cz - 2.55, cz + 2.55, "black", x=cx), box(3.8, cy - .7, cy + .7, cz - .7, cz + .7, "steel", x=cx)]
@@ -190,8 +198,12 @@ def magazine(att, name, g):
         side = w + .25
         out = []
         for e in mag:
-            out.append({"f": [e["f"][0] + side, e["f"][1] - .8, e["f"][2]], "t": [e["t"][0] + side, e["t"][1] - .8, e["t"][2]],
-                        "m": "black", "g": "body"})
+            copy = dict(e, f=[e["f"][0] + side, e["f"][1] - .8, e["f"][2]],
+                        t=[e["t"][0] + side, e["t"][1] - .8, e["t"][2]], m="black", g="body")
+            if "r" in e:
+                ox, oy, oz = e["r"]["origin"]
+                copy["r"] = dict(e["r"], origin=[ox + side, oy - .8, oz])
+            out.append(copy)
         mid = (low + max(e["t"][1] for e in mag)) / 2
         out.append(box(w + side + .3, mid - .9, mid + .2, cz - 1.0, cz + 1.3, "cloth", x=cx + side / 2))
         return out

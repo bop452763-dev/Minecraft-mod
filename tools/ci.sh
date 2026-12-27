@@ -19,7 +19,7 @@ python3 -m pip install -q --break-system-packages numpy pillow > out/python-deps
   cat out/python-deps.log
   exit 1
 }
-python3 -m unittest discover -s tools -p 'test_structures.py' -v > out/structure-unit.log 2>&1
+python3 -m unittest discover -s tools -p 'test_*.py' -v > out/structure-unit.log 2>&1
 unit_status=$?
 cat out/structure-unit.log
 [ "$unit_status" = 0 ] || exit "$unit_status"
@@ -31,7 +31,7 @@ cat out/structure-unit.log
 } > out/apt.log 2>&1
 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B > out/glxinfo.log 2>&1
 
-timeout 900 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest --stacktrace > out/gametest.log 2>&1
+env -u WARFARE_MODEL_GALLERY_ONLY -u WARFARE_MODEL_BENCHMARK_ONLY timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest --stacktrace > out/gametest.log 2>&1
 test_status=$?
 echo "$test_status" > out/gametest-status.txt
 grep -E "warfare-test|FAIL|Exception|ERROR|WARN.*warfare|does not exist|Missing (textures|model)|Unable to (load|play)" out/gametest.log | head -100

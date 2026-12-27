@@ -42,7 +42,7 @@ public final class GunModelData {
 					new String[] {"body", "mag", "bolt", "sight", "stock", "rhand", "lhand", "sleeve"});
 			case P90 -> new Gun(0.550f, new float[] {-0.2900f, 0.3538f, -0.0238f}, new float[] {-0.2700f, 0.0081f, 0.0500f},
 					new float[] {8.0000f, 11.5000f, 14.0000f}, new float[] {9.6000f, 9.0000f, 8.0000f}, new float[] {8.0000f, 4.6000f, 6.0000f}, new float[] {8.0000f, 4.4000f, 11.6000f}, new float[] {8.0000f, 11.5000f, 14.0000f}, new float[] {8.7000f, 2.7000f, 14.6000f}, new float[] {6.6000f, 2.6000f, 9.0000f}, 2.60f, false, 12.60f, 11.10f,
-					new String[] {"body", "mag", "bolt", "sight", "rhand", "lhand", "sleeve"});
+					new String[] {"body", "mag", "bolt", "sight", "stock", "rhand", "lhand", "sleeve"});
 			case AK74 -> new Gun(0.550f, new float[] {-0.2900f, 0.3469f, -0.1406f}, new float[] {-0.2700f, 0.0528f, 0.0500f},
 					new float[] {8.0000f, 1.4000f, 6.6000f}, new float[] {9.6000f, 9.2000f, 10.0000f}, new float[] {8.0000f, 6.4000f, 2.6000f}, new float[] {8.0000f, 4.6000f, 15.0000f}, new float[] {8.0000f, 1.4000f, 6.6000f}, new float[] {8.7000f, 2.9000f, 18.0000f}, new float[] {6.6000f, 4.4000f, 5.6000f}, 2.60f, false, 11.50f, 10.40f,
 					new String[] {"body", "mag", "bolt", "sight", "stock", "rhand", "lhand", "sleeve"});

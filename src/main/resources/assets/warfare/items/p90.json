@@ -145,7 +145,8 @@
      }
     ],
     "fallback": {
-     "type": "minecraft:empty"
+     "type": "minecraft:model",
+     "model": "warfare:item/part/p90_stock"
     }
    },
    {
