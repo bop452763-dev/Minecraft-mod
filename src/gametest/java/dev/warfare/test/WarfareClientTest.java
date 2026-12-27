@@ -71,7 +71,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 			this.manual(context, server);
 			this.structures(context, world, server);
 			this.crafting(server);
-			this.craftingScreens(context, server);
+			this.craftingScreens(context, world, server);
 			this.loot(context, server);
 			this.damage(context, server);
 			this.sides(context, server);
@@ -185,11 +185,18 @@ public class WarfareClientTest implements FabricClientGameTest {
 
 
 	/** Representative real crafting-table UI: take the output with a mouse click. */
-	private void craftingScreens(ClientGameTestContext context, TestServerContext server) {
+	private void craftingScreens(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		server.runCommand("gamemode survival @p");
 		server.runCommand("clear @p");
 		server.runCommand("tp @p 0.5 -60 0.5 0 0");
+		// The structure scenario just left us thousands of blocks away. Teleport
+		// packets/chunks must arrive before setblock or the table is never placed.
+		context.waitTicks(20);
+		world.getConnection().waitForChunksRender();
+		server.runCommand("fill -1 -61 -1 1 -61 3 minecraft:smooth_stone");
 		server.runCommand("setblock 0 -60 2 minecraft:crafting_table");
+		this.check(server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(0, -60, 2)).is(Blocks.CRAFTING_TABLE)),
+				"crafting table placed in loaded chunk");
 		for (String name : List.of("glock17", "m82", "green_laser", "drum_magazine")) {
 			context.getInput().lookAt(new BlockPos(0, -60, 2));
 			context.waitTicks(5);
