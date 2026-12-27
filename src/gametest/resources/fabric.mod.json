@@ -6,7 +6,8 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"dev.warfare.test.WarfareClientTest",
-			"dev.warfare.test.StructureRarityClientTest"
+			"dev.warfare.test.StructureRarityClientTest",
+			"dev.warfare.test.SmokeClientTest"
 		]
 	}
 }

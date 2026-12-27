@@ -1,40 +1,100 @@
 package dev.warfare.client.particle;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import dev.warfare.Warfare;
+import dev.warfare.combat.SmokeProfile;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.ParticleLimit;
 import net.minecraft.util.RandomSource;
 
-/** Thick clouds of a smoke grenade, or thin smoke of a hot barrel. */
+/** Large overlapping lobes, batched by Minecraft's existing translucent particle atlas. */
 public class SmokeParticle extends SingleQuadParticle {
-	private final float peak;
+	private static final ParticleLimit CLOUD_LIMIT = new ParticleLimit(SmokeProfile.CLIENT_PARTICLE_BUDGET);
+	private static final ParticleLimit TRAIL_LIMIT = new ParticleLimit(SmokeProfile.CLIENT_TRAIL_BUDGET);
+	// Vanilla's non-OIT translucent particle pipeline writes depth. A nearly invisible,
+	// newly born lobe would therefore punch a hole through older dense lobes behind it.
+	// Reuse the vanilla shader/atlas and OIT path, but never let soft smoke write depth.
+	public static final SingleQuadParticle.Layer CLOUD_LAYER = cloudLayer();
+
+	private static SingleQuadParticle.Layer cloudLayer() {
+		var builder = RenderPipeline.builder().withLocation(Warfare.id("pipeline/smoke"))
+				.withVertexShader("core/particle").withFragmentShader("core/particle")
+				.withVertexBinding(0, DefaultVertexFormat.PARTICLE)
+				.withPrimitiveTopology(PrimitiveTopology.QUADS)
+				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+				.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
+		// Include the projection/globals inherited by vanilla, not just its local samplers.
+		RenderPipelines.TRANSLUCENT_PARTICLE.getBindGroupLayouts().forEach(builder::withBindGroupLayout);
+		return new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, builder.build(),
+				RenderPipelines.OIT_PARTICLE);
+	}
+	private final boolean cloud;
+	private final double centerX, centerY, centerZ;
+	private final double offsetX, offsetY, offsetZ;
+	private final double maximumRadius;
+	private final int cloudAge;
+	private final int duration;
+	private final float size;
+	private final float phase;
 
 	protected SmokeParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd,
-			boolean thick, TextureAtlasSprite sprite) {
+			boolean cloud, boolean core, TextureAtlasSprite sprite) {
 		super(level, x, y, z, sprite);
-		this.hasPhysics = thick;
-		this.xd = xd;
-		this.yd = thick ? yd * 0.3 : 0.02;
-		this.zd = zd;
-		this.lifetime = thick ? 90 + this.random.nextInt(40) : 25 + this.random.nextInt(15);
-		this.quadSize = thick ? 1.1f + this.random.nextFloat() * 0.6f : 0.07f;
-		this.peak = thick ? 0.93f : 0.4f;
-		float shade = thick ? 0.62f + this.random.nextFloat() * 0.2f : 0.8f;
+		this.cloud = cloud;
+		this.hasPhysics = false; // No per-puff block collision queries; clouds do not climb away from their screen.
+		this.centerX = x;
+		this.centerY = y;
+		this.centerZ = z;
+		this.cloudAge = cloud ? (int) xd : 0;
+		this.duration = cloud ? (int) yd : 0;
+		this.maximumRadius = cloud ? zd : 0;
+		this.lifetime = cloud ? Math.min(SmokeProfile.PUFF_TICKS, this.duration - this.cloudAge)
+				: 75 + this.random.nextInt(30);
+		double angle = this.random.nextDouble() * Math.PI * 2;
+		double distance = Math.sqrt(this.random.nextDouble()) * (core ? 0.18 : 0.57);
+		this.offsetX = Math.cos(angle) * distance;
+		this.offsetZ = Math.sin(angle) * distance;
+		this.offsetY = -0.10 + this.random.nextDouble() * 0.30;
+		this.size = cloud ? 0.36f + this.random.nextFloat() * 0.06f : 0.09f;
+		this.phase = this.random.nextFloat() * 6.283f;
+		this.xd = cloud ? 0 : xd;
+		this.yd = cloud ? 0 : 0.012 + Math.abs(yd) * 0.2;
+		this.zd = cloud ? 0 : zd;
+		float shade = cloud ? 0.66f + this.random.nextFloat() * 0.15f : 0.8f;
 		this.setColor(shade, shade, shade);
 		this.alpha = 0;
-		this.roll = this.oRoll = this.random.nextFloat() * 6.283f;
-		if (thick) {
-			// A cloud that starts inside the ground would be drawn black, so lift it out.
-			double lifted = y;
-			while (lifted < y + 3 && !level.getBlockState(BlockPos.containing(x, lifted - 0.3, z)).isAir()) lifted += 0.5;
-			this.setPos(x, lifted, z);
-			this.yo = lifted;
+		this.quadSize = 0;
+		this.roll = this.oRoll = this.phase;
+		if (cloud) {
+			this.placeCloud();
+			this.xo = this.x;
+			this.yo = this.y;
+			this.zo = this.z;
 		}
+	}
+
+	private void placeCloud() {
+		double radius = SmokeProfile.radius(this.cloudAge + this.age, this.duration, this.maximumRadius);
+		double drift = Math.sin((this.cloudAge + this.age) * 0.012 + this.phase) * 0.015;
+		this.setPos(this.centerX + (this.offsetX + drift) * radius,
+				this.centerY + this.offsetY * radius, this.centerZ + (this.offsetZ - drift) * radius);
+		this.quadSize = (float) radius * this.size * (0.8f + 0.2f * (float) SmokeProfile.smooth(this.age / 24.0));
 	}
 
 	@Override
@@ -46,18 +106,32 @@ public class SmokeParticle extends SingleQuadParticle {
 			this.remove();
 			return;
 		}
-		this.move(this.xd, this.yd, this.zd);
-		this.xd *= 0.96;
-		this.zd *= 0.96;
-		this.quadSize *= this.peak > 0.5f ? 1.003f : 1.04f;
-		float in = Math.min(1f, this.age / 8f);
-		float out = Math.min(1f, (this.lifetime - this.age) / (this.lifetime * 0.35f));
-		this.alpha = this.peak * in * out;
+		float in = (float) SmokeProfile.smooth(this.age / 20.0);
+		float out = (float) SmokeProfile.smooth((this.lifetime - this.age) / 40.0);
+		if (this.cloud) {
+			this.placeCloud();
+			this.alpha = 0.97f * in * out
+					* (float) SmokeProfile.envelope(this.cloudAge + this.age, this.duration);
+		} else {
+			this.move(this.xd, this.yd, this.zd);
+			this.xd *= 0.96;
+			this.zd *= 0.96;
+			this.quadSize = this.size * (1 + 2f * this.age / this.lifetime);
+			this.alpha = 0.48f * in * out;
+		}
+		this.oRoll = this.roll;
+		this.roll += 0.001f;
+	}
+
+	@Override
+	public Optional<ParticleLimit> getParticleLimit() {
+		// Native admission/counting also handles particle eviction, clears and dimension changes.
+		return Optional.of(this.cloud ? CLOUD_LIMIT : TRAIL_LIMIT);
 	}
 
 	@Override
 	protected SingleQuadParticle.Layer getLayer() {
-		return SingleQuadParticle.Layer.TRANSLUCENT;
+		return CLOUD_LAYER;
 	}
 
 	public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -72,7 +146,15 @@ public class SmokeParticle extends SingleQuadParticle {
 		@Override
 		public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
 				double xd, double yd, double zd, RandomSource random) {
-			return new SmokeParticle(level, x, y, z, xd, yd, zd, this.thick, this.sprites.get(random));
+			if (!this.thick) return new SmokeParticle(level, x, y, z, xd, yd, zd, false, false, this.sprites.get(random));
+			if (yd <= xd || zd <= 0) return null;
+			Particle first = null;
+			for (int i = 0; i < SmokeProfile.PUFFS_PER_EMISSION; i++) {
+				Particle puff = new SmokeParticle(level, x, y, z, xd, yd, zd, true, i == 0, this.sprites.get(random));
+				if (first == null) first = puff;
+				else Minecraft.getInstance().particleEngine.add(puff);
+			}
+			return first;
 		}
 	}
 }

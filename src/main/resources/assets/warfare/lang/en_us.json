@@ -102,7 +102,7 @@
  "hint.warfare.frag_grenade.1": "[%1$s] - throw, with [%2$s] - short lob",
  "hint.warfare.frag_grenade.2": "Explodes after 3.5 s",
  "hint.warfare.smoke_grenade.1": "[%1$s] - throw",
- "hint.warfare.smoke_grenade.2": "Smoke hides you from soldiers for 20 s",
+ "hint.warfare.smoke_grenade.2": "A 60 s smoke screen that gradually disperses",
  "hint.warfare.molotov.1": "[%1$s] - throw",
  "hint.warfare.molotov.2": "Breaks on impact and sets fire",
  "hint.warfare.combat_helmet.1": "[%1$s] - put on",
