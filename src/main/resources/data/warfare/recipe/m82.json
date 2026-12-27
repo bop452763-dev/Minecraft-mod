@@ -7,9 +7,9 @@
   "warfare:sniper_barrel",
   "warfare:heavy_bolt",
   "warfare:trigger_group",
-  "warfare:polymer_furniture",
+  "warfare:heavy_stock",
   "warfare:box_magazine",
-  "warfare:lens",
+  "warfare:sniper_scope",
   "minecraft:diamond"
  ],
  "result": {

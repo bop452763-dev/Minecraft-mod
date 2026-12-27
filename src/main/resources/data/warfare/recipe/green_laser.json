@@ -4,7 +4,10 @@
  "ingredients": [
   "warfare:blueprint_lasers",
   "warfare:circuit_board",
+  "warfare:circuit_board",
   "warfare:lens",
+  "warfare:lens",
+  "minecraft:redstone",
   "minecraft:green_dye"
  ],
  "result": {

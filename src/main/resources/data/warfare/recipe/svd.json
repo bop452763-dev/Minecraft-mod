@@ -9,7 +9,7 @@
   "warfare:trigger_group",
   "warfare:wood_furniture",
   "warfare:rifle_magazine",
-  "warfare:lens"
+  "warfare:acog_scope"
  ],
  "result": {
   "id": "warfare:svd",
