@@ -69,11 +69,18 @@ def build():
     p += grip(12.2, "black", 7, 4.4, 2.0) + trigger(11.8) + iron_sights(8.5, 16.8, 10.4, 11.6)
     G["uzi"] = gun(p, (8, 4.6, 13.4), (8, 7.4, 9), 11.6, (8, -1, 13.6), (8, 10.8, 13), 4.5, pistol=True)
 
-    p = [box(2.2, 7, 10, 6, 17, "metal"), box(1.3, 10, 11, -1, 8, "black"), box(2.7, 6.8, 9.6, 0, 6.5, "black"),
-         box(0.9, 8, 9, -5, 0, "metal"), box(1.2, 7.8, 9.2, -5.8, -5, "black"),
-         box(2.0, 6.6, 10.0, 17, 19, "black"), box(1.6, 6.0, 9.6, 19, 25, "black", "stock"), box(1.8, 4.8, 9.8, 25, 26, "black", "stock"),
-         box(0.8, 10.6, 11.4, 1, 2.4, "steel", "bolt", x=-0.9)]
-    p += curved_mag(8.2, 7, "black") + grip(13.4, "black") + trigger(13) + iron_sights(-0.6, 15, 10, 12)
+    p = [box(2.2, 7.5, 9.35, 6, 17, "metal"), box(1.5, 9.3, 10, 6, 17, "metal"),
+         box(0.9, 8, 9, -5, -1.8, "metal"), box(1.2, 7.8, 9.2, -5.8, -5, "black"),
+         box(1.9, 6.3, 7.6, 7.7, 11.3, "metal"), box(1.9, 6.4, 7.6, 11.3, 18.4, "black"),
+         box(2.3, 6.9, 9.4, 17, 18.8, "black"), box(1.7, 9.3, 10, 17, 18.8, "black"),
+         box(0.9, 9.75, 10.2, 0.5, 1.0, "steel", "bolt", x=-1.0)]
+    # A gentle curve in short steps: the 9 mm magazine is slim and never folds into a staircase.
+    for i in range(12):
+        sweep = 1.7 * (i / 11) ** 2
+        p.append(box(1.3, 6.1 - .55 * i, 7 - .55 * i, 8.4 - sweep, 10.7 - sweep, "black", "mag"))
+    for i in range(8):
+        p.append(box(1.7, 6.5 - .525 * (i + 1), 6.5 - .525 * i, 13.4 + .17 * i, 15.7 + .15 * i, "black"))
+    p += trigger(13)
     G["mp5"] = gun(p, (8, 4.6, 14.8), (8, 6.4, 3.4), 12, (8, 1, 7.4), (7, 11, 2), -5.8)
 
     p = [box(2.8, 5.4, 10, 4, 22, "black"), box(2.6, 4.0, 5.4, 4, 9, "black"), box(2.6, 3.4, 5.4, 13, 15, "black"),
