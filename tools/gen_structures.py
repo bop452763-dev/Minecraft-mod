@@ -299,9 +299,12 @@ def worldgen():
                                             ("ally_camp", 32, 12, 1946203), ("bunker", 20, 7, 1946204),
                                             ("enemy_fortress", 64, 24, 1946205), ("enemy_airfield", 72, 28, 1946206),
                                             ("enemy_factory", 64, 24, 1946207)):
-        placement = {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}
-        if name != "bunker":
-            placement["exclusion_zone"] = {"other_set": "minecraft:villages", "chunk_count": 8}
+        # Larger regions reduce density by area; larger separation removes the old
+        # adjacent-region clusters. The placement codec adds a cross-type buffer.
+        placement = {"type": "warfare:isolated_random_spread", "spacing": round(spacing * 1.75),
+                     "separation": round(separation * 2.5), "salt": salt,
+                     "minimum_distance": 16,
+                     "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 8 if name == "bunker" else 12}}
         dump({"placement": placement, "structures": [{"structure": "warfare:" + name, "weight": 1}]},
              DATA, "worldgen/structure_set/%s.json" % name)
 
