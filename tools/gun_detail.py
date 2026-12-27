@@ -214,23 +214,56 @@ def uzi(p):
 
 
 def mp5(p):
-    hollow_handguard(p, 2, 5, "black")
-    ring(p, 1.3, 8.5, -4.7)
-    p.extend([box(.24, 7.8, 8.9, 12.1, 12.5, "steel", x=-1.16),
-              box(.22, 10.8, 11.1, -1, 3, "steel", x=-.6),
-              box(.5, 8.9, 9.5, 17.3, 18.1, "black"),
-              box(1.1, 6.5, 6.8, 7.9, 9.5, "metal")])
-    port(p, 1.13, 8.2, 10, 3.5, 1.15)
-    for x in (-1.15, 1.15):
-        for z in (6.7, 16.2, 18.2):
-            pin(p, x, 7.3, z)
-    for e in list(p):
-        if e["g"] == "mag":
-            for x in (-.78, .78):
-                grooves(p, x, e["f"][1] + .15, e["f"][2] + .3,
-                        3, .5, e["t"][1] - e["f"][1] - .3, "mag", "metal")
-    ribs(p, 1.85, 4.85, 9.75, 25.65, 2, .25, "metal", "stock")
-    p.extend(tube(1.7, 12, -.8, -.4, "metal", "sight"))
+    # The cocking tube lies on the barrel and runs straight into the receiver.
+    p.extend(prism(1.3, 9.6, -3.6, 6.3, "metal"))
+    side(p, -.66, 9.75, -1.6, 5.7, .3)
+    p.extend([box(.75, 8.5, 9.3, -3.5, -2.7, "metal"),
+              box(.95, 8.05, 8.95, -1.9, 6.2, "metal")])
+    # Closed polymer handguard, narrower along its top and bottom edges.
+    p.extend([box(2.7, 7.45, 8.75, -1.9, 6.1, "black"),
+              box(2.3, 8.75, 9.25, -1.9, 6.1, "black"),
+              box(2.2, 6.8, 7.45, -1.9, 6.1, "black"),
+              box(2.5, 7.0, 9.1, -2.1, -1.75, "metal")])
+    for x in (-1.35, 1.35):
+        for y in (7.65, 8.05, 8.45):
+            side(p, x, y, -1.3, 6.8, .12, "metal")
+    # Hooded post on its own foot, clamped to the front of the tube.
+    p.extend([box(.95, 10.1, 10.65, -3.5, -2.1, "metal", "sight"),
+              box(.6, 10.65, 11.3, -3.2, -2.3, "metal", "sight"),
+              box(.16, 11.2, 12, -2.8, -2.64, "steel", "sight")])
+    p.extend(tube(1.7, 12, -3.0, -2.45, "metal", "sight"))
+    # Low rotary diopter instead of two bare posts.
+    p.extend([box(1.5, 9.95, 10.5, 14.4, 16.6, "metal", "sight"),
+              box(1.15, 10.5, 11.35, 14.8, 16, "black", "sight")])
+    p.extend(tube(1.6, 12, 14.9, 15.7, "black", "sight"))
+    for x in (-.68, .68):
+        p.append(box(.2, 10.6, 11.2, 15.1, 15.7, "steel", "sight", x))
+    # Chamfered shoulders turn the pressed receiver into a rounded tube.
+    for x in (-.75, .75):
+        p.append(rot(box(.49, 9.08, 9.57, 6, 17, "metal", x=x), 45, [8 + x, 9.325, 11.5], "z"))
+    port(p, 1.13, 8.2, 10, 3.5, 1.0)
+    p.extend([box(.24, 7.35, 8.3, 13.6, 14, "steel", x=-1.06),
+              box(1.1, 5.9, 6.4, 11.3, 11.7, "metal")])
+    for x in (-1.12, 1.12):
+        for z in (6.7, 16.2):
+            pin(p, x, 7.75, z)
+    for x in (-.97, .97):
+        pin(p, x, 6.9, 12)
+    # Magazine: two pressed ribs that follow the curve, and a floor plate.
+    mags = [e for e in p if e["g"] == "mag"]
+    for e in mags:
+        for x in (-.66, .66):
+            grooves(p, x, e["f"][1] + .3, e["f"][2] + .6, 2, .8, .6, "mag", "metal")
+    low = mags[-1]
+    p.append(box(1.5, low["f"][1] - .25, low["f"][1] + .05, low["f"][2] - .1, low["t"][2] + .1, "metal", "mag"))
+    # Fixed stock: straight top line, belly falling evenly towards the butt.
+    for i in range(28):
+        z = 18.7 + i * .25
+        p.append(box(1.6, 6.9 - .075 * i, 9.3 - .01 * i, z, z + .27, "black", "stock"))
+    p.extend([box(1.1, 9, 9.65, 18.7, 25.6, "black", "stock"),
+              box(1.8, 4.7, 9.7, 25.6, 26, "metal", "stock")])
+    for x in (-.81, .81):
+        side(p, x, 7.4, 19.6, 4.6, .9, "metal", "stock")
 
 
 def p90(p):
