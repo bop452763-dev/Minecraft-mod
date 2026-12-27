@@ -279,7 +279,12 @@ public final class GunAnim {
 		else if (p < 0.44f) out = travel + 4 * bump(p, 0.30f, 0.44f);
 		else if (p < 0.555f) out = travel - (travel - 1.6f) * (1 - (float) Math.pow(1 - linear(p, 0.44f, 0.555f), 2));
 		else out = 1.6f * (1 - (float) Math.pow(linear(p, 0.555f, 0.59f), 2));
-		f.mag[1] = dir * out;
+		// A pistol's magazine slides along its grip, which leans back (rake in tools/gun_detail.py).
+		float lean = pistol ? 22.5f * Mth.DEG_TO_RAD : 0f;
+		float down = dir * out * Mth.cos(lean);
+		float rear = out * Mth.sin(lean);
+		f.mag[1] = down;
+		f.mag[2] = rear;
 		f.magTilt = -14f * (p < 0.44f ? window(p, 0.14f, 0.30f) : 1 - window(p, 0.44f, 0.56f));
 		f.magVisible = p <= 0.31f || p >= 0.44f;
 
@@ -297,7 +302,7 @@ public final class GunAnim {
 		if (p < 0.13f) {
 			mix(f.lhand, rest, atMag, window(p, 0.01f, 0.13f));
 		} else if (p < 0.60f) {
-			set(f.lhand, atMag[0], atMag[1] + dir * out, atMag[2]);
+			set(f.lhand, atMag[0], atMag[1] + down, atMag[2] + rear);
 		} else if (p < 0.68f) {
 			// A tap from the palm to seat the magazine.
 			set(f.lhand, atMag[0], atMag[1] + dir * 2.4f * bump(p, 0.60f, 0.68f), atMag[2]);

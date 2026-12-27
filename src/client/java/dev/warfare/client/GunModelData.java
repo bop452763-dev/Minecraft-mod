@@ -29,10 +29,10 @@ public final class GunModelData {
 	public static Gun of(GunSpec spec) {
 		return switch (spec) {
 			case GLOCK17 -> new Gun(0.620f, new float[] {-0.2900f, 0.3740f, -0.2190f}, new float[] {-0.2700f, 0.0414f, -0.0400f},
-					new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.6000f, 14.2000f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.7000f, 3.1000f, 18.2000f}, new float[] {6.6000f, 1.6000f, 17.2000f}, 2.60f, true, 10.70f, 10.00f,
+					new float[] {8.0000f, 3.3624f, 17.2386f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.9353f, 15.4859f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 3.3624f, 17.2386f}, new float[] {8.7000f, 4.2624f, 18.8440f}, new float[] {6.6000f, 1.9353f, 18.4859f}, 2.60f, true, 10.70f, 10.00f,
 					new String[] {"body", "mag", "bolt", "sight", "rhand", "lhand", "sleeve"});
 			case DEAGLE -> new Gun(0.620f, new float[] {-0.2900f, 0.3740f, -0.2190f}, new float[] {-0.2700f, 0.0259f, -0.0400f},
-					new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.6000f, 14.2000f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 2.4000f, 15.6000f}, new float[] {8.7000f, 3.1000f, 18.2000f}, new float[] {6.6000f, 1.6000f, 17.2000f}, 2.60f, true, 11.10f, 10.40f,
+					new float[] {8.0000f, 3.3624f, 17.2386f}, new float[] {8.0000f, 9.5000f, 15.5000f}, new float[] {8.0000f, 3.9353f, 15.4859f}, new float[] {8.0000f, 4.8000f, 15.2000f}, new float[] {8.0000f, 3.3624f, 17.2386f}, new float[] {8.7000f, 4.2624f, 18.8440f}, new float[] {6.6000f, 1.9353f, 18.4859f}, 2.60f, true, 11.10f, 10.40f,
 					new String[] {"body", "mag", "bolt", "sight", "rhand", "lhand", "sleeve"});
 			case UZI -> new Gun(0.620f, new float[] {-0.2900f, 0.3817f, -0.1492f}, new float[] {-0.2700f, -0.0012f, -0.0400f},
 					new float[] {8.0000f, -1.0000f, 13.6000f}, new float[] {8.0000f, 10.8000f, 13.0000f}, new float[] {8.0000f, 7.4000f, 9.0000f}, new float[] {8.0000f, 4.6000f, 13.4000f}, new float[] {8.0000f, -1.0000f, 13.6000f}, new float[] {8.7000f, 2.9000f, 16.4000f}, new float[] {6.6000f, 5.4000f, 12.0000f}, 2.60f, true, 11.60f, 10.40f,

@@ -724,7 +724,8 @@ def recipes():
 def wrists(g):
     """Where the sleeves start, in model pixels."""
     grip, support = g["grip"], g["support"]
-    return (8.7, grip[1] - 1.7, grip[2] + 3.0), (support[0] - 1.4, max(-9, support[1]) - 2.0, support[2] + 3.0)
+    _, y, z = gen_guns.raked(g, (grip[0], grip[1], grip[2] + 1.4))
+    return (8.7, y - 1.7, z + 1.6), (support[0] - 1.4, max(-9, support[1]) - 2.0, support[2] + 3.0)
 
 def gun_java():
     def vec(values):

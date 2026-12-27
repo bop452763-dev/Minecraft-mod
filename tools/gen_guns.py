@@ -1,4 +1,5 @@
 """3D geometry of every gun. Units are model pixels; the barrel points to -Z, x=8 is the middle."""
+import math
 
 def box(w, y0, y1, z0, z1, mat, g="body", x=0.0):
     return {"f": [8 + x - w / 2, y0, z0], "t": [8 + x + w / 2, y1, z1], "m": mat, "g": g}
@@ -185,7 +186,28 @@ def rot(el, angle, origin, axis="x"):
     el["r"] = {"origin": origin, "axis": axis, "angle": angle}
     return el
 
+RAKE_PIVOT = (7, 14)
+
+def raked(g, point):
+    """A point on the grip of a pistol whose grip leans back; other guns keep it where it is."""
+    if "rake" not in g:
+        return tuple(point)
+    a = math.radians(g["rake"])
+    dy, dz = point[1] - RAKE_PIVOT[0], point[2] - RAKE_PIVOT[1]
+    return (point[0], round(RAKE_PIVOT[0] + dy * math.cos(a) - dz * math.sin(a), 4),
+            round(RAKE_PIVOT[1] + dy * math.sin(a) + dz * math.cos(a), 4))
+
 def right_hand(g):
+    hand = upright_hand(g)
+    if "rake" not in g:
+        return hand
+    # The fingers wrap the leaning grip; the wrist only follows it, so the arm keeps its angle.
+    x, y, z = g["grip"]
+    _, ny, nz = raked(g, (x, y, z + 1.4))
+    return ([rot(e, g["rake"], [8, *RAKE_PIVOT]) for e in hand[:2]]
+            + [shift(e, ny - y, nz - z - 1.4) for e in hand[2:]])
+
+def upright_hand(g):
     x, y, z = g["grip"]
     return [box(2.5, y - 1.5, y + 1.4, z - 1.2, z + 1.7, "glove", "rhand", x=0.15),
             box(1.0, y + 1.0, y + 1.9, z - 2.4, z - 0.6, "glove", "rhand", x=1.0),
@@ -231,6 +253,9 @@ def stage_elements(g, stage, hands):
     out = []
     for el in g["parts"]:
         e = shift(el, drop if el["g"] == "mag" else 0.0, moved.get(el["g"], 0.0))
+        if drop and el["g"] == "mag" and "rake" in g:
+            a = math.radians(g["rake"])
+            e = shift(el, drop * math.cos(a), drop * math.sin(a))
         # Keep everything inside the limits of a block model.
         if e["f"][1] < -16 or e["t"][2] > 32:
             continue
