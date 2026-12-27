@@ -281,24 +281,26 @@ def parts(rows, **extra):
     return shaped(rows, **{ch: keys[ch] for ch in used})
 
 
+# Assembly uses existing parts; optics are complete assemblies, not bare lenses.
+# Eight consumed slots at most: the ninth holds the reusable blueprint.
 GUN_PARTS = {
     "glock17": ("pistol_receiver", "pistol_barrel", "pistol_slide", "trigger_group", "polymer_grip", "pistol_magazine"),
-    "deagle": ("pistol_receiver", "pistol_barrel", "pistol_slide", "trigger_group", "polymer_grip", "pistol_magazine", "gold"),
-    "uzi": ("pistol_receiver", "pistol_barrel", "pistol_slide", "trigger_group", "polymer_grip", "rifle_magazine"),
+    "deagle": ("pistol_receiver", "pistol_barrel", "pistol_slide", "trigger_group", "polymer_grip", "pistol_magazine", "steel_ingot*2"),
+    "uzi": ("pistol_receiver", "pistol_barrel", "rifle_bolt", "trigger_group", "polymer_grip", "rifle_magazine"),
     "mp5": ("rifle_receiver", "pistol_barrel", "rifle_bolt", "trigger_group", "polymer_furniture", "rifle_magazine"),
-    "p90": ("rifle_receiver", "pistol_barrel", "rifle_bolt", "trigger_group", "polymer_furniture", "rifle_magazine", "lens"),
+    "p90": ("rifle_receiver", "pistol_barrel", "rifle_bolt", "trigger_group", "polymer_furniture", "rifle_magazine", "red_dot", "spring"),
     "ak74": ("rifle_receiver", "rifle_barrel", "rifle_bolt", "trigger_group", "wood_furniture", "rifle_magazine"),
     "m4a1": ("rifle_receiver", "rifle_barrel", "rifle_bolt", "trigger_group", "polymer_furniture", "polymer_grip", "rifle_magazine"),
-    "aug": ("rifle_receiver", "rifle_barrel", "rifle_bolt", "trigger_group", "polymer_furniture", "rifle_magazine", "lens"),
-    "scar": ("rifle_receiver", "rifle_barrel", "heavy_bolt", "trigger_group", "polymer_furniture", "rifle_magazine"),
-    "m249": ("heavy_receiver", "rifle_barrel", "heavy_bolt", "trigger_group", "polymer_furniture", "box_magazine"),
+    "aug": ("rifle_receiver", "rifle_barrel", "rifle_bolt", "trigger_group", "polymer_furniture", "rifle_magazine", "acog_scope"),
+    "scar": ("heavy_receiver", "rifle_barrel", "heavy_bolt", "trigger_group", "polymer_furniture", "rifle_magazine"),
+    "m249": ("heavy_receiver", "rifle_barrel*2", "heavy_bolt", "trigger_group", "polymer_furniture", "box_magazine"),
     "m870": ("rifle_receiver", "shotgun_barrel", "rifle_bolt", "trigger_group", "wood_furniture", "shell_tube"),
-    "aa12": ("heavy_receiver", "shotgun_barrel", "rifle_bolt", "trigger_group", "polymer_furniture", "box_magazine"),
-    "svd": ("rifle_receiver", "sniper_barrel", "rifle_bolt", "trigger_group", "wood_furniture", "rifle_magazine", "lens"),
-    "awp": ("heavy_receiver", "sniper_barrel", "heavy_bolt", "trigger_group", "polymer_furniture", "rifle_magazine", "lens", "diamond"),
-    "m82": ("heavy_receiver", "sniper_barrel", "heavy_bolt", "trigger_group", "polymer_furniture", "box_magazine", "lens", "diamond"),
-    "rpg7": ("launcher_tube", "trigger_group", "wood_furniture", "polymer_grip", "lens"),
-    "m32": ("heavy_receiver", "launcher_tube", "trigger_group", "polymer_furniture", "revolver_cylinder", "lens"),
+    "aa12": ("heavy_receiver", "shotgun_barrel", "heavy_bolt", "trigger_group", "polymer_furniture", "box_magazine"),
+    "svd": ("rifle_receiver", "sniper_barrel", "rifle_bolt", "trigger_group", "wood_furniture", "rifle_magazine", "acog_scope"),
+    "awp": ("heavy_receiver", "sniper_barrel", "heavy_bolt", "trigger_group", "polymer_furniture", "rifle_magazine", "sniper_scope", "diamond"),
+    "m82": ("heavy_receiver", "sniper_barrel", "heavy_bolt", "trigger_group", "heavy_stock", "box_magazine", "sniper_scope", "diamond"),
+    "rpg7": ("launcher_tube*2", "trigger_group", "wood_furniture", "polymer_grip", "lens"),
+    "m32": ("heavy_receiver", "launcher_tube*2", "trigger_group", "polymer_furniture", "revolver_cylinder", "lens"),
 }
 
 ATTACHMENT_PARTS = {
@@ -311,8 +313,8 @@ ATTACHMENT_PARTS = {
     "sniper_scope": ("lens*3", "steel_ingot*2", "copper_plate"),
     "light_stock": ("polymer*2", "steel_ingot"), "heavy_stock": ("polymer_furniture", "steel_ingot*2"),
     "sniper_stock": ("wood_furniture", "spring", "steel_ingot"), "pistol_stock": ("steel_ingot", "spring", "copper_wire"),
-    "red_laser": ("circuit_board", "lens", "redstone"), "green_laser": ("circuit_board", "lens", "green"),
-    "blue_laser": ("circuit_board", "lens", "lapis"),
+    "red_laser": ("circuit_board", "lens", "redstone"), "green_laser": ("circuit_board*2", "lens*2", "redstone", "green"),
+    "blue_laser": ("circuit_board", "lens", "polymer", "lapis"),
     "vertical_grip": ("polymer*2",), "angled_grip": ("polymer", "steel_ingot"), "bipod": ("steel_ingot*2", "spring"),
     "extended_magazine": ("rifle_magazine", "spring", "polymer"), "drum_magazine": ("box_magazine", "spring*2", "steel_ingot"),
     "quick_magazine": ("pistol_magazine", "spring", "copper_wire"),

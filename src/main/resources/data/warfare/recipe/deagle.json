@@ -9,7 +9,8 @@
   "warfare:trigger_group",
   "warfare:polymer_grip",
   "warfare:pistol_magazine",
-  "minecraft:gold_ingot"
+  "warfare:steel_ingot",
+  "warfare:steel_ingot"
  ],
  "result": {
   "id": "warfare:deagle",

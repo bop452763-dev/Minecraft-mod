@@ -59,37 +59,37 @@ public final class BlueprintData {
 		Map.entry("glock17", List.of(
 				new Recipe("warfare:glock17", 1, new String[] {"warfare:blueprint_glock17", "warfare:pistol_receiver", "warfare:pistol_barrel", "warfare:pistol_slide", "warfare:trigger_group", "warfare:polymer_grip", "warfare:pistol_magazine", "", ""}))),
 		Map.entry("deagle", List.of(
-				new Recipe("warfare:deagle", 1, new String[] {"warfare:blueprint_deagle", "warfare:pistol_receiver", "warfare:pistol_barrel", "warfare:pistol_slide", "warfare:trigger_group", "warfare:polymer_grip", "warfare:pistol_magazine", "minecraft:gold_ingot", ""}))),
+				new Recipe("warfare:deagle", 1, new String[] {"warfare:blueprint_deagle", "warfare:pistol_receiver", "warfare:pistol_barrel", "warfare:pistol_slide", "warfare:trigger_group", "warfare:polymer_grip", "warfare:pistol_magazine", "warfare:steel_ingot", "warfare:steel_ingot"}))),
 		Map.entry("uzi", List.of(
-				new Recipe("warfare:uzi", 1, new String[] {"warfare:blueprint_uzi", "warfare:pistol_receiver", "warfare:pistol_barrel", "warfare:pistol_slide", "warfare:trigger_group", "warfare:polymer_grip", "warfare:rifle_magazine", "", ""}))),
+				new Recipe("warfare:uzi", 1, new String[] {"warfare:blueprint_uzi", "warfare:pistol_receiver", "warfare:pistol_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_grip", "warfare:rifle_magazine", "", ""}))),
 		Map.entry("mp5", List.of(
 				new Recipe("warfare:mp5", 1, new String[] {"warfare:blueprint_mp5", "warfare:rifle_receiver", "warfare:pistol_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "", ""}))),
 		Map.entry("p90", List.of(
-				new Recipe("warfare:p90", 1, new String[] {"warfare:blueprint_p90", "warfare:rifle_receiver", "warfare:pistol_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "warfare:lens", ""}))),
+				new Recipe("warfare:p90", 1, new String[] {"warfare:blueprint_p90", "warfare:rifle_receiver", "warfare:pistol_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "warfare:red_dot", "warfare:spring"}))),
 		Map.entry("ak74", List.of(
 				new Recipe("warfare:ak74", 1, new String[] {"warfare:blueprint_ak74", "warfare:rifle_receiver", "warfare:rifle_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:wood_furniture", "warfare:rifle_magazine", "", ""}))),
 		Map.entry("m4a1", List.of(
 				new Recipe("warfare:m4a1", 1, new String[] {"warfare:blueprint_m4a1", "warfare:rifle_receiver", "warfare:rifle_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:polymer_grip", "warfare:rifle_magazine", ""}))),
 		Map.entry("aug", List.of(
-				new Recipe("warfare:aug", 1, new String[] {"warfare:blueprint_aug", "warfare:rifle_receiver", "warfare:rifle_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "warfare:lens", ""}))),
+				new Recipe("warfare:aug", 1, new String[] {"warfare:blueprint_aug", "warfare:rifle_receiver", "warfare:rifle_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "warfare:acog_scope", ""}))),
 		Map.entry("scar", List.of(
-				new Recipe("warfare:scar", 1, new String[] {"warfare:blueprint_scar", "warfare:rifle_receiver", "warfare:rifle_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "", ""}))),
+				new Recipe("warfare:scar", 1, new String[] {"warfare:blueprint_scar", "warfare:heavy_receiver", "warfare:rifle_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "", ""}))),
 		Map.entry("m249", List.of(
-				new Recipe("warfare:m249", 1, new String[] {"warfare:blueprint_m249", "warfare:heavy_receiver", "warfare:rifle_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:box_magazine", "", ""}))),
+				new Recipe("warfare:m249", 1, new String[] {"warfare:blueprint_m249", "warfare:heavy_receiver", "warfare:rifle_barrel", "warfare:rifle_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:box_magazine", ""}))),
 		Map.entry("m870", List.of(
 				new Recipe("warfare:m870", 1, new String[] {"warfare:blueprint_m870", "warfare:rifle_receiver", "warfare:shotgun_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:wood_furniture", "warfare:shell_tube", "", ""}))),
 		Map.entry("aa12", List.of(
-				new Recipe("warfare:aa12", 1, new String[] {"warfare:blueprint_aa12", "warfare:heavy_receiver", "warfare:shotgun_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:box_magazine", "", ""}))),
+				new Recipe("warfare:aa12", 1, new String[] {"warfare:blueprint_aa12", "warfare:heavy_receiver", "warfare:shotgun_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:box_magazine", "", ""}))),
 		Map.entry("svd", List.of(
-				new Recipe("warfare:svd", 1, new String[] {"warfare:blueprint_svd", "warfare:rifle_receiver", "warfare:sniper_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:wood_furniture", "warfare:rifle_magazine", "warfare:lens", ""}))),
+				new Recipe("warfare:svd", 1, new String[] {"warfare:blueprint_svd", "warfare:rifle_receiver", "warfare:sniper_barrel", "warfare:rifle_bolt", "warfare:trigger_group", "warfare:wood_furniture", "warfare:rifle_magazine", "warfare:acog_scope", ""}))),
 		Map.entry("awp", List.of(
-				new Recipe("warfare:awp", 1, new String[] {"warfare:blueprint_awp", "warfare:heavy_receiver", "warfare:sniper_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "warfare:lens", "minecraft:diamond"}))),
+				new Recipe("warfare:awp", 1, new String[] {"warfare:blueprint_awp", "warfare:heavy_receiver", "warfare:sniper_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:rifle_magazine", "warfare:sniper_scope", "minecraft:diamond"}))),
 		Map.entry("m82", List.of(
-				new Recipe("warfare:m82", 1, new String[] {"warfare:blueprint_m82", "warfare:heavy_receiver", "warfare:sniper_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:box_magazine", "warfare:lens", "minecraft:diamond"}))),
+				new Recipe("warfare:m82", 1, new String[] {"warfare:blueprint_m82", "warfare:heavy_receiver", "warfare:sniper_barrel", "warfare:heavy_bolt", "warfare:trigger_group", "warfare:heavy_stock", "warfare:box_magazine", "warfare:sniper_scope", "minecraft:diamond"}))),
 		Map.entry("rpg7", List.of(
-				new Recipe("warfare:rpg7", 1, new String[] {"warfare:blueprint_rpg7", "warfare:launcher_tube", "warfare:trigger_group", "warfare:wood_furniture", "warfare:polymer_grip", "warfare:lens", "", "", ""}))),
+				new Recipe("warfare:rpg7", 1, new String[] {"warfare:blueprint_rpg7", "warfare:launcher_tube", "warfare:launcher_tube", "warfare:trigger_group", "warfare:wood_furniture", "warfare:polymer_grip", "warfare:lens", "", ""}))),
 		Map.entry("m32", List.of(
-				new Recipe("warfare:m32", 1, new String[] {"warfare:blueprint_m32", "warfare:heavy_receiver", "warfare:launcher_tube", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:revolver_cylinder", "warfare:lens", "", ""}))),
+				new Recipe("warfare:m32", 1, new String[] {"warfare:blueprint_m32", "warfare:heavy_receiver", "warfare:launcher_tube", "warfare:launcher_tube", "warfare:trigger_group", "warfare:polymer_furniture", "warfare:revolver_cylinder", "warfare:lens", ""}))),
 		Map.entry("muzzles", List.of(
 				new Recipe("warfare:pistol_suppressor", 1, new String[] {"warfare:blueprint_muzzles", "warfare:steel_ingot", "warfare:steel_ingot", "warfare:polymer", "", "", "", "", ""}),
 				new Recipe("warfare:rifle_suppressor", 1, new String[] {"warfare:blueprint_muzzles", "warfare:steel_ingot", "warfare:steel_ingot", "warfare:steel_ingot", "warfare:polymer", "", "", "", ""}),
@@ -113,8 +113,8 @@ public final class BlueprintData {
 				new Recipe("warfare:pistol_stock", 1, new String[] {"warfare:blueprint_stocks", "warfare:steel_ingot", "warfare:spring", "warfare:copper_wire", "", "", "", "", ""}))),
 		Map.entry("lasers", List.of(
 				new Recipe("warfare:red_laser", 1, new String[] {"warfare:blueprint_lasers", "warfare:circuit_board", "warfare:lens", "minecraft:redstone", "", "", "", "", ""}),
-				new Recipe("warfare:green_laser", 1, new String[] {"warfare:blueprint_lasers", "warfare:circuit_board", "warfare:lens", "minecraft:green_dye", "", "", "", "", ""}),
-				new Recipe("warfare:blue_laser", 1, new String[] {"warfare:blueprint_lasers", "warfare:circuit_board", "warfare:lens", "minecraft:lapis_lazuli", "", "", "", "", ""}))),
+				new Recipe("warfare:green_laser", 1, new String[] {"warfare:blueprint_lasers", "warfare:circuit_board", "warfare:circuit_board", "warfare:lens", "warfare:lens", "minecraft:redstone", "minecraft:green_dye", "", ""}),
+				new Recipe("warfare:blue_laser", 1, new String[] {"warfare:blueprint_lasers", "warfare:circuit_board", "warfare:lens", "warfare:polymer", "minecraft:lapis_lazuli", "", "", "", ""}))),
 		Map.entry("tactical", List.of(
 				new Recipe("warfare:vertical_grip", 1, new String[] {"warfare:blueprint_tactical", "warfare:polymer", "warfare:polymer", "", "", "", "", "", ""}),
 				new Recipe("warfare:angled_grip", 1, new String[] {"warfare:blueprint_tactical", "warfare:polymer", "warfare:steel_ingot", "", "", "", "", "", ""}),

@@ -1,0 +1,614 @@
+{
+  "glock17": {
+    "before": {
+      "#minecraft:coals": "11/2",
+      "minecraft:clay_ball": "2",
+      "minecraft:copper_ingot": "1",
+      "minecraft:iron_ingot": "85/12"
+    },
+    "after": {
+      "#minecraft:coals": "11/2",
+      "minecraft:clay_ball": "2",
+      "minecraft:copper_ingot": "1",
+      "minecraft:iron_ingot": "85/12"
+    }
+  },
+  "deagle": {
+    "before": {
+      "#minecraft:coals": "11/2",
+      "minecraft:clay_ball": "2",
+      "minecraft:copper_ingot": "1",
+      "minecraft:gold_ingot": "1",
+      "minecraft:iron_ingot": "85/12"
+    },
+    "after": {
+      "#minecraft:coals": "13/2",
+      "minecraft:clay_ball": "2",
+      "minecraft:copper_ingot": "1",
+      "minecraft:iron_ingot": "109/12"
+    }
+  },
+  "uzi": {
+    "before": {
+      "#minecraft:coals": "11/2",
+      "minecraft:clay_ball": "2",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "85/12"
+    },
+    "after": {
+      "#minecraft:coals": "6",
+      "minecraft:clay_ball": "2",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "97/12"
+    }
+  },
+  "mp5": {
+    "before": {
+      "#minecraft:coals": "8",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "121/12"
+    },
+    "after": {
+      "#minecraft:coals": "8",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "121/12"
+    }
+  },
+  "p90": {
+    "before": {
+      "#minecraft:coals": "8",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "2",
+      "minecraft:glass": "1",
+      "minecraft:iron_ingot": "121/12"
+    },
+    "after": {
+      "#minecraft:coals": "17/2",
+      "minecraft:clay_ball": "7/2",
+      "minecraft:copper_ingot": "10/3",
+      "minecraft:glass": "1",
+      "minecraft:iron_ingot": "91/9",
+      "minecraft:redstone": "1"
+    }
+  },
+  "ak74": {
+    "before": {
+      "#minecraft:coals": "13/2",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "145/12"
+    },
+    "after": {
+      "#minecraft:coals": "13/2",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "145/12"
+    }
+  },
+  "m4a1": {
+    "before": {
+      "#minecraft:coals": "10",
+      "minecraft:clay_ball": "9/2",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "133/12"
+    },
+    "after": {
+      "#minecraft:coals": "10",
+      "minecraft:clay_ball": "9/2",
+      "minecraft:copper_ingot": "3/2",
+      "minecraft:iron_ingot": "133/12"
+    }
+  },
+  "aug": {
+    "before": {
+      "#minecraft:coals": "17/2",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "2",
+      "minecraft:glass": "1",
+      "minecraft:iron_ingot": "133/12"
+    },
+    "after": {
+      "#minecraft:coals": "19/2",
+      "minecraft:clay_ball": "7/2",
+      "minecraft:copper_ingot": "5/2",
+      "minecraft:glass": "2",
+      "minecraft:iron_ingot": "145/12"
+    }
+  },
+  "scar": {
+    "before": {
+      "#minecraft:coals": "9",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:iron_ingot": "109/9"
+    },
+    "after": {
+      "#minecraft:coals": "10",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:iron_ingot": "127/9"
+    }
+  },
+  "m249": {
+    "before": {
+      "#minecraft:coals": "10",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "14/3",
+      "minecraft:iron_ingot": "127/9"
+    },
+    "after": {
+      "#minecraft:coals": "23/2",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "14/3",
+      "minecraft:iron_ingot": "154/9"
+    }
+  },
+  "m870": {
+    "before": {
+      "#minecraft:coals": "8",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "2",
+      "minecraft:iron_ingot": "181/12"
+    },
+    "after": {
+      "#minecraft:coals": "8",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "2",
+      "minecraft:iron_ingot": "181/12"
+    }
+  },
+  "aa12": {
+    "before": {
+      "#minecraft:coals": "11",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "9/2",
+      "minecraft:iron_ingot": "193/12"
+    },
+    "after": {
+      "#minecraft:coals": "23/2",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "14/3",
+      "minecraft:iron_ingot": "154/9"
+    }
+  },
+  "svd": {
+    "before": {
+      "#minecraft:coals": "13/2",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "3",
+      "minecraft:glass": "1",
+      "minecraft:gold_ingot": "1/18",
+      "minecraft:iron_ingot": "145/12"
+    },
+    "after": {
+      "#minecraft:coals": "15/2",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "1",
+      "minecraft:copper_ingot": "7/2",
+      "minecraft:glass": "2",
+      "minecraft:gold_ingot": "1/18",
+      "minecraft:iron_ingot": "157/12"
+    }
+  },
+  "awp": {
+    "before": {
+      "#minecraft:coals": "10",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "19/6",
+      "minecraft:diamond": "1",
+      "minecraft:glass": "1",
+      "minecraft:gold_ingot": "1/18",
+      "minecraft:iron_ingot": "127/9"
+    },
+    "after": {
+      "#minecraft:coals": "11",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "14/3",
+      "minecraft:diamond": "1",
+      "minecraft:glass": "3",
+      "minecraft:gold_ingot": "1/18",
+      "minecraft:iron_ingot": "145/9"
+    }
+  },
+  "m82": {
+    "before": {
+      "#minecraft:coals": "10",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "37/6",
+      "minecraft:diamond": "1",
+      "minecraft:glass": "1",
+      "minecraft:gold_ingot": "1/18",
+      "minecraft:iron_ingot": "127/9"
+    },
+    "after": {
+      "#minecraft:coals": "12",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "23/3",
+      "minecraft:diamond": "1",
+      "minecraft:glass": "3",
+      "minecraft:gold_ingot": "1/18",
+      "minecraft:iron_ingot": "163/9"
+    }
+  },
+  "rpg7": {
+    "before": {
+      "#minecraft:coals": "6",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "3/2",
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:iron_ingot": "325/36"
+    },
+    "after": {
+      "#minecraft:coals": "9",
+      "#minecraft:planks": "4",
+      "minecraft:clay_ball": "3/2",
+      "minecraft:copper_ingot": "8/3",
+      "minecraft:glass": "1",
+      "minecraft:iron_ingot": "541/36"
+    }
+  },
+  "m32": {
+    "before": {
+      "#minecraft:coals": "12",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "23/6",
+      "minecraft:glass": "1",
+      "minecraft:iron_ingot": "325/18"
+    },
+    "after": {
+      "#minecraft:coals": "15",
+      "minecraft:clay_ball": "3",
+      "minecraft:copper_ingot": "29/6",
+      "minecraft:glass": "1",
+      "minecraft:iron_ingot": "433/18"
+    }
+  },
+  "pistol_suppressor": {
+    "before": {
+      "#minecraft:coals": "3/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:iron_ingot": "2"
+    },
+    "after": {
+      "#minecraft:coals": "3/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:iron_ingot": "2"
+    }
+  },
+  "rifle_suppressor": {
+    "before": {
+      "#minecraft:coals": "2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:iron_ingot": "3"
+    },
+    "after": {
+      "#minecraft:coals": "2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:iron_ingot": "3"
+    }
+  },
+  "heavy_suppressor": {
+    "before": {
+      "#minecraft:coals": "3",
+      "minecraft:clay_ball": "1",
+      "minecraft:iron_ingot": "4"
+    },
+    "after": {
+      "#minecraft:coals": "3",
+      "minecraft:clay_ball": "1",
+      "minecraft:iron_ingot": "4"
+    }
+  },
+  "shotgun_suppressor": {
+    "before": {
+      "#minecraft:coals": "3/2",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "3"
+    },
+    "after": {
+      "#minecraft:coals": "3/2",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "3"
+    }
+  },
+  "compensator": {
+    "before": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "1"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "1"
+    }
+  },
+  "muzzle_brake": {
+    "before": {
+      "#minecraft:coals": "1",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "2"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "2"
+    }
+  },
+  "flash_hider": {
+    "before": {
+      "#minecraft:coals": "1",
+      "minecraft:iron_ingot": "2"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "minecraft:iron_ingot": "2"
+    }
+  },
+  "barrel_extension": {
+    "before": {
+      "#minecraft:coals": "2",
+      "minecraft:iron_ingot": "4"
+    },
+    "after": {
+      "#minecraft:coals": "2",
+      "minecraft:iron_ingot": "4"
+    }
+  },
+  "choke": {
+    "before": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "1/6",
+      "minecraft:iron_ingot": "37/36"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "1/6",
+      "minecraft:iron_ingot": "37/36"
+    }
+  },
+  "red_dot": {
+    "before": {
+      "#minecraft:coals": "1/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:redstone": "1"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:redstone": "1"
+    }
+  },
+  "reflex_sight": {
+    "before": {
+      "minecraft:copper_ingot": "13/6",
+      "minecraft:glass": "1",
+      "minecraft:redstone": "1"
+    },
+    "after": {
+      "minecraft:copper_ingot": "13/6",
+      "minecraft:glass": "1",
+      "minecraft:redstone": "1"
+    }
+  },
+  "holo_sight": {
+    "before": {
+      "#minecraft:coals": "1/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "13/6",
+      "minecraft:glass": "2",
+      "minecraft:redstone": "1"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "13/6",
+      "minecraft:glass": "2",
+      "minecraft:redstone": "1"
+    }
+  },
+  "acog_scope": {
+    "before": {
+      "#minecraft:coals": "1",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "1",
+      "minecraft:glass": "2",
+      "minecraft:iron_ingot": "1"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "1",
+      "minecraft:glass": "2",
+      "minecraft:iron_ingot": "1"
+    }
+  },
+  "sniper_scope": {
+    "before": {
+      "#minecraft:coals": "1",
+      "minecraft:copper_ingot": "2",
+      "minecraft:glass": "3",
+      "minecraft:iron_ingot": "2"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "minecraft:copper_ingot": "2",
+      "minecraft:glass": "3",
+      "minecraft:iron_ingot": "2"
+    }
+  },
+  "light_stock": {
+    "before": {
+      "#minecraft:coals": "3/2",
+      "minecraft:clay_ball": "1",
+      "minecraft:iron_ingot": "1"
+    },
+    "after": {
+      "#minecraft:coals": "3/2",
+      "minecraft:clay_ball": "1",
+      "minecraft:iron_ingot": "1"
+    }
+  },
+  "heavy_stock": {
+    "before": {
+      "#minecraft:coals": "7/2",
+      "minecraft:clay_ball": "5/2",
+      "minecraft:iron_ingot": "2"
+    },
+    "after": {
+      "#minecraft:coals": "7/2",
+      "minecraft:clay_ball": "5/2",
+      "minecraft:iron_ingot": "2"
+    }
+  },
+  "sniper_stock": {
+    "before": {
+      "#minecraft:coals": "1",
+      "#minecraft:planks": "4",
+      "minecraft:copper_ingot": "1/6",
+      "minecraft:iron_ingot": "73/36"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "#minecraft:planks": "4",
+      "minecraft:copper_ingot": "1/6",
+      "minecraft:iron_ingot": "73/36"
+    }
+  },
+  "pistol_stock": {
+    "before": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "37/36"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "1/2",
+      "minecraft:iron_ingot": "37/36"
+    }
+  },
+  "red_laser": {
+    "before": {
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:redstone": "2"
+    },
+    "after": {
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:redstone": "2"
+    }
+  },
+  "green_laser": {
+    "before": {
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:green_dye": "1",
+      "minecraft:redstone": "1"
+    },
+    "after": {
+      "minecraft:copper_ingot": "10/3",
+      "minecraft:glass": "2",
+      "minecraft:green_dye": "1",
+      "minecraft:redstone": "3"
+    }
+  },
+  "blue_laser": {
+    "before": {
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:lapis_lazuli": "1",
+      "minecraft:redstone": "1"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "5/3",
+      "minecraft:glass": "1",
+      "minecraft:lapis_lazuli": "1",
+      "minecraft:redstone": "1"
+    }
+  },
+  "vertical_grip": {
+    "before": {
+      "#minecraft:coals": "1",
+      "minecraft:clay_ball": "1"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "minecraft:clay_ball": "1"
+    }
+  },
+  "angled_grip": {
+    "before": {
+      "#minecraft:coals": "1",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:iron_ingot": "1"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:iron_ingot": "1"
+    }
+  },
+  "bipod": {
+    "before": {
+      "#minecraft:coals": "1",
+      "minecraft:copper_ingot": "1/6",
+      "minecraft:iron_ingot": "73/36"
+    },
+    "after": {
+      "#minecraft:coals": "1",
+      "minecraft:copper_ingot": "1/6",
+      "minecraft:iron_ingot": "73/36"
+    }
+  },
+  "extended_magazine": {
+    "before": {
+      "#minecraft:coals": "1/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "4/3",
+      "minecraft:iron_ingot": "1/18"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:clay_ball": "1/2",
+      "minecraft:copper_ingot": "4/3",
+      "minecraft:iron_ingot": "1/18"
+    }
+  },
+  "drum_magazine": {
+    "before": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "9/2",
+      "minecraft:iron_ingot": "13/12"
+    },
+    "after": {
+      "#minecraft:coals": "1/2",
+      "minecraft:copper_ingot": "9/2",
+      "minecraft:iron_ingot": "13/12"
+    }
+  },
+  "quick_magazine": {
+    "before": {
+      "minecraft:copper_ingot": "7/6",
+      "minecraft:iron_ingot": "1/18"
+    },
+    "after": {
+      "minecraft:copper_ingot": "7/6",
+      "minecraft:iron_ingot": "1/18"
+    }
+  }
+}

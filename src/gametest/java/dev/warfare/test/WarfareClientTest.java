@@ -71,6 +71,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 			this.manual(context, server);
 			this.structures(context, world, server);
 			this.crafting(server);
+			this.craftingScreens(context, world, server);
 			this.loot(context, server);
 			this.damage(context, server);
 			this.sides(context, server);
@@ -142,14 +143,92 @@ public class WarfareClientTest implements FabricClientGameTest {
 				ItemStack result = found.get().value().assemble(input);
 				String wanted = json.getAsJsonObject("result").get("id").getAsString();
 				if (!BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals(wanted)) return "gives " + result;
+				int expectedCount = json.getAsJsonObject("result").get("count").getAsInt();
+				if (result.getCount() != expectedCount) return "wrong output count " + result.getCount();
 				boolean blueprint = grid.stream().anyMatch(i -> ModItems.BLUEPRINTS.contains(i.getItem()));
 				boolean kept = found.get().value().getRemainingItems(input).stream()
 						.anyMatch(i -> ModItems.BLUEPRINTS.contains(i.getItem()));
-				return blueprint && !kept ? "blueprint used up" : "";
+				if (blueprint && !kept) return "blueprint used up";
+				// Exercise vanilla output-slot extraction, consumption and remainders too,
+				// not just RecipeManager matching/assemble.
+				var player = s.getPlayerList().getPlayers().getFirst();
+				var menu = new net.minecraft.world.inventory.CraftingMenu(123, player.getInventory(),
+						net.minecraft.world.inventory.ContainerLevelAccess.create(s.overworld(), new BlockPos(0, -60, 0)));
+				for (int y = 0; y < input.height(); y++) {
+					for (int x = 0; x < input.width(); x++) {
+						menu.getInputGridSlots().get(y * 3 + x).set(input.getItem(x, y).copy());
+					}
+				}
+				var taken = menu.getResultSlot().safeTake(expectedCount, expectedCount, player);
+				if (!ItemStack.isSameItemSameComponents(taken, result) || taken.getCount() != expectedCount)
+					return "vanilla result slot gave " + taken;
+				int blueprintsLeft = 0;
+				for (var slot : menu.getInputGridSlots()) {
+					if (ModItems.BLUEPRINTS.contains(slot.getItem().getItem())) blueprintsLeft += slot.getItem().getCount();
+					else if (!slot.getItem().isEmpty()) return "ingredient not consumed: " + slot.getItem();
+				}
+				if (blueprintsLeft != (blueprint ? 1 : 0)) return "wrong blueprint remainder " + blueprintsLeft;
+				// Removing a required input must not yield the same recipe.
+				for (int i = 0; i < grid.size(); i++) {
+					if (grid.get(i).isEmpty()) continue;
+					List<ItemStack> missing = new ArrayList<>(grid);
+					missing.set(i, ItemStack.EMPTY);
+					var invalid = CraftingInput.of(input.width(), input.height(), missing);
+					if (found.get().value().matches(invalid, s.overworld())) return "matches with missing ingredient " + i;
+				}
+				return "";
 			});
-			if (!problem.isEmpty()) this.check(false, "recipe " + name + ": " + problem);
+			this.check(problem.isEmpty(), "recipe " + name + (problem.isEmpty() ? ": matched, taken, consumed, remainder verified" : ": " + problem));
 		}
 		this.check(true, "crafted recipes: " + names.size());
+	}
+
+
+	/** Representative real crafting-table UI: take the output with a mouse click. */
+	private void craftingScreens(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
+		server.runCommand("gamemode survival @p");
+		server.runCommand("clear @p");
+		server.runCommand("tp @p 0.5 -60 0.5 0 0");
+		// The structure scenario just left us thousands of blocks away. Teleport
+		// packets/chunks must arrive before setblock or the table is never placed.
+		context.waitTicks(20);
+		world.getConnection().waitForChunksRender();
+		server.runCommand("fill -1 -61 -1 1 -61 3 minecraft:smooth_stone");
+		server.runCommand("setblock 0 -60 2 minecraft:crafting_table");
+		this.check(server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(0, -60, 2)).is(Blocks.CRAFTING_TABLE)),
+				"crafting table placed in loaded chunk");
+		for (String name : List.of("glock17", "m82", "green_laser", "drum_magazine")) {
+			context.getInput().lookAt(new BlockPos(0, -60, 2));
+			context.waitTicks(5);
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitForScreen(net.minecraft.client.gui.screens.inventory.CraftingScreen.class);
+			server.runOnServer(s -> {
+				var player = s.getPlayerList().getPlayers().getFirst();
+				var menu = (net.minecraft.world.inventory.CraftingMenu) player.containerMenu;
+				try (var in = WarfareClientTest.class.getResourceAsStream("/data/warfare/recipe/" + name + ".json")) {
+					var items = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+							.getAsJsonObject().getAsJsonArray("ingredients");
+					for (int i = 0; i < items.size(); i++) menu.getInputGridSlots().get(i).set(ingredient(items.get(i).getAsString()));
+				} catch (IOException e) { throw new AssertionError(e); }
+				menu.broadcastChanges();
+			});
+			context.waitTicks(10);
+			context.takeScreenshot("recipe_" + name + "_before_take");
+			int[] corner = context.computeOnClient(c -> new int[] {
+					(c.getWindow().getGuiScaledWidth() - 176) / 2, (c.getWindow().getGuiScaledHeight() - 166) / 2});
+			click(context, corner[0] + 132, corner[1] + 43);
+			boolean taken = server.computeOnServer(s -> {
+				var player = s.getPlayerList().getPlayers().getFirst();
+				return BuiltInRegistries.ITEM.getKey(player.containerMenu.getCarried().getItem()).toString().equals("warfare:" + name)
+						&& player.containerMenu.slots.subList(1, 10).stream()
+								.filter(slot -> ModItems.BLUEPRINTS.contains(slot.getItem().getItem())).count() == 1;
+			});
+			this.check(taken, "crafting table UI took " + name + " and kept blueprint");
+			context.takeScreenshot("recipe_" + name + "_after_take");
+			context.getInput().pressKey(o -> o.keyInventory);
+			context.waitTicks(5);
+			server.runCommand("clear @p");
+		}
 	}
 
 	private static int count(TestServerContext server, int x, java.util.function.Predicate<ItemStack> wanted) {

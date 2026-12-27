@@ -9,7 +9,8 @@
   "warfare:trigger_group",
   "warfare:polymer_furniture",
   "warfare:rifle_magazine",
-  "warfare:lens"
+  "warfare:red_dot",
+  "warfare:spring"
  ],
  "result": {
   "id": "warfare:p90",
