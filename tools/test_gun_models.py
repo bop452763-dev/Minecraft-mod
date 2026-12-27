@@ -217,6 +217,25 @@ class GunModelsTest(unittest.TestCase):
                 self.assertTrue(any(contains(bounds[i], target) for i in visited),
                                 f"{name}: elevated mount floats above the receiver")
 
+    def test_mp5_cocking_tube_rests_on_the_barrel(self):
+        """The tube with the front sight used to hang in the air, joined only at the receiver."""
+        gun = self.guns["mp5"]
+        solid = [gen_assets.bounds([e]) for e in gun["parts"] if e["g"] == "body"]
+        for z in (-3, -1, 1, 3, 5):
+            spans = sorted((lo[1], hi[1]) for lo, hi in solid if lo[0] <= 8 <= hi[0] and lo[2] <= z <= hi[2])
+            top = gen_attach.barrel(gun)[0]
+            for low, high in spans:
+                if low <= top + .021:
+                    top = max(top, high)
+            self.assertGreater(top, 10, f"open air between the barrel and the tube at z={z}")
+
+    def test_mp5_sights_leave_the_aiming_line_open(self):
+        gun = self.guns["mp5"]
+        for e in gun["parts"]:
+            low, high = gen_assets.bounds([e])
+            if e["g"] == "sight" and "r" not in e and low[0] < 8 < high[0]:
+                self.assertFalse(low[1] < gun["sight"] + .1 < high[1], e)
+
 
 if __name__ == "__main__":
     unittest.main()

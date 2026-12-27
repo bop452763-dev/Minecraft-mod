@@ -4,6 +4,7 @@ import json, math, os, random, shutil, subprocess, tempfile, wave
 import numpy as np
 from PIL import Image, ImageDraw
 import gen_attach
+import gen_smoke
 import gen_craft
 import gen_guns
 
@@ -498,7 +499,8 @@ def particles():
     dump({"textures": puts("bullet_hole", holes)}, ASSETS, "particles/bullet_hole.json")
     dump({"textures": puts("muzzle_flash", flashes)}, ASSETS, "particles/muzzle_flash.json")
     dump({"textures": puts("tracer", [tracer])}, ASSETS, "particles/tracer.json")
-    smoke = puts("smoke", puffs)
+    # Keep the earlier RNG draws stable for unrelated particles; cloud sprites have their own seed.
+    smoke = puts("smoke", gen_smoke.sprites())
     dump({"textures": smoke}, ASSETS, "particles/smoke_cloud.json")
     dump({"textures": smoke}, ASSETS, "particles/gun_smoke.json")
 

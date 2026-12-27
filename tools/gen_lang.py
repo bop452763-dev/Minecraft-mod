@@ -83,8 +83,8 @@ def two(i, en1, en2, ru1, ru2):
 # %1$s = use key, %2$s = sneak key, %3$s = night vision key
 two("frag_grenade", "[%1$s] - throw, with [%2$s] - short lob", "Explodes after 3.5 s",
     "[%1$s] — бросить, с [%2$s] — навесом рядом", "Взрыв через 3,5 секунды")
-two("smoke_grenade", "[%1$s] - throw", "Smoke hides you from soldiers for 20 s",
-    "[%1$s] — бросить", "Дым на 20 с скрывает от солдат")
+two("smoke_grenade", "[%1$s] - throw", "A 60 s smoke screen that gradually disperses",
+    "[%1$s] — бросить", "Дымовая завеса на 60 с с плавным рассеиванием")
 two("molotov", "[%1$s] - throw", "Breaks on impact and sets fire", "[%1$s] — бросить", "Разбивается и поджигает всё вокруг")
 two("combat_helmet", "[%1$s] - put on", "No extra headshot damage", "[%1$s] — надеть", "Убирает добавочный урон в голову")
 two("assault_helmet", "[%1$s] - put on", "Headshots do 25% less damage", "[%1$s] — надеть", "Пули в голову слабее на 25%%")

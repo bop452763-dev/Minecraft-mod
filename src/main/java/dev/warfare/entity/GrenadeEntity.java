@@ -3,9 +3,9 @@ package dev.warfare.entity;
 import dev.warfare.combat.Blast;
 import dev.warfare.combat.Combat;
 import dev.warfare.combat.Smoke;
+import dev.warfare.combat.SmokeProfile;
 import dev.warfare.registry.ModEntities;
 import dev.warfare.registry.ModItems;
-import dev.warfare.registry.ModParticles;
 import dev.warfare.registry.ModSounds;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -34,7 +34,7 @@ public class GrenadeEntity extends Entity implements ItemSupplier {
 		FRAG, SMOKE, MOLOTOV
 	}
 
-	private static final int SMOKE_TICKS = 400;
+	private static final int SMOKE_TICKS = SmokeProfile.SCREEN_TICKS;
 	private UUID owner;
 	private int time;
 
@@ -113,15 +113,11 @@ public class GrenadeEntity extends Entity implements ItemSupplier {
 	private void smoke(ServerLevel level) {
 		if (this.time < 30) return;
 		if (this.time == 30) {
-			Smoke.add(level, this.position().add(0, 1.2, 0), SMOKE_TICKS);
+			Smoke.add(level, this.position().add(0, 1.7, 0), SMOKE_TICKS);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.HISS, SoundSource.BLOCKS, 2f, 1f);
 		}
-		if (this.time % 2 == 0 && this.time < 30 + SMOKE_TICKS - 100) {
-			double grow = Math.min(1.0, (this.time - 30) / 60.0);
-			level.sendParticles(ModParticles.SMOKE_CLOUD, this.getX(), this.getY() + 1.1, this.getZ(), 6,
-					1.8 * grow, 0.8 * grow, 1.8 * grow, 0.01);
-		}
-		if (this.time >= 30 + SMOKE_TICKS) this.discard();
+		// The cloud owns emission; the item cannot drift away from the sight-blocking zone.
+		this.discard();
 	}
 
 	private void burst(ServerLevel level) {

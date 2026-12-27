@@ -102,7 +102,7 @@
  "hint.warfare.frag_grenade.1": "[%1$s] — бросить, с [%2$s] — навесом рядом",
  "hint.warfare.frag_grenade.2": "Взрыв через 3,5 секунды",
  "hint.warfare.smoke_grenade.1": "[%1$s] — бросить",
- "hint.warfare.smoke_grenade.2": "Дым на 20 с скрывает от солдат",
+ "hint.warfare.smoke_grenade.2": "Дымовая завеса на 60 с с плавным рассеиванием",
  "hint.warfare.molotov.1": "[%1$s] — бросить",
  "hint.warfare.molotov.2": "Разбивается и поджигает всё вокруг",
  "hint.warfare.combat_helmet.1": "[%1$s] — надеть",

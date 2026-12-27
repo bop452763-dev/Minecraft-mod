@@ -1,5 +1,7 @@
 package dev.warfare.entity;
 
+import dev.warfare.combat.Smoke;
+import dev.warfare.registry.ModParticles;
 import dev.warfare.registry.ModEntities;
 import dev.warfare.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
@@ -68,10 +70,12 @@ public class RocketEntity extends Entity implements ItemSupplier {
 			if (hit) {
 				level.explode(this.owner == null ? this : this.owner, end.x, end.y, end.z, this.rocket() ? 4f : 2.8f,
 						this.rocket() ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE);
+				Smoke.addBlast(level, end.add(0, 1.7, 0));
 				this.discard();
 				return;
 			}
-			level.sendParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 2, 0.05, 0.05, 0.05, 0.01);
+			if (this.time % 2 == 0)
+				level.sendParticles(ModParticles.GUN_SMOKE, from.x, from.y, from.z, 1, 0.05, 0.05, 0.05, 0.01);
 			if (this.rocket()) level.sendParticles(ParticleTypes.FLAME, from.x, from.y, from.z, 3, 0.03, 0.03, 0.03, 0.01);
 			if (this.time > 120) this.discard();
 		}
