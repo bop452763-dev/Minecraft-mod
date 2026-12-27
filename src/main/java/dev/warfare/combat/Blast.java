@@ -20,7 +20,7 @@ public final class Blast {
 		level.playSound(null, center.x, center.y, center.z, ModSounds.EXPLOSION_FAR, SoundSource.BLOCKS, 1f, pitch);
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y + 0.2, center.z, 1, 0, 0, 0, 0);
 		level.sendParticles(ParticleTypes.CRIT, center.x, center.y + 0.3, center.z, 60, 0.4, 0.3, 0.4, 0.9);
-		level.sendParticles(ParticleTypes.LARGE_SMOKE, center.x, center.y + 0.3, center.z, 20, 0.6, 0.4, 0.6, 0.04);
+		Smoke.add(level, center.add(0, 1.7, 0), SmokeProfile.BLAST_TICKS, SmokeProfile.BLAST_RADIUS);
 		for (Entity entity : level.getEntities((Entity) null, new AABB(center, center).inflate(radius),
 				e -> e instanceof LivingEntity living && living.isAlive() && !living.isSpectator())) {
 			LivingEntity living = (LivingEntity) entity;
