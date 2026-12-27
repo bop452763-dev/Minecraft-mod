@@ -11,6 +11,7 @@ import dev.warfare.registry.ModParticles;
 import dev.warfare.registry.ModSounds;
 import dev.warfare.world.ModLoot;
 import dev.warfare.world.ModSpawns;
+import dev.warfare.world.IsolatedStructurePlacement;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -25,6 +26,7 @@ public class Warfare implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		IsolatedStructurePlacement.init();
 		ModComponents.init();
 		ModSounds.init();
 		ModParticles.init();

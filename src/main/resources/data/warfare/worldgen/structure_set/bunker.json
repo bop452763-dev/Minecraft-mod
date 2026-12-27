@@ -1,9 +1,14 @@
 {
  "placement": {
-  "type": "minecraft:random_spread",
-  "spacing": 20,
-  "separation": 7,
-  "salt": 1946204
+  "type": "warfare:isolated_random_spread",
+  "spacing": 35,
+  "separation": 18,
+  "salt": 1946204,
+  "minimum_distance": 16,
+  "exclusion_zone": {
+   "other_set": "minecraft:villages",
+   "chunk_count": 8
+  }
  },
  "structures": [
   {
