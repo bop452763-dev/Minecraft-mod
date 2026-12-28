@@ -177,10 +177,8 @@ public class WarfareClientTest implements FabricClientGameTest {
 			server.runCommand("setblock " + (37 + i) + " -59 46 warfare:deepslate_" + ModBlocks.ORE_NAMES[i] + "_ore");
 		}
 		server.runCommand("tp @p 41 -60 41.2 0 5");
-		context.runOnClient(c -> c.options.hideGui = true);
 		context.waitTicks(30);
 		context.takeScreenshot("new_ores_blocks");
-		context.runOnClient(c -> c.options.hideGui = false);
 
 		// Every new item's icon at once, in a large chest.
 		server.runCommand("setblock 40 -60 43 minecraft:chest[facing=north,type=left]");

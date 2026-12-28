@@ -105,7 +105,6 @@ public class OreClientTest implements FabricClientGameTest {
 
 			// Look at some of them where they lie.
 			server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
-			context.runOnClient(c -> c.options.hideGui = true);
 			int number = 0;
 			for (String name : List.of("tin", "lead", "sulfur", "bauxite")) {
 				Found f = found.get(name);
@@ -116,7 +115,6 @@ public class OreClientTest implements FabricClientGameTest {
 				world.getConnection().waitForChunksRender();
 				context.takeScreenshot("new_ore_cave_" + number++ + "_" + name);
 			}
-			context.runOnClient(c -> c.options.hideGui = false);
 		}
 		if (!this.failures.isEmpty()) throw new AssertionError("Failed checks: " + this.failures);
 	}
