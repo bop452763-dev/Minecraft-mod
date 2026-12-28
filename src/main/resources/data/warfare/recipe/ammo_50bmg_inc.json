@@ -7,8 +7,9 @@
   "minecraft:gunpowder",
   "minecraft:gunpowder",
   "minecraft:gunpowder",
-  "warfare:steel_ingot",
-  "minecraft:flint"
+  "warfare:lead_core",
+  "warfare:lead_core",
+  "warfare:raw_sulfur"
  ],
  "result": {
   "id": "warfare:ammo_50bmg_inc",

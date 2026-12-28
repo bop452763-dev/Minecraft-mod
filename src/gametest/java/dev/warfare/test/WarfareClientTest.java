@@ -10,6 +10,12 @@ import dev.warfare.item.Slot;
 import dev.warfare.registry.ModComponents;
 import dev.warfare.item.GunSpec;
 import dev.warfare.registry.ModItems;
+import dev.warfare.registry.ModBlocks;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.InputStream;
@@ -61,6 +67,7 @@ public class WarfareClientTest implements FabricClientGameTest {
 			}
 
 			this.data(server);
+			this.ores(context, server);
 			this.guns(context, world, server);
 			this.shooting(context, world, server);
 			this.grenades(context, world, server);
@@ -82,8 +89,10 @@ public class WarfareClientTest implements FabricClientGameTest {
 
 	/** Recipes, loot tables and structures are loaded from the data pack. */
 	private void data(TestServerContext server) {
+		// Furnace work and the sulfur powder lie in folders of their own; the rest is what the blueprints teach.
 		long recipes = server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream()
-				.filter(r -> r.id().identifier().getNamespace().equals("warfare")).count());
+				.filter(r -> r.id().identifier().getNamespace().equals("warfare")
+						&& !r.id().identifier().getPath().contains("/")).count());
 		this.check(recipes == recipeNames().size(), "recipes loaded: " + recipes + " of " + recipeNames().size());
 		int structures = server.computeOnServer(s -> (int) s.registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet()
 				.stream().filter(k -> k.getNamespace().equals("warfare")).count());
@@ -93,6 +102,134 @@ public class WarfareClientTest implements FabricClientGameTest {
 					.listElementIds().anyMatch(k -> k.identifier().toString().equals("warfare:chests/" + table)));
 			this.check(found, "loot table " + table);
 		}
+	}
+
+	private static Item item(String name) {
+		return BuiltInRegistries.ITEM.getValue(Identifier.parse(name.contains(":") ? name : "warfare:" + name));
+	}
+
+	/** What a furnace of this kind makes of an item, empty if nothing. */
+	private static String cooked(TestServerContext server, RecipeType<? extends AbstractCookingRecipe> type, String from) {
+		return server.computeOnServer(s -> {
+			var input = new SingleRecipeInput(new ItemStack(item(from)));
+			var found = s.getRecipeManager().getRecipeFor(type, input, s.overworld());
+			return found.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(found.get().value().assemble(input).getItem()).getPath();
+		});
+	}
+
+	/** Ore blocks, the right pickaxe for each, furnaces and the creative tab of their own. */
+	private void ores(ClientGameTestContext context, TestServerContext server) {
+		for (Block ore : ModBlocks.ORES) {
+			String name = BuiltInRegistries.BLOCK.getKey(ore).getPath();
+			String base = name.replace("deepslate_", "").replace("_ore", "");
+			int tier = List.of("nickel", "titanium").contains(base) ? 2 : base.equals("tungsten") ? 3 : 1;
+			boolean right = server.computeOnServer(s -> {
+				var state = ore.defaultBlockState();
+				return new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state) == false
+						&& new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(state) == (tier <= 1)
+						&& new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(state) == (tier <= 2)
+						&& new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(state)
+						&& ore.asItem() != Items.AIR;
+			});
+			this.check(right, name + " needs pickaxe tier " + tier);
+		}
+		for (String metal : List.of("tin", "zinc", "lead", "nickel")) {
+			this.check(cooked(server, RecipeType.SMELTING, "raw_" + metal).equals(metal + "_ingot")
+					&& cooked(server, RecipeType.BLASTING, "deepslate_" + metal + "_ore").equals(metal + "_ingot"),
+					metal + " is smelted");
+		}
+		this.check(cooked(server, RecipeType.SMELTING, "bauxite").equals("alumina")
+				&& cooked(server, RecipeType.BLASTING, "alumina").equals("aluminium_ingot")
+				&& cooked(server, RecipeType.SMELTING, "alumina").isEmpty(), "aluminium takes two furnaces");
+		for (String metal : List.of("titanium", "tungsten")) {
+			this.check(cooked(server, RecipeType.BLASTING, "raw_" + metal).equals(metal + "_ingot")
+					&& cooked(server, RecipeType.SMELTING, "raw_" + metal).isEmpty(), metal + " needs a blast furnace");
+		}
+		boolean powder = server.computeOnServer(s -> {
+			var input = CraftingInput.of(3, 1, List.of(new ItemStack(item("raw_sulfur")), new ItemStack(Items.CHARCOAL),
+					new ItemStack(Items.BONE_MEAL)));
+			var found = s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, s.overworld());
+			return found.isPresent() && found.get().value().assemble(input).is(Items.GUNPOWDER);
+		});
+		this.check(powder, "sulfur makes gunpowder");
+
+		// Break one of each as a player would and see what drops.
+		server.runCommand("tp @p 40.5 -60 40.5 0 0");
+		context.waitTicks(20);
+		for (String base : ModBlocks.ORE_NAMES) {
+			String drop = base.equals("bauxite") ? "bauxite" : "raw_" + base;
+			server.runCommand("setblock 42 -60 44 warfare:" + base + "_ore");
+			server.runCommand("loot spawn 42 -58 44 mine 42 -60 44 minecraft:diamond_pickaxe");
+			context.waitTicks(3);
+			boolean dropped = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class,
+					new AABB(38, -62, 40, 46, -54, 48), e -> e.getItem().is(item(drop))).size() > 0);
+			this.check(dropped, base + " ore drops " + drop);
+			server.runCommand("kill @e[type=minecraft:item]");
+			server.runCommand("setblock 42 -60 44 minecraft:air");
+		}
+
+		// The blocks side by side, stone below and deepslate above, and an ordinary stone and deepslate to compare.
+		server.runCommand("fill 36 -61 42 46 -61 47 minecraft:smooth_stone");
+		server.runCommand("setblock 36 -60 46 minecraft:stone");
+		server.runCommand("setblock 36 -59 46 minecraft:deepslate");
+		for (int i = 0; i < ModBlocks.ORE_NAMES.length; i++) {
+			server.runCommand("setblock " + (37 + i) + " -60 46 warfare:" + ModBlocks.ORE_NAMES[i] + "_ore");
+			server.runCommand("setblock " + (37 + i) + " -59 46 warfare:deepslate_" + ModBlocks.ORE_NAMES[i] + "_ore");
+		}
+		server.runCommand("tp @p 41 -60 41.2 0 5");
+		context.runOnClient(c -> c.options.hideGui = true);
+		context.waitTicks(30);
+		context.takeScreenshot("new_ores_blocks");
+		context.runOnClient(c -> c.options.hideGui = false);
+
+		// Every new item's icon at once, in a large chest.
+		server.runCommand("setblock 40 -60 43 minecraft:chest[facing=north,type=left]");
+		server.runCommand("setblock 41 -60 43 minecraft:chest[facing=north,type=right]");
+		List<Item> resources = ModItems.RESOURCES;
+		for (int i = 0; i < resources.size(); i++) {
+			// A large chest is two block entities of 27 slots; which comes first only changes the order shown.
+			server.runCommand("item replace block " + (i < 27 ? 40 : 41) + " -60 43 container." + (i % 27) + " with "
+					+ BuiltInRegistries.ITEM.getKey(resources.get(i)));
+		}
+		server.runCommand("gamemode survival @p");
+		server.runCommand("clear @p");
+		server.runCommand("tp @p 40.9 -60 41.5 0 30");
+		context.waitTicks(20);
+		context.getInput().lookAt(new BlockPos(40, -60, 43));
+		context.waitTicks(5);
+		context.getInput().pressKey(o -> o.keyUse);
+		context.waitTicks(20);
+		context.takeScreenshot("new_ores_chest");
+		context.getInput().pressKey(o -> o.keyInventory);
+		context.waitTicks(10);
+		server.runCommand("item replace entity @p weapon.mainhand with warfare:titanium_ore");
+		context.waitTicks(20);
+		context.takeScreenshot("new_ores_in_hand");
+		server.runCommand("clear @p");
+		server.runCommand("gamemode creative @p");
+		context.waitTicks(10);
+
+		// The creative tabs: resources in their own, none of them among the weapons.
+		context.getInput().pressKey(o -> o.keyInventory);
+		context.waitTicks(10);
+		String tabs = context.computeOnClient(c -> {
+			CreativeModeTabs.tryRebuildTabContents(c.player.connection.enabledFeatures(), true, c.level.registryAccess());
+			var main = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse("warfare:warfare")).getDisplayItems();
+			var own = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse("warfare:materials")).getDisplayItems();
+			boolean apart = main.stream().noneMatch(a -> own.stream().anyMatch(b -> b.getItem() == a.getItem()));
+			boolean complete = ModItems.RESOURCES.stream().allMatch(i -> own.stream().anyMatch(s -> s.is(i)));
+			boolean noWeapons = own.stream().noneMatch(s -> s.getItem() instanceof dev.warfare.item.GunItem
+					|| BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().startsWith("ammo_"));
+			return apart + " " + complete + " " + noWeapons + " " + own.size() + " " + main.size();
+		});
+		this.check(tabs.startsWith("true true true "), "creative tabs split (apart, complete, no weapons, sizes): " + tabs);
+		context.getInput().pressKey(o -> o.keyInventory);
+		context.waitTicks(10);
+		server.runCommand("fill 36 -61 42 46 -59 47 minecraft:air");
+		server.runCommand("fill 36 -61 42 46 -61 47 minecraft:grass_block");
+		server.runCommand("kill @e[type=minecraft:item]");
+		server.runCommand("tp @p 0.5 -60 0.5 0 0");
+		context.waitTicks(10);
 	}
 
 	/** The list is written by the asset generator. */

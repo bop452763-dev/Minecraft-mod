@@ -4,7 +4,7 @@
  "ingredients": [
   "warfare:shell_hulls",
   "minecraft:gunpowder",
-  "minecraft:iron_nugget"
+  "warfare:lead_core"
  ],
  "result": {
   "id": "warfare:ammo_12g",

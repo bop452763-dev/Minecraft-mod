@@ -2,15 +2,15 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "I": "minecraft:iron_ingot",
+  "q": "warfare:armor_plate",
   "B": "warfare:blueprint_armor",
-  "X": "minecraft:iron_block",
+  "t": "warfare:titanium_plate",
   "2": "warfare:plate_carrier"
  },
  "pattern": [
-  "IBI",
-  "X2X",
-  "III"
+  "qBq",
+  "t2t",
+  "qtq"
  ],
  "result": {
   "id": "warfare:juggernaut_vest",

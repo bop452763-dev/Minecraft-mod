@@ -5,8 +5,8 @@
   "warfare:blueprint_special_ammo",
   "warfare:shell_hulls",
   "minecraft:gunpowder",
-  "minecraft:iron_nugget",
-  "minecraft:flint"
+  "warfare:lead_core",
+  "warfare:raw_sulfur"
  ],
  "result": {
   "id": "warfare:ammo_12g_inc",

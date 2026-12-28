@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:steel_ingot",
+  "warfare:steel_ingot",
+  "warfare:nickel_ingot"
+ ],
+ "result": {
+  "id": "warfare:alloy_steel_ingot",
+  "count": 2
+ }
+}

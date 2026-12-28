@@ -5,12 +5,12 @@
   "L": "minecraft:leather",
   "B": "warfare:blueprint_helmets",
   "A": "minecraft:glass_pane",
-  "I": "minecraft:iron_ingot",
+  "a": "warfare:aluminium_ingot",
   "K": "minecraft:charcoal"
  },
  "pattern": [
   "LBL",
-  "AIA",
+  "AaA",
   " K "
  ],
  "result": {

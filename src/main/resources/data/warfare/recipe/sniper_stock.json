@@ -5,7 +5,7 @@
   "warfare:blueprint_stocks",
   "warfare:wood_furniture",
   "warfare:spring",
-  "warfare:steel_ingot"
+  "warfare:aluminium_ingot"
  ],
  "result": {
   "id": "warfare:sniper_stock",

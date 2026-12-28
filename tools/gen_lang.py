@@ -236,6 +236,13 @@ add("message.warfare.no_attachment", "No attachment for this slot in your invent
 add("message.warfare.no_other_ammo", "You have no other ammo for this gun", "Других патронов для этого оружия нет")
 add("message.warfare.ammo_kind", "Loading: %s", "Заряжаем: %s")
 
+# ---------------------------------------------------------------- ores and materials
+
+import gen_ores
+
+for key, en, ru in gen_ores.translations():
+    add(key, en, ru)
+
 def write(assets, dump):
     for i, code in enumerate(("en_us", "ru_ru")):
         dump({k: v[i] for k, v in T.items()}, assets, "lang/%s.json" % code)

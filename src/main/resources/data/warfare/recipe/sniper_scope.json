@@ -8,7 +8,8 @@
   "warfare:lens",
   "warfare:steel_ingot",
   "warfare:steel_ingot",
-  "warfare:copper_plate"
+  "warfare:aluminium_ingot",
+  "warfare:titanium_ingot"
  ],
  "result": {
   "id": "warfare:sniper_scope",

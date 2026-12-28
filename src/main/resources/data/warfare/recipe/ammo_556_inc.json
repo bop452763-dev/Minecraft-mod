@@ -5,8 +5,8 @@
   "warfare:blueprint_special_ammo",
   "warfare:rifle_casings",
   "minecraft:gunpowder",
-  "minecraft:copper_ingot",
-  "minecraft:flint"
+  "warfare:lead_core",
+  "warfare:raw_sulfur"
  ],
  "result": {
   "id": "warfare:ammo_556_inc",

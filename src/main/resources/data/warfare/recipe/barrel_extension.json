@@ -4,7 +4,7 @@
  "ingredients": [
   "warfare:blueprint_muzzles",
   "warfare:rifle_barrel",
-  "warfare:steel_ingot"
+  "warfare:alloy_steel_ingot"
  ],
  "result": {
   "id": "warfare:barrel_extension",

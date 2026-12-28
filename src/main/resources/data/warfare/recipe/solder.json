@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:tin_ingot",
+  "warfare:lead_ingot"
+ ],
+ "result": {
+  "id": "warfare:solder",
+  "count": 4
+ }
+}

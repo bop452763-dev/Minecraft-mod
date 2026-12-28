@@ -1,0 +1,11 @@
+{
+ "values": [
+  "#c:ingots/tin",
+  "#c:ingots/zinc",
+  "#c:ingots/lead",
+  "#c:ingots/nickel",
+  "#c:ingots/aluminium",
+  "#c:ingots/titanium",
+  "#c:ingots/tungsten"
+ ]
+}

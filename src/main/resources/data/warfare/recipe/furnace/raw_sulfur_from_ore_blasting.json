@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "cookingtime": 100,
+ "experience": 0.2,
+ "ingredient": [
+  "warfare:sulfur_ore",
+  "warfare:deepslate_sulfur_ore"
+ ],
+ "result": {
+  "id": "warfare:raw_sulfur"
+ }
+}

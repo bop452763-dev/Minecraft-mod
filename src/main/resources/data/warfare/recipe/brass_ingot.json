@@ -4,10 +4,10 @@
  "ingredients": [
   "minecraft:copper_ingot",
   "minecraft:copper_ingot",
-  "minecraft:gold_nugget"
+  "warfare:zinc_ingot"
  ],
  "result": {
   "id": "warfare:brass_ingot",
-  "count": 2
+  "count": 3
  }
 }

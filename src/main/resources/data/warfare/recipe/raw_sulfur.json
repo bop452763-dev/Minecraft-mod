@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "minecraft:sulfur"
+ ],
+ "result": {
+  "id": "warfare:raw_sulfur",
+  "count": 2
+ }
+}

@@ -8,6 +8,8 @@ import dev.warfare.item.AmmoType;
 import dev.warfare.item.Attachment;
 import dev.warfare.item.AttachmentItem;
 import dev.warfare.item.ManualItem;
+import dev.warfare.item.MaterialItem;
+import dev.warfare.item.OreItem;
 import dev.warfare.item.MeleeItem;
 import dev.warfare.item.MeleeKind;
 import dev.warfare.item.BlueprintItem;
@@ -34,6 +36,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.ArmorMaterial;
@@ -49,6 +53,18 @@ public final class ModItems {
 	/** Metals and other materials, then the parts guns are assembled from. */
 	public static final String[] MATERIALS = {"steel_ingot", "brass_ingot", "polymer", "copper_plate", "copper_wire",
 			"spring", "lens", "circuit_board", "pistol_casings", "rifle_casings", "heavy_casings", "shell_hulls"};
+	/** What the ores give when broken. */
+	public static final String[] RAW = {"raw_tin", "raw_zinc", "raw_lead", "raw_nickel", "bauxite", "raw_sulfur",
+			"raw_titanium", "raw_tungsten"};
+	/** Out of the furnace, then alloys and other halfway goods. */
+	public static final String[] METALS = {"tin_ingot", "zinc_ingot", "lead_ingot", "nickel_ingot", "alumina",
+			"aluminium_ingot", "titanium_ingot", "tungsten_ingot", "solder", "alloy_steel_ingot", "lead_core",
+			"tungsten_core", "armor_plate", "titanium_plate"};
+	/** Materials that turn up in chests and on soldiers: titanium and tungsten have to be dug. */
+	private static final String[] FOUND = {"tin_ingot", "zinc_ingot", "lead_ingot", "nickel_ingot", "aluminium_ingot",
+			"solder", "alloy_steel_ingot", "lead_core"};
+	/** Ores, what they give and what is made of it: a creative tab of their own, apart from the weapons. */
+	public static final List<Item> RESOURCES = new ArrayList<>();
 	public static final String[] PARTS = {"pistol_receiver", "rifle_receiver", "heavy_receiver", "pistol_barrel",
 			"rifle_barrel", "shotgun_barrel", "sniper_barrel", "launcher_tube", "pistol_slide", "rifle_bolt",
 			"heavy_bolt", "trigger_group", "polymer_grip", "polymer_furniture", "wood_furniture", "pistol_magazine",
@@ -72,8 +88,15 @@ public final class ModItems {
 			ATTACHMENTS.put(attachment, register(attachment.id, p -> new AttachmentItem(attachment, p),
 					new Item.Properties().stacksTo(1)));
 		}
-		for (String name : MATERIALS) COMPONENTS.put(name, register(name, Item::new, new Item.Properties()));
-		for (String name : PARTS) COMPONENTS.put(name, register(name, Item::new, new Item.Properties().stacksTo(16)));
+		for (Block block : ModBlocks.ORES) {
+			String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+			RESOURCES.add(register(name, p -> new OreItem(block, name, p),
+					new Item.Properties().useBlockDescriptionPrefix()));
+		}
+		for (String name : RAW) resource(name, register(name, p -> new MaterialItem(name, p), new Item.Properties()));
+		for (String name : METALS) resource(name, register(name, p -> new MaterialItem(name, p), new Item.Properties()));
+		for (String name : MATERIALS) resource(name, register(name, Item::new, new Item.Properties()));
+		for (String name : PARTS) resource(name, register(name, Item::new, new Item.Properties().stacksTo(16)));
 	}
 
 	static {
@@ -140,6 +163,11 @@ public final class ModItems {
 		return register(name, Item::new, properties);
 	}
 
+	private static void resource(String name, Item item) {
+		COMPONENTS.put(name, item);
+		RESOURCES.add(item);
+	}
+
 	private static Item throwable(String name, GrenadeEntity.Kind kind) {
 		return register(name, p -> new ThrowableWarItem(kind, p), new Item.Properties().stacksTo(16));
 	}
@@ -185,7 +213,9 @@ public final class ModItems {
 	/** A material or, less often, a finished part. */
 	public static ItemStack randomComponent(RandomSource random, int count) {
 		boolean part = random.nextFloat() < 0.3f;
-		String name = part ? PARTS[random.nextInt(PARTS.length)] : MATERIALS[random.nextInt(MATERIALS.length)];
+		int material = part ? 0 : random.nextInt(MATERIALS.length + FOUND.length);
+		String name = part ? PARTS[random.nextInt(PARTS.length)]
+				: material < MATERIALS.length ? MATERIALS[material] : FOUND[material - MATERIALS.length];
 		return new ItemStack(COMPONENTS.get(name), part ? 1 : count);
 	}
 
@@ -197,8 +227,21 @@ public final class ModItems {
 		CreativeModeTab tab = FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.warfare"))
 				.icon(() -> new ItemStack(gun(GunSpec.AK74)))
-				.displayItems((parameters, output) -> ALL.forEach(output::accept))
+				.displayItems((parameters, output) -> ALL.stream().filter(i -> !RESOURCES.contains(i)).forEach(output::accept))
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Warfare.id("warfare"), tab);
+		CreativeModeTab resources = FabricCreativeModeTab.builder()
+				.title(Component.translatable("itemGroup.warfare_materials"))
+				.icon(() -> new ItemStack(component("titanium_ingot")))
+				.displayItems((parameters, output) -> {
+					// Copper is the game's own ore; the mod's recipes use it, so it is listed here too.
+					for (Item copper : new Item[] {Items.COPPER_ORE, Items.DEEPSLATE_COPPER_ORE, Items.RAW_COPPER,
+							Items.COPPER_INGOT}) {
+						output.accept(copper);
+					}
+					RESOURCES.forEach(output::accept);
+				})
+				.build();
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Warfare.id("materials"), resources);
 	}
 }

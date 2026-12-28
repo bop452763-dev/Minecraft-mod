@@ -2,15 +2,16 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "N": "minecraft:iron_nugget",
+  "a": "warfare:aluminium_ingot",
   "s": "warfare:steel_ingot",
+  "l": "warfare:lead_core",
   "G": "minecraft:gunpowder",
   "B": "warfare:blueprint_explosives",
   "c": "warfare:copper_plate"
  },
  "pattern": [
-  "NsN",
-  "NGN",
+  "asa",
+  "lGl",
   "Bc "
  ],
  "result": {

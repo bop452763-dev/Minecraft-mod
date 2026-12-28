@@ -7,6 +7,7 @@ import gen_attach
 import gen_smoke
 import gen_craft
 import gen_guns
+import gen_ores
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src/main/resources")
@@ -654,21 +655,23 @@ LETTERS = {"s": "warfare:steel_ingot", "c": "warfare:copper_plate", "I": "minecr
            "A": "minecraft:glass_pane", "K": "minecraft:charcoal", "E": "minecraft:green_dye", "W": "#minecraft:wool",
            "F": "#minecraft:leaves", "Y": "minecraft:paper", "Q": "minecraft:quartz", "M": "minecraft:amethyst_shard",
            "Z": "minecraft:tnt", "H": "minecraft:tripwire_hook", "J": "minecraft:glass_bottle", "U": "minecraft:coal",
-           "V": "warfare:frag_grenade", "1": "warfare:combat_helmet", "2": "warfare:plate_carrier"}
+           "V": "warfare:frag_grenade", "1": "warfare:combat_helmet", "2": "warfare:plate_carrier",
+           "a": "warfare:aluminium_ingot", "l": "warfare:lead_core", "z": "warfare:zinc_ingot", "n": "warfare:alloy_steel_ingot",
+           "q": "warfare:armor_plate", "t": "warfare:titanium_plate", "k": "warfare:circuit_board"}
 EXAMPLE = {"#minecraft:planks": "minecraft:oak_planks", "#minecraft:coals": "minecraft:coal", "#minecraft:wool": "minecraft:white_wool",
            "#minecraft:leaves": "minecraft:oak_leaves"}
 
 # blueprint -> list of (result, count, rows); B in a row is the blueprint itself
 BLUEPRINT_RECIPES = {
-    "explosives": [("frag_grenade", 3, ["BN ", "IGI", " I "]), ("smoke_grenade", 3, ["BN ", "IKI", " G "]),
+    "explosives": [("frag_grenade", 3, ["Bl ", "IGI", " I "]), ("smoke_grenade", 3, ["Bz ", "IKI", " G "]),
                    ("molotov", 2, ["BS ", " U ", " J "]), ("tripwire_kit", 1, ["BH ", " V ", " T "])],
-    "helmets": [("combat_helmet", 1, ["III", "IBI"]), ("assault_helmet", 1, ["IXI", "IBI"]),
-                ("nvg_helmet", 1, ["ARA", " 1 ", " B "]), ("gas_mask", 1, ["LBL", "AIA", " K "])],
-    "armor": [("plate_carrier", 1, ["L L", "IBI", "III"]), ("juggernaut_vest", 1, ["IBI", "X2X", "III"]),
+    "helmets": [("combat_helmet", 1, ["nqn", "nBn"]), ("assault_helmet", 1, ["ntn", "nBn"]),
+                ("nvg_helmet", 1, ["ARA", "k1k", " B "]), ("gas_mask", 1, ["LBL", "AaA", " K "])],
+    "armor": [("plate_carrier", 1, ["L L", "qBq", "qqq"]), ("juggernaut_vest", 1, ["qBq", "t2t", "qtq"]),
               ("ghillie_cloak", 1, ["FBF", "FSF", "F F"])],
-    "uniform": [("camo_pants", 1, ["WBW", "E E", "W W"]), ("tactical_boots", 1, [" B ", "L L", "I I"])],
+    "uniform": [("camo_pants", 1, ["WBW", "E E", "W W"]), ("tactical_boots", 1, [" B ", "L L", "n n"])],
 }
-EXPLOSIVE_AMMO = [("ammo_rocket", 2, [" s ", "cZc", "BG "]), ("ammo_40mm", 6, ["NsN", "NGN", "Bc "])]
+EXPLOSIVE_AMMO = [("ammo_rocket", 2, [" a ", "cZc", "BG "]), ("ammo_40mm", 6, ["asa", "lGl", "Bc "])]
 
 def shaped_json(blueprint, result, count, recipe):
     dump({"type": "minecraft:crafting_shaped", "category": "equipment", "key": recipe["keys"], "pattern": recipe["rows"],
@@ -784,6 +787,7 @@ def main():
     shutil.rmtree(ASSETS, ignore_errors=True)
     shutil.rmtree(os.path.join(DATA, "recipe"), ignore_errors=True)
     palette(); guns(); throwables(); melee(); ammo_icons(); craft_icons(); gear_icons(); egg_icons()
+    gen_ores.build(ASSETS, DATA, RES, dump, save, flat)
     blueprint_icons(list(GUNS) + list(BLUEPRINT_RECIPES) + ["muzzles", "sights", "stocks", "lasers", "tactical", "special_ammo"]); particles(); skins(); armor(); sounds(); recipes(); gun_java(); damage(); mod_icon()
     import gen_lang
     gen_lang.write(ASSETS, dump)

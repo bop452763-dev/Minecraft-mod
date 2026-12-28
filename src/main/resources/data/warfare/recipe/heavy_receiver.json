@@ -2,12 +2,13 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
+  "T": "warfare:titanium_ingot",
   "p": "warfare:polymer",
-  "s": "warfare:steel_ingot"
+  "d": "warfare:alloy_steel_ingot"
  },
  "pattern": [
-  "sss",
-  "sss",
+  "ddd",
+  "dTd",
   " p "
  ],
  "result": {

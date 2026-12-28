@@ -3,8 +3,8 @@
  "category": "equipment",
  "ingredients": [
   "warfare:blueprint_tactical",
-  "warfare:steel_ingot",
-  "warfare:steel_ingot",
+  "warfare:aluminium_ingot",
+  "warfare:aluminium_ingot",
   "warfare:spring"
  ],
  "result": {

@@ -3,13 +3,13 @@
  "category": "equipment",
  "key": {
   "L": "minecraft:leather",
-  "I": "minecraft:iron_ingot",
+  "q": "warfare:armor_plate",
   "B": "warfare:blueprint_armor"
  },
  "pattern": [
   "L L",
-  "IBI",
-  "III"
+  "qBq",
+  "qqq"
  ],
  "result": {
   "id": "warfare:plate_carrier",

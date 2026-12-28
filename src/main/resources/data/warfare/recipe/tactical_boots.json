@@ -4,12 +4,12 @@
  "key": {
   "B": "warfare:blueprint_uniform",
   "L": "minecraft:leather",
-  "I": "minecraft:iron_ingot"
+  "n": "warfare:alloy_steel_ingot"
  },
  "pattern": [
   " B ",
   "L L",
-  "I I"
+  "n n"
  ],
  "result": {
   "id": "warfare:tactical_boots",

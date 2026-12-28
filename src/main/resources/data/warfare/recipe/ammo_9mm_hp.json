@@ -5,7 +5,7 @@
   "warfare:blueprint_special_ammo",
   "warfare:pistol_casings",
   "minecraft:gunpowder",
-  "minecraft:copper_ingot",
+  "warfare:lead_core",
   "warfare:copper_plate"
  ],
  "result": {

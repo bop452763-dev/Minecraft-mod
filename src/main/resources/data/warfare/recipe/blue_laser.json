@@ -6,7 +6,8 @@
   "warfare:circuit_board",
   "warfare:lens",
   "warfare:polymer",
-  "minecraft:lapis_lazuli"
+  "minecraft:lapis_lazuli",
+  "warfare:aluminium_ingot"
  ],
  "result": {
   "id": "warfare:blue_laser",

@@ -3,12 +3,12 @@
  "category": "equipment",
  "key": {
   "B": "warfare:blueprint_explosives",
-  "N": "minecraft:iron_nugget",
+  "l": "warfare:lead_core",
   "I": "minecraft:iron_ingot",
   "G": "minecraft:gunpowder"
  },
  "pattern": [
-  "BN ",
+  "Bl ",
   "IGI",
   " I "
  ],

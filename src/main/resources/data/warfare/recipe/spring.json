@@ -4,10 +4,10 @@
  "ingredients": [
   "warfare:copper_wire",
   "warfare:copper_wire",
-  "minecraft:iron_nugget"
+  "warfare:tin_ingot"
  ],
  "result": {
   "id": "warfare:spring",
-  "count": 4
+  "count": 6
  }
 }

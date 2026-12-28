@@ -2,13 +2,14 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "c": "warfare:copper_plate",
+  "a": "warfare:aluminium_ingot",
+  "s": "warfare:steel_ingot",
   "r": "warfare:spring"
  },
  "pattern": [
-  "ccc",
-  "crc",
-  "ccc"
+  "aaa",
+  "ara",
+  "sss"
  ],
  "result": {
   "id": "warfare:box_magazine",

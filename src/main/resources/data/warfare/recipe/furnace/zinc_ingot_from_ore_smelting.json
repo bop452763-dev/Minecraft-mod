@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:smelting",
+ "category": "misc",
+ "cookingtime": 200,
+ "experience": 0.7,
+ "ingredient": [
+  "warfare:zinc_ore",
+  "warfare:deepslate_zinc_ore"
+ ],
+ "result": {
+  "id": "warfare:zinc_ingot"
+ }
+}

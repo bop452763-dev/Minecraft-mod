@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "cookingtime": 300,
+ "experience": 1.0,
+ "ingredient": "warfare:raw_titanium",
+ "result": {
+  "id": "warfare:titanium_ingot"
+ }
+}

@@ -3,9 +3,9 @@
  "category": "equipment",
  "ingredients": [
   "warfare:blueprint_muzzles",
-  "warfare:steel_ingot",
-  "warfare:steel_ingot",
-  "warfare:steel_ingot",
+  "warfare:alloy_steel_ingot",
+  "warfare:alloy_steel_ingot",
+  "warfare:aluminium_ingot",
   "warfare:polymer"
  ],
  "result": {

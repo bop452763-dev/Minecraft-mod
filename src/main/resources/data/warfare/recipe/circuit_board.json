@@ -5,7 +5,8 @@
   "warfare:copper_wire",
   "warfare:copper_wire",
   "minecraft:redstone",
-  "warfare:copper_plate"
+  "warfare:copper_plate",
+  "warfare:solder"
  ],
  "result": {
   "id": "warfare:circuit_board",

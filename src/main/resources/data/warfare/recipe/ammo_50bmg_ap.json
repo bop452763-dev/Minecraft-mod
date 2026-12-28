@@ -7,8 +7,9 @@
   "minecraft:gunpowder",
   "minecraft:gunpowder",
   "minecraft:gunpowder",
-  "warfare:steel_ingot",
-  "warfare:steel_ingot"
+  "warfare:lead_core",
+  "warfare:lead_core",
+  "warfare:tungsten_core"
  ],
  "result": {
   "id": "warfare:ammo_50bmg_ap",

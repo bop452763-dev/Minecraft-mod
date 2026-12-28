@@ -4,8 +4,8 @@
  "ingredients": [
   "warfare:blueprint_stocks",
   "warfare:polymer_furniture",
-  "warfare:steel_ingot",
-  "warfare:steel_ingot"
+  "warfare:alloy_steel_ingot",
+  "warfare:alloy_steel_ingot"
  ],
  "result": {
   "id": "warfare:heavy_stock",

@@ -309,7 +309,9 @@ def worldgen():
              DATA, "worldgen/structure_set/%s.json" % name)
 
 if __name__ == "__main__":
-    for sub in ("structure", "loot_table", "worldgen", "tags"):
+    # only what this script writes: the ores have their own loot and world generation next to it
+    for sub in ("structure", "loot_table/chests", "worldgen/structure", "worldgen/structure_set", "worldgen/template_pool",
+                "tags/worldgen"):
         shutil.rmtree(os.path.join(DATA, sub), ignore_errors=True)
     enemy_outpost(); enemy_base(); ally_camp(); bunker()
     from gen_large_structures import generate

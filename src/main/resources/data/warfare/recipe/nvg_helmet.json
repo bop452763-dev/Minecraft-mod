@@ -4,12 +4,13 @@
  "key": {
   "A": "minecraft:glass_pane",
   "R": "minecraft:redstone",
+  "k": "warfare:circuit_board",
   "1": "warfare:combat_helmet",
   "B": "warfare:blueprint_helmets"
  },
  "pattern": [
   "ARA",
-  " 1 ",
+  "k1k",
   " B "
  ],
  "result": {

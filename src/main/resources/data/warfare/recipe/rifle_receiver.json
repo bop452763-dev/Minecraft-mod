@@ -3,10 +3,11 @@
  "category": "equipment",
  "key": {
   "p": "warfare:polymer",
+  "a": "warfare:aluminium_ingot",
   "s": "warfare:steel_ingot"
  },
  "pattern": [
-  "sss",
+  "sas",
   "ps "
  ],
  "result": {

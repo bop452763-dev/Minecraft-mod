@@ -2,11 +2,12 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "p": "warfare:polymer"
+  "p": "warfare:polymer",
+  "a": "warfare:aluminium_ingot"
  },
  "pattern": [
   "ppp",
-  "p p"
+  "a a"
  ],
  "result": {
   "id": "warfare:polymer_furniture",

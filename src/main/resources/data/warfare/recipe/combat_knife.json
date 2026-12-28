@@ -2,7 +2,7 @@
  "type": "minecraft:crafting_shapeless",
  "category": "equipment",
  "ingredients": [
-  "warfare:steel_ingot",
+  "warfare:alloy_steel_ingot",
   "warfare:polymer_grip"
  ],
  "result": {

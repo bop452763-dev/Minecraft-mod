@@ -42,4 +42,6 @@ python3 tools/sheet.py out/shots anim_ > out/sheet.txt 2>&1
 cat out/sheet.txt
 python3 tools/sheet.py out/shots new_ PICS: > out/pics.txt 2>&1
 cat out/pics.txt
+python3 tools/sheet.py out/shots new_ore OREIMG: 640 > out/ores.txt 2>&1
+cat out/ores.txt
 exit $test_status

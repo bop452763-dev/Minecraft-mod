@@ -4,7 +4,7 @@
  "ingredients": [
   "warfare:blueprint_tactical",
   "warfare:polymer",
-  "warfare:steel_ingot"
+  "warfare:aluminium_ingot"
  ],
  "result": {
   "id": "warfare:angled_grip",

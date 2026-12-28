@@ -5,7 +5,7 @@
   "warfare:blueprint_sights",
   "warfare:lens",
   "warfare:circuit_board",
-  "warfare:copper_plate"
+  "warfare:aluminium_ingot"
  ],
  "result": {
   "id": "warfare:reflex_sight",

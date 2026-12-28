@@ -5,7 +5,8 @@
   "warfare:blueprint_lasers",
   "warfare:circuit_board",
   "warfare:lens",
-  "minecraft:redstone"
+  "minecraft:redstone",
+  "warfare:aluminium_ingot"
  ],
  "result": {
   "id": "warfare:red_laser",

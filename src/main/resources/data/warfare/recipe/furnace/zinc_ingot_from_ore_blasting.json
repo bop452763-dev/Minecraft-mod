@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "cookingtime": 100,
+ "experience": 0.7,
+ "ingredient": [
+  "warfare:zinc_ore",
+  "warfare:deepslate_zinc_ore"
+ ],
+ "result": {
+  "id": "warfare:zinc_ingot"
+ }
+}

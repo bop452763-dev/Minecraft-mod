@@ -2,12 +2,12 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "c": "warfare:copper_plate",
+  "a": "warfare:aluminium_ingot",
   "r": "warfare:spring"
  },
  "pattern": [
-  "c",
-  "c",
+  "a",
+  "a",
   "r"
  ],
  "result": {

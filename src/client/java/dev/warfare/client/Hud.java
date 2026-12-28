@@ -9,6 +9,8 @@ import dev.warfare.item.GunItem;
 import dev.warfare.item.GunSpec;
 import dev.warfare.item.Loadout;
 import dev.warfare.item.ManualItem;
+import dev.warfare.item.MaterialItem;
+import dev.warfare.item.OreItem;
 import dev.warfare.item.TripwireItem;
 import dev.warfare.registry.ModComponents;
 import dev.warfare.registry.ModItems;
@@ -224,6 +226,10 @@ public final class Hud {
 			lines.addAll(AttachmentItem.effects(item.attachment));
 		} else if (stack.getItem() instanceof ManualItem) {
 			lines.add(Component.translatable("hint.warfare.manual", key(options.keyUse)));
+		} else if (stack.getItem() instanceof MaterialItem material) {
+			lines.add(Component.translatable(material.source));
+		} else if (stack.getItem() instanceof OreItem ore) {
+			lines.add(Component.translatable(ore.source));
 		} else if (ModItems.isComponent(stack.getItem())) {
 			lines.add(Component.translatable("hint.warfare.component"));
 		} else {

@@ -4,7 +4,7 @@
  "ingredients": [
   "warfare:pistol_casings",
   "minecraft:gunpowder",
-  "minecraft:copper_ingot"
+  "warfare:lead_core"
  ],
  "result": {
   "id": "warfare:ammo_9mm",

@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "cookingtime": 300,
+ "experience": 1.0,
+ "ingredient": [
+  "warfare:titanium_ore",
+  "warfare:deepslate_titanium_ore"
+ ],
+ "result": {
+  "id": "warfare:titanium_ingot"
+ }
+}

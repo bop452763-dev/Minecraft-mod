@@ -2,13 +2,13 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "I": "minecraft:iron_ingot",
-  "X": "minecraft:iron_block",
+  "n": "warfare:alloy_steel_ingot",
+  "t": "warfare:titanium_plate",
   "B": "warfare:blueprint_helmets"
  },
  "pattern": [
-  "IXI",
-  "IBI"
+  "ntn",
+  "nBn"
  ],
  "result": {
   "id": "warfare:assault_helmet",

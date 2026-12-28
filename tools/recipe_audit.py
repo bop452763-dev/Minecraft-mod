@@ -9,6 +9,7 @@ import subprocess
 import types
 
 import gen_craft
+import gen_ores
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +26,8 @@ def raw_cost(name, recipes=None, trail=()):
         return Counter()
     if name.startswith('warfare:'):
         name = name.split(':', 1)[1]
+    if name in gen_ores.MATERIALS and name not in recipes or name == 'raw_sulfur':
+        return Counter({'warfare:' + name: Fraction(1)})  # dug up or out of a furnace
     if name in recipes:
         if name in trail:
             raise ValueError('Recipe cycle: ' + ' -> '.join((*trail, name)))

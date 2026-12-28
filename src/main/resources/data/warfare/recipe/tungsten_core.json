@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "equipment",
+ "ingredients": [
+  "warfare:tungsten_ingot"
+ ],
+ "result": {
+  "id": "warfare:tungsten_core",
+  "count": 6
+ }
+}

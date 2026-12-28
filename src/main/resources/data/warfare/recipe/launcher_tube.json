@@ -2,13 +2,13 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "c": "warfare:copper_plate",
-  "s": "warfare:steel_ingot"
+  "d": "warfare:alloy_steel_ingot",
+  "a": "warfare:aluminium_ingot"
  },
  "pattern": [
-  "sss",
-  "c c",
-  "sss"
+  "ddd",
+  "a a",
+  "ddd"
  ],
  "result": {
   "id": "warfare:launcher_tube",

@@ -250,7 +250,8 @@ ITEMS = {"iron": "minecraft:iron_ingot", "nugget": "minecraft:iron_nugget", "coa
          "gold": "minecraft:gold_ingot", "glass": "minecraft:glass", "redstone": "minecraft:redstone",
          "gunpowder": "minecraft:gunpowder", "paper": "minecraft:paper", "planks": "#minecraft:planks",
          "leather": "minecraft:leather", "stick": "minecraft:stick", "book": "minecraft:book", "flint": "minecraft:flint",
-         "diamond": "minecraft:diamond", "green": "minecraft:green_dye", "lapis": "minecraft:lapis_lazuli"}
+         "diamond": "minecraft:diamond", "green": "minecraft:green_dye", "lapis": "minecraft:lapis_lazuli",
+         "bone_meal": "minecraft:bone_meal", "sulfur_block": "minecraft:sulfur"}
 
 
 def ref(name):
@@ -272,7 +273,8 @@ def shapeless(*names):
     return {"items": out}
 
 
-SHAPES = dict(s="steel_ingot", p="polymer", b="brass_ingot", c="copper_plate", r="spring")
+SHAPES = dict(s="steel_ingot", p="polymer", b="brass_ingot", c="copper_plate", r="spring", a="aluminium_ingot",
+              d="alloy_steel_ingot", T="titanium_ingot", W="tungsten_ingot")
 
 
 def parts(rows, **extra):
@@ -304,31 +306,37 @@ GUN_PARTS = {
 }
 
 ATTACHMENT_PARTS = {
-    "pistol_suppressor": ("steel_ingot*2", "polymer"), "rifle_suppressor": ("steel_ingot*3", "polymer"),
-    "heavy_suppressor": ("steel_ingot*4", "polymer*2"), "shotgun_suppressor": ("steel_ingot*3", "copper_plate"),
-    "compensator": ("steel_ingot", "copper_plate"), "muzzle_brake": ("steel_ingot*2", "copper_plate"),
-    "flash_hider": ("steel_ingot*2",), "barrel_extension": ("rifle_barrel", "steel_ingot"), "choke": ("steel_ingot", "spring"),
-    "red_dot": ("lens", "circuit_board", "polymer"), "reflex_sight": ("lens", "circuit_board", "copper_plate"),
-    "holo_sight": ("lens*2", "circuit_board", "polymer"), "acog_scope": ("lens*2", "steel_ingot", "polymer"),
-    "sniper_scope": ("lens*3", "steel_ingot*2", "copper_plate"),
-    "light_stock": ("polymer*2", "steel_ingot"), "heavy_stock": ("polymer_furniture", "steel_ingot*2"),
-    "sniper_stock": ("wood_furniture", "spring", "steel_ingot"), "pistol_stock": ("steel_ingot", "spring", "copper_wire"),
-    "red_laser": ("circuit_board", "lens", "redstone"), "green_laser": ("circuit_board*2", "lens*2", "redstone", "green"),
-    "blue_laser": ("circuit_board", "lens", "polymer", "lapis"),
-    "vertical_grip": ("polymer*2",), "angled_grip": ("polymer", "steel_ingot"), "bipod": ("steel_ingot*2", "spring"),
+    "pistol_suppressor": ("steel_ingot", "aluminium_ingot", "polymer"),
+    "rifle_suppressor": ("alloy_steel_ingot*2", "aluminium_ingot", "polymer"),
+    "heavy_suppressor": ("alloy_steel_ingot*3", "titanium_ingot*2", "polymer"),
+    "shotgun_suppressor": ("alloy_steel_ingot*2", "aluminium_ingot", "copper_plate"),
+    "compensator": ("alloy_steel_ingot", "copper_plate"), "muzzle_brake": ("alloy_steel_ingot*2", "copper_plate"),
+    "flash_hider": ("steel_ingot", "nickel_ingot"), "barrel_extension": ("rifle_barrel", "alloy_steel_ingot"),
+    "choke": ("steel_ingot", "spring"),
+    "red_dot": ("lens", "circuit_board", "polymer"), "reflex_sight": ("lens", "circuit_board", "aluminium_ingot"),
+    "holo_sight": ("lens*2", "circuit_board", "aluminium_ingot"),
+    "acog_scope": ("lens*2", "steel_ingot", "aluminium_ingot"),
+    "sniper_scope": ("lens*3", "steel_ingot*2", "aluminium_ingot", "titanium_ingot"),
+    "light_stock": ("polymer*2", "aluminium_ingot"), "heavy_stock": ("polymer_furniture", "alloy_steel_ingot*2"),
+    "sniper_stock": ("wood_furniture", "spring", "aluminium_ingot"),
+    "pistol_stock": ("aluminium_ingot", "spring", "copper_wire"),
+    "red_laser": ("circuit_board", "lens", "redstone", "aluminium_ingot"),
+    "green_laser": ("circuit_board*2", "lens*2", "redstone", "green", "aluminium_ingot"),
+    "blue_laser": ("circuit_board", "lens", "polymer", "lapis", "aluminium_ingot"),
+    "vertical_grip": ("polymer*2",), "angled_grip": ("polymer", "aluminium_ingot"), "bipod": ("aluminium_ingot*2", "spring"),
     "extended_magazine": ("rifle_magazine", "spring", "polymer"), "drum_magazine": ("box_magazine", "spring*2", "steel_ingot"),
     "quick_magazine": ("pistol_magazine", "spring", "copper_wire"),
 }
 
 # calibre -> (casing, gunpowder, tip, rounds)
 CARTRIDGES = {
-    "ammo_9mm": ("pistol_casings", 1, "copper", 24), "ammo_50ae": ("pistol_casings", 2, "copper", 16),
-    "ammo_556": ("rifle_casings", 1, "copper", 24), "ammo_762x39": ("rifle_casings", 1, "iron", 24),
-    "ammo_762x51": ("rifle_casings", 2, "copper", 16), "ammo_338": ("heavy_casings", 2, "copper", 10),
-    "ammo_50bmg": ("heavy_casings", 3, "steel_ingot", 10), "ammo_12g": ("shell_hulls", 1, "nugget", 12),
+    "ammo_9mm": ("pistol_casings", 1, "lead_core", 24), "ammo_50ae": ("pistol_casings", 2, "lead_core", 16),
+    "ammo_556": ("rifle_casings", 1, "lead_core", 24), "ammo_762x39": ("rifle_casings", 1, "lead_core*2", 24),
+    "ammo_762x51": ("rifle_casings", 2, "lead_core", 16), "ammo_338": ("heavy_casings", 2, "lead_core", 10),
+    "ammo_50bmg": ("heavy_casings", 3, "lead_core*2", 10), "ammo_12g": ("shell_hulls", 1, "lead_core", 12),
 }
-MODIFIER = {"hollow": "copper_plate", "piercing": "steel_ingot", "incendiary": "flint", "tracer": "redstone",
-            "subsonic": "polymer", "slug": "iron"}
+MODIFIER = {"hollow": "copper_plate", "piercing": "tungsten_core", "incendiary": "raw_sulfur", "tracer": "redstone",
+            "subsonic": "polymer", "slug": "lead_ingot"}
 
 
 def all_recipes():
@@ -348,13 +356,21 @@ def all_recipes():
 
     # materials
     add("steel_ingot", 2, shapeless("iron*2", "coals"))
+    add("alloy_steel_ingot", 2, shapeless("steel_ingot*2", "nickel_ingot"))
+    add("solder", 4, shapeless("tin_ingot", "lead_ingot"))
+    add("lead_core", 8, shapeless("lead_ingot"))
+    add("tungsten_core", 6, shapeless("tungsten_ingot"))
+    add("armor_plate", 2, parts(["dd", "dd"]))
+    add("titanium_plate", 1, parts(["TT", "aa"]))
+    # the game's own sulfur blocks give the same powder as the ore
+    add("raw_sulfur", 2, shapeless("sulfur_block"))
     add("polymer", 4, shapeless("coals*2", "clay*2"))
-    add("brass_ingot", 2, shapeless("copper*2", "goldn"))
+    add("brass_ingot", 3, shapeless("copper*2", "zinc_ingot"))
     add("copper_plate", 4, shaped(["CC"], C="copper"))
     add("copper_wire", 6, shaped(["C", "C"], C="copper"))
-    add("spring", 4, shapeless("copper_wire*2", "nugget"))
-    add("lens", 2, shapeless("glass*2", "copper"))
-    add("circuit_board", 1, shapeless("copper_wire*2", "redstone", "copper_plate"))
+    add("spring", 6, shapeless("copper_wire*2", "tin_ingot"))
+    add("lens", 2, shapeless("glass*2", "lead_ingot"))
+    add("circuit_board", 1, shapeless("copper_wire*2", "redstone", "copper_plate", "solder"))
     add("pistol_casings", 2, parts(["b b"]))
     add("rifle_casings", 2, parts(["b", "b"]))
     add("heavy_casings", 2, parts(["b b", "b b"]))
@@ -362,25 +378,25 @@ def all_recipes():
 
     # gun parts
     add("pistol_receiver", 1, parts(["ss", "p "]))
-    add("rifle_receiver", 1, parts(["sss", "ps "]))
-    add("heavy_receiver", 1, parts(["sss", "sss", " p "]))
+    add("rifle_receiver", 1, parts(["sas", "ps "]))
+    add("heavy_receiver", 1, parts(["ddd", "dTd", " p "]))
     add("pistol_barrel", 1, parts(["ss"]))
-    add("rifle_barrel", 1, parts(["sss"]))
-    add("shotgun_barrel", 1, parts(["sss", "sss"]))
-    add("sniper_barrel", 1, parts(["sss", " b "]))
-    add("launcher_tube", 1, parts(["sss", "c c", "sss"]))
+    add("rifle_barrel", 1, parts(["ddd"]))
+    add("shotgun_barrel", 1, parts(["ddd", "sss"]))
+    add("sniper_barrel", 1, parts(["ddd", " W "]))
+    add("launcher_tube", 1, parts(["ddd", "a a", "ddd"]))
     add("pistol_slide", 1, parts(["sr"]))
-    add("rifle_bolt", 1, parts(["srs"]))
-    add("heavy_bolt", 1, parts(["sss", "r r"]))
+    add("rifle_bolt", 1, parts(["drd"]))
+    add("heavy_bolt", 1, parts(["dTd", "r r"]))
     add("trigger_group", 1, parts(["rs", "s "]))
     add("polymer_grip", 1, parts(["pp", "p "]))
-    add("polymer_furniture", 1, parts(["ppp", "p p"]))
+    add("polymer_furniture", 1, parts(["ppp", "a a"]))
     add("wood_furniture", 1, parts(["PPP", "P s"], P="planks"))
     add("pistol_magazine", 1, parts(["c", "r"]))
-    add("rifle_magazine", 1, parts(["c", "c", "r"]))
-    add("box_magazine", 1, parts(["ccc", "crc", "ccc"]))
-    add("shell_tube", 1, parts(["ccc", "  r"]))
-    add("revolver_cylinder", 1, parts(["csc", "srs", "csc"]))
+    add("rifle_magazine", 1, parts(["a", "a", "r"]))
+    add("box_magazine", 1, parts(["aaa", "ara", "sss"]))
+    add("shell_tube", 1, parts(["aaa", "  r"]))
+    add("revolver_cylinder", 1, parts(["dsd", "srs", "dsd"]))
 
     for gun, needed in GUN_PARTS.items():
         add(gun, 1, shapeless(*needed), gun)
@@ -394,9 +410,9 @@ def all_recipes():
             add(ammo + SUFFIX[kind], count * 2 // 3, shapeless(casing, "gunpowder*%d" % powder, tip, MODIFIER[kind]),
                 "special_ammo")
 
-    add("combat_knife", 1, shapeless("steel_ingot", "polymer_grip"))
+    add("combat_knife", 1, shapeless("alloy_steel_ingot", "polymer_grip"))
     add("machete", 1, shapeless("steel_ingot*2", "polymer", "leather"))
-    add("sledgehammer", 1, parts(["sss", " T ", " T "], T="stick"))
+    add("sledgehammer", 1, parts(["ddd", " t ", " t "], t="stick"))
     add("iron_bat", 1, parts(["s", "s", "L"], L="leather"))
     add("wooden_bat", 1, shapeless("planks", "stick", "copper_wire"))
     add("gunsmith_manual", 1, shapeless("book", "copper"))

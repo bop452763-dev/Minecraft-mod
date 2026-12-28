@@ -1,6 +1,7 @@
 aa12
 acog_scope
 ak74
+alloy_steel_ingot
 ammo_12g
 ammo_12g_ap
 ammo_12g_inc
@@ -47,6 +48,7 @@ ammo_9mm_sub
 ammo_9mm_tr
 ammo_rocket
 angled_grip
+armor_plate
 assault_helmet
 aug
 awp
@@ -82,6 +84,7 @@ holo_sight
 iron_bat
 juggernaut_vest
 launcher_tube
+lead_core
 lens
 light_stock
 m249
@@ -107,6 +110,7 @@ polymer
 polymer_furniture
 polymer_grip
 quick_magazine
+raw_sulfur
 red_dot
 red_laser
 reflex_sight
@@ -128,12 +132,15 @@ smoke_grenade
 sniper_barrel
 sniper_scope
 sniper_stock
+solder
 spring
 steel_ingot
 svd
 tactical_boots
+titanium_plate
 trigger_group
 tripwire_kit
+tungsten_core
 uzi
 vertical_grip
 wood_furniture

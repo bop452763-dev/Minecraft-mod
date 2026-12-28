@@ -2,12 +2,13 @@
  "type": "minecraft:crafting_shaped",
  "category": "equipment",
  "key": {
-  "I": "minecraft:iron_ingot",
+  "n": "warfare:alloy_steel_ingot",
+  "q": "warfare:armor_plate",
   "B": "warfare:blueprint_helmets"
  },
  "pattern": [
-  "III",
-  "IBI"
+  "nqn",
+  "nBn"
  ],
  "result": {
   "id": "warfare:combat_helmet",

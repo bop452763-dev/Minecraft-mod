@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:blasting",
+ "category": "misc",
+ "cookingtime": 100,
+ "experience": 0.3,
+ "ingredient": [
+  "warfare:bauxite_ore",
+  "warfare:deepslate_bauxite_ore"
+ ],
+ "result": {
+  "id": "warfare:alumina"
+ }
+}

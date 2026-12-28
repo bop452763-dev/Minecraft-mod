@@ -5,8 +5,8 @@
   "warfare:blueprint_special_ammo",
   "warfare:shell_hulls",
   "minecraft:gunpowder",
-  "minecraft:iron_nugget",
-  "warfare:steel_ingot"
+  "warfare:lead_core",
+  "warfare:tungsten_core"
  ],
  "result": {
   "id": "warfare:ammo_12g_ap",

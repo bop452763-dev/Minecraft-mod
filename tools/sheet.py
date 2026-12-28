@@ -12,7 +12,8 @@ folder, word = sys.argv[1], sys.argv[2]
 mark = sys.argv[3] if len(sys.argv) > 3 else "SHEET:"
 names = sorted((f for f in os.listdir(folder) if word in f), key=lambda f: f[f.index(word):])
 if names:
-    w, h, columns = 320, 180, 4
+    w = int(sys.argv[4]) if len(sys.argv) > 4 else 320
+    h, columns = w * 9 // 16, 4 if w <= 320 else 2
     sheet = Image.new("RGB", (w * columns, h * ((len(names) + columns - 1) // columns)), "white")
     for i, name in enumerate(names):
         tile = Image.open(os.path.join(folder, name)).convert("RGB").resize((w, h))

@@ -1,0 +1,14 @@
+{
+ "values": [
+  "warfare:tin_ore",
+  "warfare:deepslate_tin_ore",
+  "warfare:zinc_ore",
+  "warfare:deepslate_zinc_ore",
+  "warfare:lead_ore",
+  "warfare:deepslate_lead_ore",
+  "warfare:bauxite_ore",
+  "warfare:deepslate_bauxite_ore",
+  "warfare:sulfur_ore",
+  "warfare:deepslate_sulfur_ore"
+ ]
+}
