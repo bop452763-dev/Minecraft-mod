@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Builds the mod, runs the in-game test and writes a report into out/.
 mkdir -p out
-./gradlew build --stacktrace > out/build.log 2>&1
+# The test sources are compiled here too, so that their mistakes show up in a minute and not after the slow part.
+./gradlew build compileGametestJava --stacktrace > out/build.log 2>&1
 status=$?
 echo "$status" > out/status.txt
 tail -100 out/build.log
+[ "$status" = 0 ] || grep -E -A4 "\.java:[0-9]+: error" out/build.log | head -60
 [ "$status" = 0 ] || exit "$status"
 cp build/libs/*.jar out/
 
