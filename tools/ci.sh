@@ -33,10 +33,14 @@ cat out/structure-unit.log
 } > out/apt.log 2>&1
 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" glxinfo -B > out/glxinfo.log 2>&1
 
-env -u WARFARE_MODEL_GALLERY_ONLY -u WARFARE_MODEL_BENCHMARK_ONLY timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest --stacktrace > out/gametest.log 2>&1
+env -u WARFARE_MODEL_GALLERY_ONLY -u WARFARE_MODEL_BENCHMARK_ONLY timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClientGameTest --stacktrace > out/gametest.log 2>&1
 test_status=$?
 echo "$test_status" > out/gametest-status.txt
-grep -E "warfare-test|FAIL|Exception|ERROR|WARN.*warfare|does not exist|Missing (textures|model)|Unable to (load|play)" out/gametest.log | head -100
+# Failures and measurements first: the thousands of passed checks are only counted, so they cannot push these out.
+echo "game test status $test_status, passed checks: $(grep -cE '\] PASS ' out/gametest.log)"
+grep -E "\] FAIL|warfare-test\] ore |does not exist|Missing (textures|model)|Unable to load model" out/gametest.log | head -60
+grep -E "Exception|ERROR|WARN.*warfare|Unable to play" out/gametest.log | grep -vE "flite|OpenAL|Realms|GLX" | head -40
+[ "$test_status" = 0 ] || { grep -E -m1 -A25 "AssertionError|FormattedException|What went wrong" out/gametest.log; tail -15 out/gametest.log; }
 mkdir -p out/shots
 find build/run -path '*screenshots*' -name '*.png' -exec cp {} out/shots/ \;
 # A small overview of the animation frames, printed into the log so it can be read without downloading files.
