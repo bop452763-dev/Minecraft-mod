@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.warfare.Warfare;
+import dev.warfare.combat.GasProfile;
 import dev.warfare.combat.SmokeProfile;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet;
@@ -45,6 +46,8 @@ public class SmokeParticle extends SingleQuadParticle {
 				RenderPipelines.OIT_PARTICLE);
 	}
 	private final boolean cloud;
+	/** Poison gas: coloured, spreading as GasProfile says instead of like smoke. */
+	private final boolean gas;
 	private final double centerX, centerY, centerZ;
 	private final double offsetX, offsetY, offsetZ;
 	private final double maximumRadius;
@@ -54,9 +57,10 @@ public class SmokeParticle extends SingleQuadParticle {
 	private final float phase;
 
 	protected SmokeParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd,
-			boolean cloud, boolean core, TextureAtlasSprite sprite) {
+			boolean cloud, boolean core, boolean gas, TextureAtlasSprite sprite) {
 		super(level, x, y, z, sprite);
 		this.cloud = cloud;
+		this.gas = gas;
 		this.hasPhysics = false; // No per-puff block collision queries; clouds do not climb away from their screen.
 		this.centerX = x;
 		this.centerY = y;
@@ -77,7 +81,8 @@ public class SmokeParticle extends SingleQuadParticle {
 		this.yd = cloud ? 0 : 0.012 + Math.abs(yd) * 0.2;
 		this.zd = cloud ? 0 : zd;
 		float shade = cloud ? 0.66f + this.random.nextFloat() * 0.15f : 0.8f;
-		this.setColor(shade, shade, shade);
+		if (gas) this.setColor(shade * 0.72f, shade, shade * 0.18f);
+		else this.setColor(shade, shade, shade);
 		this.alpha = 0;
 		this.quadSize = 0;
 		this.roll = this.oRoll = this.phase;
@@ -90,7 +95,8 @@ public class SmokeParticle extends SingleQuadParticle {
 	}
 
 	private void placeCloud() {
-		double radius = SmokeProfile.radius(this.cloudAge + this.age, this.duration, this.maximumRadius);
+		double radius = this.gas ? GasProfile.radius(this.cloudAge + this.age, this.duration, this.maximumRadius)
+				: SmokeProfile.radius(this.cloudAge + this.age, this.duration, this.maximumRadius);
 		double drift = Math.sin((this.cloudAge + this.age) * 0.012 + this.phase) * 0.015;
 		this.setPos(this.centerX + (this.offsetX + drift) * radius,
 				this.centerY + this.offsetY * radius, this.centerZ + (this.offsetZ - drift) * radius);
@@ -110,8 +116,9 @@ public class SmokeParticle extends SingleQuadParticle {
 		float out = (float) SmokeProfile.smooth((this.lifetime - this.age) / 40.0);
 		if (this.cloud) {
 			this.placeCloud();
-			this.alpha = 0.97f * in * out
-					* (float) SmokeProfile.envelope(this.cloudAge + this.age, this.duration);
+			// Gas is thinner than a smoke screen: shapes still show through it.
+			this.alpha = in * out * (float) (this.gas ? 0.72 * GasProfile.density(this.cloudAge + this.age, this.duration)
+					: 0.97 * SmokeProfile.envelope(this.cloudAge + this.age, this.duration));
 		} else {
 			this.move(this.xd, this.yd, this.zd);
 			this.xd *= 0.96;
@@ -146,15 +153,38 @@ public class SmokeParticle extends SingleQuadParticle {
 		@Override
 		public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
 				double xd, double yd, double zd, RandomSource random) {
-			if (!this.thick) return new SmokeParticle(level, x, y, z, xd, yd, zd, false, false, this.sprites.get(random));
-			if (yd <= xd || zd <= 0) return null;
-			Particle first = null;
-			for (int i = 0; i < SmokeProfile.PUFFS_PER_EMISSION; i++) {
-				Particle puff = new SmokeParticle(level, x, y, z, xd, yd, zd, true, i == 0, this.sprites.get(random));
-				if (first == null) first = puff;
-				else Minecraft.getInstance().particleEngine.add(puff);
+			if (!this.thick) {
+				return new SmokeParticle(level, x, y, z, xd, yd, zd, false, false, false, this.sprites.get(random));
 			}
-			return first;
+			return lobes(this.sprites, false, level, x, y, z, xd, yd, zd, random);
 		}
+	}
+
+	/** The same lobes in green for a cloud of poison gas. */
+	public static class GasProvider implements ParticleProvider<SimpleParticleType> {
+		private final FabricSpriteSet sprites;
+
+		public GasProvider(FabricSpriteSet sprites) {
+			this.sprites = sprites;
+		}
+
+		@Override
+		public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
+				double xd, double yd, double zd, RandomSource random) {
+			return lobes(this.sprites, true, level, x, y, z, xd, yd, zd, random);
+		}
+	}
+
+	/** One packet of a cloud (its age, duration and radius) becomes a few overlapping puffs. */
+	private static Particle lobes(FabricSpriteSet sprites, boolean gas, ClientLevel level, double x, double y, double z,
+			double age, double duration, double radius, RandomSource random) {
+		if (duration <= age || radius <= 0) return null;
+		Particle first = null;
+		for (int i = 0; i < SmokeProfile.PUFFS_PER_EMISSION; i++) {
+			Particle puff = new SmokeParticle(level, x, y, z, age, duration, radius, true, i == 0, gas, sprites.get(random));
+			if (first == null) first = puff;
+			else Minecraft.getInstance().particleEngine.add(puff);
+		}
+		return first;
 	}
 }

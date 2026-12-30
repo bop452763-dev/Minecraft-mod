@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_sapper",
+  "w": "warfare:copper_wire",
+  "k": "warfare:circuit_board",
+  "T": "minecraft:stick"
+ },
+ "pattern": [
+  "Bw ",
+  "wkw",
+  " T "
+ ],
+ "result": {
+  "id": "warfare:mine_detector",
+  "count": 1
+ }
+}

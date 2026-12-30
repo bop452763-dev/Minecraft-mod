@@ -287,6 +287,16 @@
     },
     {
      "type": "minecraft:item",
+     "name": "warfare:blueprint_mines",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:blueprint_sapper",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
      "name": "warfare:blueprint_helmets",
      "weight": 1
     },

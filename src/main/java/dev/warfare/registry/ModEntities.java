@@ -1,6 +1,8 @@
 package dev.warfare.registry;
 
 import dev.warfare.Warfare;
+import dev.warfare.entity.DeviceEntity;
+import dev.warfare.entity.DeviceKind;
 import dev.warfare.entity.GrenadeEntity;
 import dev.warfare.entity.RocketEntity;
 import dev.warfare.entity.SoldierEntity;
@@ -25,6 +27,9 @@ public final class ModEntities {
 	public static final EntityType<GrenadeEntity> FRAG = projectile("frag_grenade", GrenadeEntity::new, 0.25f);
 	public static final EntityType<GrenadeEntity> SMOKE = projectile("smoke_grenade", GrenadeEntity::new, 0.25f);
 	public static final EntityType<GrenadeEntity> MOLOTOV = projectile("molotov", GrenadeEntity::new, 0.25f);
+	public static final EntityType<GrenadeEntity> GAS = projectile("gas_grenade", GrenadeEntity::new, 0.25f);
+	public static final Map<DeviceKind, EntityType<DeviceEntity>> DEVICES = new EnumMap<>(DeviceKind.class);
+	private static final Map<EntityType<?>, DeviceKind> KINDS = new HashMap<>();
 	public static final EntityType<RocketEntity> ROCKET = projectile("rocket", RocketEntity::new, 0.3f);
 	public static final EntityType<RocketEntity> SHELL_40MM = projectile("shell_40mm", RocketEntity::new, 0.25f);
 	public static final EntityType<TripwireEntity> TRIPWIRE = register("tripwire",
@@ -32,6 +37,12 @@ public final class ModEntities {
 					.clientTrackingRange(8).updateInterval(20));
 
 	static {
+		for (DeviceKind kind : DeviceKind.values()) {
+			EntityType<DeviceEntity> type = register(kind.id, EntityType.Builder.<DeviceEntity>of(DeviceEntity::new,
+					MobCategory.MISC).sized(kind.width, kind.height).clientTrackingRange(8).updateInterval(2));
+			DEVICES.put(kind, type);
+			KINDS.put(type, kind);
+		}
 		for (SoldierRole role : SoldierRole.values()) {
 			EntityType<SoldierEntity> type = register(role.id, EntityType.Builder.<SoldierEntity>of(SoldierEntity::new,
 					role.ally ? MobCategory.CREATURE : MobCategory.MONSTER).sized(0.6f, 1.95f).eyeHeight(1.74f)
@@ -53,6 +64,10 @@ public final class ModEntities {
 
 	public static SoldierRole role(EntityType<?> type) {
 		return ROLES.getOrDefault(type, SoldierRole.ENEMY_RIFLEMAN);
+	}
+
+	public static DeviceKind kind(EntityType<?> type) {
+		return KINDS.getOrDefault(type, DeviceKind.MINE_AP);
 	}
 
 	public static void init() {

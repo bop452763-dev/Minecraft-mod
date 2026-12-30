@@ -172,6 +172,18 @@ public final class BlueprintData {
 				new Recipe("warfare:tripwire_kit", 1, new String[] {"warfare:blueprint_explosives", "minecraft:tripwire_hook", "", "", "warfare:frag_grenade", "", "", "minecraft:stick", ""}),
 				new Recipe("warfare:ammo_rocket", 2, new String[] {"", "warfare:aluminium_ingot", "", "warfare:copper_plate", "minecraft:tnt", "warfare:copper_plate", "warfare:blueprint_explosives", "minecraft:gunpowder", ""}),
 				new Recipe("warfare:ammo_40mm", 6, new String[] {"warfare:aluminium_ingot", "warfare:steel_ingot", "warfare:aluminium_ingot", "warfare:lead_core", "minecraft:gunpowder", "warfare:lead_core", "warfare:blueprint_explosives", "warfare:copper_plate", ""}))),
+		Map.entry("mines", List.of(
+				new Recipe("warfare:mine_ap", 2, new String[] {"warfare:blueprint_mines", "minecraft:iron_nugget", "", "warfare:lead_core", "minecraft:gunpowder", "warfare:lead_core", "", "warfare:spring", ""}),
+				new Recipe("warfare:mine_frag", 2, new String[] {"warfare:blueprint_mines", "minecraft:tripwire_hook", "", "warfare:lead_core", "minecraft:gunpowder", "warfare:lead_core", "", "warfare:alloy_steel_ingot", ""}),
+				new Recipe("warfare:mine_contact", 2, new String[] {"warfare:blueprint_mines", "minecraft:iron_nugget", "", "minecraft:iron_nugget", "minecraft:gunpowder", "minecraft:iron_nugget", "", "warfare:spring", ""}),
+				new Recipe("warfare:mine_signal", 3, new String[] {"warfare:blueprint_mines", "minecraft:paper", "", "warfare:zinc_ingot", "minecraft:gunpowder", "warfare:zinc_ingot", "", "warfare:spring", ""}),
+				new Recipe("warfare:mine_gas", 1, new String[] {"warfare:blueprint_mines", "minecraft:glass_pane", "", "warfare:raw_sulfur", "minecraft:glass_bottle", "warfare:raw_sulfur", "", "warfare:alloy_steel_ingot", ""}),
+				new Recipe("warfare:gas_grenade", 2, new String[] {"warfare:blueprint_mines", "warfare:zinc_ingot", "", "warfare:raw_sulfur", "minecraft:glass_bottle", "warfare:raw_sulfur", "", "minecraft:iron_nugget", ""}))),
+		Map.entry("sapper", List.of(
+				new Recipe("warfare:c4_charge", 1, new String[] {"warfare:blueprint_sapper", "warfare:copper_wire", "minecraft:redstone", "warfare:polymer", "minecraft:tnt", "warfare:polymer", "", "warfare:circuit_board", ""}),
+				new Recipe("warfare:detonator", 1, new String[] {"warfare:blueprint_sapper", "warfare:copper_wire", "", "warfare:polymer", "warfare:circuit_board", "warfare:polymer", "", "minecraft:redstone", ""}),
+				new Recipe("warfare:mine_detector", 1, new String[] {"warfare:blueprint_sapper", "warfare:copper_wire", "", "warfare:copper_wire", "warfare:circuit_board", "warfare:copper_wire", "", "minecraft:stick", ""}),
+				new Recipe("warfare:defusal_kit", 1, new String[] {"warfare:blueprint_sapper", "", "", "warfare:alloy_steel_ingot", "", "warfare:alloy_steel_ingot", "warfare:polymer", "", "warfare:polymer"}))),
 		Map.entry("helmets", List.of(
 				new Recipe("warfare:combat_helmet", 1, new String[] {"warfare:alloy_steel_ingot", "warfare:armor_plate", "warfare:alloy_steel_ingot", "warfare:alloy_steel_ingot", "warfare:blueprint_helmets", "warfare:alloy_steel_ingot", "", "", ""}),
 				new Recipe("warfare:assault_helmet", 1, new String[] {"warfare:alloy_steel_ingot", "warfare:titanium_plate", "warfare:alloy_steel_ingot", "warfare:alloy_steel_ingot", "warfare:blueprint_helmets", "warfare:alloy_steel_ingot", "", "", ""}),

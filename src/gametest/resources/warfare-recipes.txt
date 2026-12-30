@@ -57,6 +57,7 @@ bipod
 blue_laser
 box_magazine
 brass_ingot
+c4_charge
 camo_pants
 choke
 circuit_board
@@ -66,10 +67,13 @@ compensator
 copper_plate
 copper_wire
 deagle
+defusal_kit
+detonator
 drum_magazine
 extended_magazine
 flash_hider
 frag_grenade
+gas_grenade
 gas_mask
 ghillie_cloak
 glock17
@@ -93,6 +97,12 @@ m4a1
 m82
 m870
 machete
+mine_ap
+mine_contact
+mine_detector
+mine_frag
+mine_gas
+mine_signal
 molotov
 mp5
 muzzle_brake

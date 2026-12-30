@@ -14,6 +14,15 @@ public final class ModSounds {
 	private static final Map<String, SoundEvent> ALL = new HashMap<>();
 
 	public static final SoundEvent PIN = register("pin");
+	public static final SoundEvent MINE_ARM = register("mine_arm");
+	public static final SoundEvent MINE_TRIGGER = register("mine_trigger");
+	public static final SoundEvent DETECTOR = register("detector");
+	public static final SoundEvent C4_BEEP = register("c4_beep");
+	public static final SoundEvent DEFUSE_STEP = register("defuse_step");
+	public static final SoundEvent DEFUSE_OK = register("defuse_ok");
+	public static final SoundEvent DEFUSE_FAIL = register("defuse_fail");
+	public static final SoundEvent MASK_ON = register("mask_on");
+	public static final SoundEvent FLARE = register("flare");
 	public static final SoundEvent HISS = register("hiss");
 	public static final SoundEvent NVG = register("nvg");
 	public static final SoundEvent RICOCHET = register("ricochet");

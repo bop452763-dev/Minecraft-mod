@@ -1,6 +1,7 @@
 package dev.warfare.registry;
 
 import dev.warfare.Warfare;
+import dev.warfare.entity.DeviceKind;
 import dev.warfare.entity.GrenadeEntity;
 import dev.warfare.entity.SoldierRole;
 import dev.warfare.item.AmmoKind;
@@ -13,6 +14,8 @@ import dev.warfare.item.OreItem;
 import dev.warfare.item.MeleeItem;
 import dev.warfare.item.MeleeKind;
 import dev.warfare.item.BlueprintItem;
+import dev.warfare.item.DetonatorItem;
+import dev.warfare.item.DeviceItem;
 import dev.warfare.item.GunItem;
 import dev.warfare.item.GunSpec;
 import dev.warfare.item.ThrowableWarItem;
@@ -25,11 +28,13 @@ import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -42,6 +47,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.Equippable;
 
 public final class ModItems {
 	/** Everything in creative tab order. */
@@ -115,10 +121,34 @@ public final class ModItems {
 	public static final Item MOLOTOV = throwable("molotov", GrenadeEntity.Kind.MOLOTOV);
 	public static final Item TRIPWIRE = register("tripwire_kit", TripwireItem::new, new Item.Properties().stacksTo(8));
 
+	public static final Item GAS_GRENADE = throwable("gas_grenade", GrenadeEntity.Kind.GAS);
+
+	private static final Map<DeviceKind, Item> DEVICES = new EnumMap<>(DeviceKind.class);
+
+	static {
+		for (DeviceKind kind : DeviceKind.values()) {
+			DEVICES.put(kind, register(kind.id, p -> new DeviceItem(kind, p), new Item.Properties().stacksTo(16)));
+		}
+	}
+
+	public static final Item DETONATOR = register("detonator", DetonatorItem::new, new Item.Properties().stacksTo(1));
+	public static final Item DEFUSAL_KIT = register("defusal_kit", Item::new, new Item.Properties().stacksTo(1));
+	public static final Item MINE_DETECTOR = register("mine_detector", Item::new, new Item.Properties().stacksTo(1));
+
 	public static final Item COMBAT_HELMET = armor("combat_helmet", ArmorType.HELMET, 3, 18, 1f, 0f);
 	public static final Item ASSAULT_HELMET = armor("assault_helmet", ArmorType.HELMET, 4, 30, 2f, 0.05f);
 	public static final Item NVG_HELMET = armor("nvg_helmet", ArmorType.HELMET, 3, 22, 1f, 0f);
-	public static final Item GAS_MASK = armor("gas_mask", ArmorType.HELMET, 1, 12, 0f, 0f);
+	/**
+	 * Not an armor texture but a model of its own on the head: without an equipment asset the game draws the item there,
+	 * and the camera overlay is what the eyes see through it.
+	 */
+	public static final Item GAS_MASK = register("gas_mask", Item::new, new Item.Properties().durability(160)
+			.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD)
+					.setEquipSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.MASK_ON))
+					.setCameraOverlay(Warfare.id("misc/gas_mask_overlay")).build())
+			.attributes(ItemAttributeModifiers.builder().add(Attributes.ARMOR,
+					new AttributeModifier(Warfare.id("gas_mask"), 1, AttributeModifier.Operation.ADD_VALUE),
+					EquipmentSlotGroup.HEAD).build()));
 	public static final Item PLATE_CARRIER = armor("plate_carrier", ArmorType.CHESTPLATE, 6, 25, 2f, 0f);
 	public static final Item JUGGERNAUT_VEST = armor("juggernaut_vest", ArmorType.CHESTPLATE, 8, 40, 3f, 0.3f,
 			new Extra(Attributes.MOVEMENT_SPEED, -0.2));
@@ -131,6 +161,8 @@ public final class ModItems {
 	static {
 		for (GunSpec spec : GunSpec.values()) blueprint(spec.id);
 		blueprint("explosives");
+		blueprint("mines");
+		blueprint("sapper");
 		blueprint("helmets");
 		blueprint("armor");
 		blueprint("uniform");
@@ -141,6 +173,10 @@ public final class ModItems {
 			register(role.id + "_spawn_egg", SpawnEggItem::new,
 					new Item.Properties().spawnEgg(ModEntities.SOLDIERS.get(role)));
 		}
+	}
+
+	public static Item device(DeviceKind kind) {
+		return DEVICES.get(kind);
 	}
 
 	private record Extra(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {

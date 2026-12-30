@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_mines",
+  "N": "minecraft:iron_nugget",
+  "l": "warfare:lead_core",
+  "G": "minecraft:gunpowder",
+  "r": "warfare:spring"
+ },
+ "pattern": [
+  "BN ",
+  "lGl",
+  " r "
+ ],
+ "result": {
+  "id": "warfare:mine_ap",
+  "count": 2
+ }
+}

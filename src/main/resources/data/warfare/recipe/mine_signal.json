@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_mines",
+  "Y": "minecraft:paper",
+  "z": "warfare:zinc_ingot",
+  "G": "minecraft:gunpowder",
+  "r": "warfare:spring"
+ },
+ "pattern": [
+  "BY ",
+  "zGz",
+  " r "
+ ],
+ "result": {
+  "id": "warfare:mine_signal",
+  "count": 3
+ }
+}

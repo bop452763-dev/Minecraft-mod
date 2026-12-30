@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_mines",
+  "H": "minecraft:tripwire_hook",
+  "l": "warfare:lead_core",
+  "G": "minecraft:gunpowder",
+  "n": "warfare:alloy_steel_ingot"
+ },
+ "pattern": [
+  "BH ",
+  "lGl",
+  " n "
+ ],
+ "result": {
+  "id": "warfare:mine_frag",
+  "count": 2
+ }
+}

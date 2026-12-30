@@ -1,5 +1,6 @@
 package dev.warfare;
 
+import dev.warfare.combat.Defusal;
 import dev.warfare.combat.Gore;
 import dev.warfare.combat.Heat;
 import dev.warfare.combat.Smoke;
@@ -44,11 +45,13 @@ public class Warfare implements ModInitializer {
 			Heat.tick();
 			Smoke.tick();
 			Gore.tick();
+			Defusal.tick();
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			Heat.clear();
 			Smoke.clear();
 			Gore.clear();
+			Defusal.clear();
 		});
 	}
 }

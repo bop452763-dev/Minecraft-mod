@@ -25,6 +25,7 @@ public final class GunController {
 	public static KeyMapping nightVisionKey;
 	public static KeyMapping modifyKey;
 	public static KeyMapping ammoKey;
+	public static KeyMapping maskKey;
 
 	private static float cooldown;
 	private static boolean attackWasDown;
@@ -44,6 +45,7 @@ public final class GunController {
 		nightVisionKey = key("key.warfare.night_vision", InputConstants.KEY_V, category);
 		modifyKey = key("key.warfare.modify", InputConstants.KEY_H, category);
 		ammoKey = key("key.warfare.ammo_kind", InputConstants.KEY_B, category);
+		maskKey = key("key.warfare.gas_mask", InputConstants.KEY_G, category);
 		// With a gun in hand the left button shoots instead of punching or mining.
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> player.getMainHandItem().getItem() instanceof GunItem);
 		ClientTickEvents.END_CLIENT_TICK.register(GunController::tick);
@@ -110,6 +112,10 @@ public final class GunController {
 		boolean playing = client.gui.screen() == null;
 		while (nightVisionKey.consumeClick()) {
 			ClientPlayNetworking.send(new Payloads.Action(Payloads.Action.NIGHT_VISION));
+		}
+
+		while (maskKey.consumeClick()) {
+			ClientPlayNetworking.send(new Payloads.Action(Payloads.Action.GAS_MASK));
 		}
 
 		ItemStack stack = player.getMainHandItem();

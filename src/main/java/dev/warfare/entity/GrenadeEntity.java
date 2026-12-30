@@ -2,6 +2,7 @@ package dev.warfare.entity;
 
 import dev.warfare.combat.Blast;
 import dev.warfare.combat.Combat;
+import dev.warfare.combat.GasProfile;
 import dev.warfare.combat.Smoke;
 import dev.warfare.combat.SmokeProfile;
 import dev.warfare.registry.ModEntities;
@@ -28,10 +29,10 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/** Thrown frag grenade, smoke grenade or molotov cocktail. */
+/** Thrown frag grenade, smoke or gas grenade, or molotov cocktail. */
 public class GrenadeEntity extends Entity implements ItemSupplier {
 	public enum Kind {
-		FRAG, SMOKE, MOLOTOV
+		FRAG, SMOKE, MOLOTOV, GAS
 	}
 
 	private static final int SMOKE_TICKS = SmokeProfile.SCREEN_TICKS;
@@ -47,6 +48,7 @@ public class GrenadeEntity extends Entity implements ItemSupplier {
 			case FRAG -> ModEntities.FRAG;
 			case SMOKE -> ModEntities.SMOKE;
 			case MOLOTOV -> ModEntities.MOLOTOV;
+			case GAS -> ModEntities.GAS;
 		};
 		GrenadeEntity grenade = new GrenadeEntity(type, level);
 		grenade.setPos(pos);
@@ -57,6 +59,7 @@ public class GrenadeEntity extends Entity implements ItemSupplier {
 
 	public Kind kind() {
 		if (this.getType() == ModEntities.SMOKE) return Kind.SMOKE;
+		if (this.getType() == ModEntities.GAS) return Kind.GAS;
 		return this.getType() == ModEntities.MOLOTOV ? Kind.MOLOTOV : Kind.FRAG;
 	}
 
@@ -66,6 +69,7 @@ public class GrenadeEntity extends Entity implements ItemSupplier {
 			case FRAG -> ModItems.FRAG_GRENADE;
 			case SMOKE -> ModItems.SMOKE_GRENADE;
 			case MOLOTOV -> ModItems.MOLOTOV;
+			case GAS -> ModItems.GAS_GRENADE;
 		});
 	}
 
@@ -97,6 +101,12 @@ public class GrenadeEntity extends Entity implements ItemSupplier {
 				}
 			}
 			case SMOKE -> this.smoke(level);
+			case GAS -> {
+				if (this.time < 30) return;
+				Smoke.addGas(level, this.position().add(0, 1.2, 0), GasProfile.TICKS, GasProfile.RADIUS);
+				level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.HISS, SoundSource.BLOCKS, 2f, 0.8f);
+				this.discard();
+			}
 			case MOLOTOV -> {
 				boolean touched = !level.getEntities(this, this.getBoundingBox().inflate(0.2),
 						e -> e instanceof LivingEntity && !e.getUUID().equals(this.owner)).isEmpty();

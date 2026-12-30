@@ -73,7 +73,7 @@ add("hint.warfare.spawn_egg", "[%s] on a block - spawn", "[%s] по блоку �
 add("hint.warfare.blueprint.1", "Right click - see the recipes", "ПКМ — посмотреть рецепты")
 add("hint.warfare.blueprint.2", "Put it in the crafting grid; it is not used up", "Кладётся в верстак и не расходуется")
 add("hint.warfare.tripwire.1", "[%s] two blocks - stretch the wire", "[%s] по двум блокам — натянуть нить")
-add("hint.warfare.tripwire.2", "[%s]: move point / disarm", "[%s]: новая точка / обезвредить")
+add("hint.warfare.tripwire.2", "[%s]: move point / take down your own", "[%s]: новая точка / снять свою")
 add("hint.warfare.tripwire.length", "Length %s - string needed: %s", "Длина %s — нужно нитей: %s")
 
 def two(i, en1, en2, ru1, ru2):
@@ -90,7 +90,8 @@ two("combat_helmet", "[%1$s] - put on", "No extra headshot damage", "[%1$s] — 
 two("assault_helmet", "[%1$s] - put on", "Headshots do 25% less damage", "[%1$s] — надеть", "Пули в голову слабее на 25%%")
 two("nvg_helmet", "[%1$s] - put on, [%3$s] - night vision", "Protects from headshots",
     "[%1$s] — надеть, [%3$s] — вкл/выкл ПНВ", "Защищает голову от хедшотов")
-two("gas_mask", "[%1$s] - put on", "No poison and nausea", "[%1$s] — надеть", "Защита от яда и тошноты")
+two("gas_mask", "[%1$s] - put on, [%4$s] - on and off", "Protects from gas, poison and nausea",
+    "[%1$s] — надеть, [%4$s] — надеть и снять", "Защита от газа, яда и тошноты")
 two("plate_carrier", "[%1$s] - put on", "Bullets -30%, blasts -25%", "[%1$s] — надеть", "Урон от пуль -30%%, взрывов -25%%")
 two("juggernaut_vest", "[%1$s] - put on", "Bullets -50%, blasts -60%, slower", "[%1$s] — надеть",
     "Пули -50%%, взрывы -60%%, но медленнее")
@@ -98,6 +99,88 @@ two("ghillie_cloak", "[%1$s] - put on", "Sneak with [%2$s]: soldiers see you onl
     "Крадитесь [%2$s]: вас видят только вблизи")
 two("camo_pants", "[%1$s] - put on", "Move much faster while sneaking", "[%1$s] — надеть", "Быстрее передвижение крадучись")
 two("tactical_boots", "[%1$s] - put on", "Half fall damage, a bit faster", "[%1$s] — надеть", "Урон от падения вдвое меньше, бег быстрее")
+
+# ---------------------------------------------------------------- mines, charges, gas
+
+for i, en, ru in (
+        ("mine_ap", "Anti-personnel Mine", "Противопехотная мина"),
+        ("mine_frag", "Bounding Fragmentation Mine", "Осколочная мина"),
+        ("mine_contact", "Contact Mine", "Контактная мина"),
+        ("mine_signal", "Signal Mine", "Сигнальная мина"),
+        ("mine_gas", "Gas Mine", "Газовая мина"),
+        ("c4_charge", "C4 Charge", "Заряд C4"),
+        ("detonator", "Detonator", "Пульт подрыва"),
+        ("defusal_kit", "Sapper's Kit", "Набор сапёра"),
+        ("mine_detector", "Mine Detector", "Миноискатель"),
+        ("gas_grenade", "Toxic Gas Grenade", "Газовая граната"),
+        ("blueprint_mines", "Blueprint: Mines", "Чертёж: Мины"),
+        ("blueprint_sapper", "Blueprint: Sapper's Gear", "Чертёж: Сапёрное дело")):
+    item(i, en, ru)
+    if not i.startswith("blueprint") and i not in ("detonator", "defusal_kit", "mine_detector"):
+        add("entity.warfare.%s" % i, en, ru)
+
+# %1$s = use key, %2$s = sneak key
+two("mine_ap", "[%1$s] on the ground - lay it", "Goes off underfoot; its owner can sneak over",
+    "[%1$s] по земле — установить", "Срабатывает под ногой; хозяин проходит крадучись")
+two("mine_frag", "[%1$s] on the ground - lay it", "Jumps and bursts when someone walks near; creeping is safe",
+    "[%1$s] по земле — установить", "Подпрыгивает рядом с идущим; крадущегося не замечает")
+two("mine_contact", "[%1$s] on any surface - fix it", "Goes off at a touch",
+    "[%1$s] по любой поверхности — закрепить", "Взрывается от прикосновения")
+two("mine_signal", "[%1$s] on the ground - lay it", "No harm: a flare marks intruders and warns you",
+    "[%1$s] по земле — установить", "Без урона: вспышка помечает чужих и предупреждает вас")
+two("mine_gas", "[%1$s] on the ground - lay it", "Lets out poison gas when someone walks near",
+    "[%1$s] по земле — установить", "Выпускает ядовитый газ рядом с идущим")
+two("c4_charge", "[%1$s] on a surface - stick it, again - state and timer", "Set it off by timer or detonator",
+    "[%1$s] по поверхности — прикрепить, ещё раз — состояние и таймер", "Подрыв по таймеру или пультом")
+two("detonator", "[%1$s] - set off your charges", "Reaches 128 blocks", "[%1$s] — подорвать свои заряды", "Дальность 128 блоков")
+two("defusal_kit", "[%1$s] on a mine, C4 or tripwire - defuse", "Stop the marker in the green zone; two slips set it off",
+    "[%1$s] по мине, C4 или растяжке — обезвредить", "Ловите метку в зелёной зоне; две ошибки — взрыв")
+two("mine_detector", "Hold it: it beeps near devices", "Near ones are outlined, even through walls",
+    "Держите в руке: пищит рядом с устройствами", "Ближние подсвечиваются, даже сквозь стены")
+two("gas_grenade", "[%1$s] - throw, with [%2$s] - short lob", "A spreading cloud of poison; wear a gas mask",
+    "[%1$s] — бросить, с [%2$s] — навесом рядом", "Растущее облако яда; спасает противогаз")
+
+add("key.warfare.gas_mask", "Put on / take off the gas mask", "Надеть / снять противогаз")
+add("hud.warfare.detector.clear", "Detector: nothing nearby", "Миноискатель: рядом чисто")
+add("hud.warfare.detector.found", "Signals: %s", "Сигналов: %s")
+add("hud.warfare.detector.nearest", "Nearest: %s m, %s", "Ближайший: %s м, %s")
+for i, en, ru in (("ahead", "ahead", "впереди"), ("ahead_right", "ahead right", "впереди справа"), ("right", "right", "справа"),
+                  ("back_right", "behind right", "сзади справа"), ("back", "behind", "сзади"), ("back_left", "behind left", "сзади слева"),
+                  ("left", "left", "слева"), ("ahead_left", "ahead left", "впереди слева")):
+    add("hud.warfare.direction." + i, en, ru)
+
+add("screen.warfare.defuse.title", "Defusal", "Разминирование")
+add("screen.warfare.defuse.of", "Defusing: %s", "Обезвреживание: %s")
+add("screen.warfare.defuse.hint", "[%s] - stop the marker in the green zone", "[%s] — остановите метку в зелёной зоне")
+add("screen.warfare.defuse.miss", "Slip! One more sets it off", "Ошибка! Ещё одна — и взрыв")
+add("screen.warfare.defuse.done", "Defused!", "Обезврежено!")
+add("screen.warfare.defuse.failed", "It went off!", "Сработало!")
+add("screen.warfare.defuse.stage", "Step %s of %s  |  slips: %s", "Этап %s из %s  |  ошибок: %s")
+add("screen.warfare.defuse.act", "Act", "Действие")
+add("screen.warfare.defuse.cancel", "Cancel", "Отмена")
+add("screen.warfare.c4.title", "C4 Charge", "Заряд C4")
+add("screen.warfare.c4.owner", "Set by: %s", "Установил: %s")
+add("screen.warfare.c4.idle", "WAITING FOR A SIGNAL", "ОЖИДАЕТ СИГНАЛА")
+add("screen.warfare.c4.running", "COUNTDOWN: %s s", "ОТСЧЁТ: %s с")
+add("screen.warfare.c4.timer", "Timer %s s", "Таймер %s с")
+add("screen.warfare.c4.stop", "Stop timer", "Стоп таймер")
+add("screen.warfare.c4.take", "Take back", "Забрать")
+add("screen.warfare.c4.close", "Close", "Закрыть")
+add("screen.warfare.c4.foreign", "Not your charge", "Чужой заряд")
+add("screen.warfare.c4.foreign2", "Use the sapper's kit on it", "Обезвредьте набором сапёра")
+
+add("message.warfare.mine.placed", "Mine laid. It arms in 3 s", "Мина установлена. Взведётся через 3 с")
+add("message.warfare.mine.floor", "This mine can only lie on the ground", "Эту мину можно ставить только на землю")
+add("message.warfare.mine.taken", "There is a device here already", "Здесь уже что-то установлено")
+add("message.warfare.mine.signal", "A signal mine went off, %s blocks away", "Сработала сигнальная мина, расстояние %s")
+add("message.warfare.c4.placed", "Charge set. Use it again for the timer", "Заряд установлен. Нажмите по нему ещё раз для таймера")
+add("message.warfare.detonator.none", "No charges of yours in range", "Рядом нет ваших зарядов")
+add("message.warfare.detonator.fired", "Charges set off: %s", "Подрыв зарядов: %s")
+add("message.warfare.defuse.done", "Device defused", "Устройство обезврежено")
+add("message.warfare.mask.on", "Gas mask on", "Противогаз надет")
+add("message.warfare.mask.off", "Gas mask off", "Противогаз снят")
+add("message.warfare.mask.none", "You have no gas mask", "У вас нет противогаза")
+add("message.warfare.mask.full", "No room to take the mask off", "Некуда убрать противогаз")
 
 add("tooltip.warfare.blueprint", "Right click to see the recipes", "ПКМ — посмотреть рецепты")
 add("blueprint.warfare.reusable", "The blueprint is not used up", "Чертёж не расходуется при крафте")

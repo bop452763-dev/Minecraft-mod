@@ -139,6 +139,8 @@ public final class Hud {
 					.withStyle(GunItem.ammo(stack) == 0 ? ChatFormatting.RED : ChatFormatting.WHITE));
 		}
 
+		if (Detector.held()) lines.addAll(Detector.lines());
+
 		drawPanel(graphics, font, lines);
 
 		int screenWidth = graphics.guiWidth();
@@ -234,7 +236,8 @@ public final class Hud {
 			lines.add(Component.translatable("hint.warfare.component"));
 		} else {
 			// Grenades and equipment have their own two lines.
-			Object[] keys = {key(options.keyUse), key(options.keyShift), key(GunController.nightVisionKey)};
+			Object[] keys = {key(options.keyUse), key(options.keyShift), key(GunController.nightVisionKey),
+					key(GunController.maskKey)};
 			for (int i = 1; i <= 2; i++) lines.add(Component.translatable("hint.warfare." + name + "." + i, keys));
 		}
 		return lines;

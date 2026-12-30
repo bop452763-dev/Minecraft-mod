@@ -348,6 +348,44 @@ def extras():
     save("nvg", np.sin(2 * np.pi * (900 * x + 2400 * x * x)) * np.exp(-x * 5), 0.35)
 
 
+def devices():
+    """Mines, C4, the sapper's work and the gas mask, all synthesised:
+
+        python3 gen_sounds.py --devices
+    """
+    def beep(freq, seconds, decay=8.0, second=0.3):
+        x = t(seconds)
+        return (np.sin(2 * np.pi * freq * x) + second * np.sin(4 * np.pi * freq * x)) * np.exp(-x * decay)
+
+    def click(seed, body=2600, decay=260):
+        x = t(.05)
+        return (filt(noise(len(x), seed), "highpass", 2000) * np.exp(-x * decay)
+                + .6 * np.sin(2 * np.pi * body * x) * np.exp(-x * 120))
+
+    save("mine_arm", fade(mix((click(401), 1, 0), (click(402, 1800), .8, .09)), .001, .02), 0.55)
+    save("mine_trigger", fade(mix((click(403, 1500, 180), 1, 0), (click(404, 3200), 1, .07),
+                                  (beep(2100, .22, 14), .5, .08)), .001, .04), 0.8)
+    save("detector", fade(beep(1450, .09, 22), .002, .02), 0.5)
+    save("c4_beep", fade(beep(2350, .12, 12, .15), .002, .02), 0.6)
+    ratchet = [(click(410 + i, 1900 + 180 * i, 320), 1 - .12 * i, .045 * i) for i in range(4)]
+    save("defuse_step", fade(mix(*ratchet), .001, .02), 0.55)
+    save("defuse_ok", fade(mix((beep(880, .18, 9), 1, 0), (beep(1320, .3, 7), 1, .12), (click(420), .8, .4)),
+                           .002, .06), 0.6)
+    x = t(.4)
+    buzz = np.sign(np.sin(2 * np.pi * 150 * x)) * (.6 + .4 * np.sin(2 * np.pi * 18 * x))
+    save("defuse_fail", fade(filt(buzz, "lowpass", 1800), .003, .08), 0.5)
+    x = t(.55)
+    rubber = filt(noise(len(x), 430), "bandpass", [300, 2200]) * np.exp(-((x - .12) / .07) ** 2)
+    breath = filt(noise(len(x), 431), "bandpass", [500, 1600]) * np.exp(-((x - .38) / .09) ** 2)
+    save("mask_on", fade(mix((norm(rubber), 1, 0), (norm(breath), .55, 0), (click(432, 900), .7, .2)), .002, .05), 0.55)
+    x = t(1.8)
+    f = 500 + 1900 * (1 - np.exp(-x * 3))
+    whistle = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 1.7) * .5
+    spray = filt(noise(len(x), 440), "bandpass", [1500, 7000]) * np.exp(-x * 1.4) * np.minimum(1, x * 40)
+    pop = filt(noise(len(x), 441), "lowpass", 900) * np.exp(-x * 30)
+    save("flare", fade(mix((whistle, .8, 0), (norm(spray), .5, 0), (norm(pop), 1, 0)), .001, .3), 0.8)
+
+
 def suppressed():
     """Muffled reports, made from the shots already in the folder, so no recordings are needed:
 
@@ -370,6 +408,9 @@ def suppressed():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--devices"]:
+        devices()
+        sys.exit()
     if sys.argv[1:] == ["--suppressed"]:
         suppressed()
         sys.exit()

@@ -1,5 +1,6 @@
 package dev.warfare.combat;
 
+import dev.warfare.entity.DeviceEntity;
 import dev.warfare.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +39,11 @@ public final class Blast {
 			Vec3 push = body.subtract(center).normalize().scale(0.8 * (1.0 - distance / (radius + 1)));
 			living.push(push.x, push.y * 0.5 + 0.1, push.z);
 			living.syncVelocity = true;
+		}
+		// Other mines and charges close by go off as well.
+		for (Entity entity : level.getEntities((Entity) null, new AABB(center, center).inflate(radius * 0.7),
+				e -> e instanceof DeviceEntity && !e.isRemoved())) {
+			if (entity.position().distanceTo(center) <= radius * 0.7) ((DeviceEntity) entity).chain();
 		}
 	}
 }

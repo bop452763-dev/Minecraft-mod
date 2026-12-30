@@ -50,4 +50,6 @@ python3 tools/sheet.py out/shots new_ PICS: > out/pics.txt 2>&1
 cat out/pics.txt
 python3 tools/sheet.py out/shots new_ore OREIMG: 640 > out/ores.txt 2>&1
 cat out/ores.txt
+python3 tools/sheet.py out/shots new_dev DEVIMG: 480 > out/devices.txt 2>&1
+cat out/devices.txt
 exit $test_status

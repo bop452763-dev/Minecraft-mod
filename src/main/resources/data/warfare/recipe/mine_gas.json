@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_mines",
+  "A": "minecraft:glass_pane",
+  "h": "warfare:raw_sulfur",
+  "J": "minecraft:glass_bottle",
+  "n": "warfare:alloy_steel_ingot"
+ },
+ "pattern": [
+  "BA ",
+  "hJh",
+  " n "
+ ],
+ "result": {
+  "id": "warfare:mine_gas",
+  "count": 1
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_sapper",
+  "w": "warfare:copper_wire",
+  "p": "warfare:polymer",
+  "k": "warfare:circuit_board",
+  "R": "minecraft:redstone"
+ },
+ "pattern": [
+  "Bw ",
+  "pkp",
+  " R "
+ ],
+ "result": {
+  "id": "warfare:detonator",
+  "count": 1
+ }
+}

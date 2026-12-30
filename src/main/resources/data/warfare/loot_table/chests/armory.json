@@ -217,6 +217,68 @@
      "type": "minecraft:item",
      "name": "warfare:tripwire_kit",
      "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:mine_ap",
+     "weight": 3,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 3
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:mine_frag",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 2
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:c4_charge",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 2
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:mine_detector",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:defusal_kit",
+     "weight": 2
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:gas_grenade",
+     "weight": 2,
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 1,
+       "max": 2
+      }
+     }
     }
    ]
   },
@@ -311,6 +373,16 @@
     {
      "type": "minecraft:item",
      "name": "warfare:blueprint_explosives",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:blueprint_mines",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "warfare:blueprint_sapper",
      "weight": 1
     },
     {

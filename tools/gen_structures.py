@@ -253,7 +253,7 @@ def entry(name, weight, a=1, c=1):
     return e
 
 BLUEPRINTS = ["glock17", "deagle", "uzi", "mp5", "p90", "ak74", "m4a1", "aug", "scar", "m249", "m870", "aa12", "svd", "awp",
-              "m82", "rpg7", "m32", "explosives", "helmets", "armor", "uniform"]
+              "m82", "rpg7", "m32", "explosives", "mines", "sapper", "helmets", "armor", "uniform"]
 AMMO = ["9mm", "50ae", "556", "762x39", "762x51", "12g", "338", "50bmg"]
 
 def loot(name, blueprint_chance_weight, extra):
@@ -271,8 +271,11 @@ def worldgen():
                       entry("warfare:tactical_boots", 3)])
     loot("armory", 14, [entry("warfare:frag_grenade", 8, 1, 4), entry("warfare:plate_carrier", 3),
                         entry("warfare:ammo_rocket", 3, 1, 2), entry("warfare:ammo_40mm", 3, 2, 6),
-                        entry("warfare:gas_mask", 3), entry("warfare:tripwire_kit", 4)])
+                        entry("warfare:gas_mask", 3), entry("warfare:tripwire_kit", 4),
+                        entry("warfare:mine_ap", 3, 1, 3), entry("warfare:mine_frag", 2, 1, 2), entry("warfare:c4_charge", 2, 1, 2),
+                        entry("warfare:mine_detector", 2), entry("warfare:defusal_kit", 2), entry("warfare:gas_grenade", 2, 1, 2)])
     loot("bunker", 21, [entry("warfare:nvg_helmet", 2), entry("warfare:glock17", 3), entry("warfare:tripwire_kit", 4),
+                        entry("warfare:mine_detector", 2), entry("warfare:defusal_kit", 2), entry("warfare:detonator", 2),
                         entry("minecraft:string", 8, 4, 12)])
     dump({"values": ["#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna", "#minecraft:is_hill",
                      "minecraft:plains", "minecraft:sunflower_plains", "minecraft:snowy_plains", "minecraft:desert",

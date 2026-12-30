@@ -1,7 +1,10 @@
 package dev.warfare.net;
 
 import dev.warfare.combat.Ballistics;
+import dev.warfare.combat.Defusal;
 import dev.warfare.combat.Reloading;
+import dev.warfare.entity.DeviceEntity;
+import dev.warfare.entity.DeviceKind;
 import dev.warfare.item.AmmoKind;
 import dev.warfare.item.Attachment;
 import dev.warfare.item.GunItem;
@@ -40,7 +43,14 @@ public final class Net {
 		PayloadTypeRegistry.serverboundPlay().register(Payloads.Fire.TYPE, Payloads.Fire.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Payloads.Action.TYPE, Payloads.Action.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Payloads.Attach.TYPE, Payloads.Attach.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Payloads.DefuseInput.TYPE, Payloads.DefuseInput.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Payloads.ChargeCommand.TYPE, Payloads.ChargeCommand.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Payloads.DefuseState.TYPE, Payloads.DefuseState.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Payloads.Muzzle.TYPE, Payloads.Muzzle.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.DefuseInput.TYPE,
+				(payload, context) -> Defusal.input(context.player(), payload.entity(), payload.position()));
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.ChargeCommand.TYPE,
+				(payload, context) -> charge(context.player(), payload.entity(), payload.command()));
 		PayloadTypeRegistry.clientboundPlay().register(Payloads.Impact.TYPE, Payloads.Impact.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Fire.TYPE,
 				(payload, context) -> fire(context.player(), payload.aiming()));
@@ -86,6 +96,8 @@ public final class Net {
 		} else if (action == Payloads.Action.AMMO_KIND) {
 			ItemStack stack = player.getMainHandItem();
 			if (stack.getItem() instanceof GunItem gun) Reloading.switchKind(player, stack, gun.spec);
+		} else if (action == Payloads.Action.GAS_MASK) {
+			gasMask(player);
 		} else if (action == Payloads.Action.NIGHT_VISION) {
 			ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
 			if (helmet.getItem() != ModItems.NVG_HELMET) return;
@@ -141,6 +153,51 @@ public final class Net {
 				return;
 			}
 		}
+	}
+
+	/** A button on the screen of a C4 charge. Only its owner, standing next to it, is obeyed. */
+	public static void charge(ServerPlayer player, int entity, int command) {
+		if (!(player.level() instanceof ServerLevel level) || !(level.getEntity(entity) instanceof DeviceEntity device)) return;
+		if (device.kind() != DeviceKind.C4 || !device.ownedBy(player) || player.distanceToSqr(device) > 64) return;
+		if (command == -1) {
+			if (device.timer() < 0) device.disarm(level);
+		} else if (command == 0) {
+			device.setTimer(-1);
+		} else if (command == 10 || command == 30 || command == 60) {
+			device.setTimer(command * 20);
+		}
+	}
+
+	/** The gas mask key: takes it off the head, or puts on the first one carried. */
+	public static void gasMask(ServerPlayer player) {
+		if (player.isSpectator() || !player.isAlive()) return;
+		ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+		Inventory inventory = player.getInventory();
+		if (helmet.getItem() == ModItems.GAS_MASK) {
+			ItemStack mask = helmet.copy();
+			if (!inventory.add(mask)) {
+				player.sendOverlayMessage(Component.translatable("message.warfare.mask.full"));
+				return;
+			}
+			player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			player.sendOverlayMessage(Component.translatable("message.warfare.mask.off"));
+		} else {
+			int found = -1;
+			for (int i = 0; i < inventory.getContainerSize() && found < 0; i++) {
+				if (inventory.getItem(i).getItem() == ModItems.GAS_MASK) found = i;
+			}
+			if (found < 0) {
+				player.sendOverlayMessage(Component.translatable("message.warfare.mask.none"));
+				return;
+			}
+			// Whatever was on the head takes the place of the mask.
+			ItemStack mask = inventory.getItem(found);
+			ItemStack worn = helmet.copy();
+			inventory.setItem(found, worn);
+			player.setItemSlot(EquipmentSlot.HEAD, mask);
+			player.sendOverlayMessage(Component.translatable("message.warfare.mask.on"));
+		}
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.MASK_ON, SoundSource.PLAYERS, 1f, 1f);
 	}
 
 	/** Passive effects of worn equipment. */

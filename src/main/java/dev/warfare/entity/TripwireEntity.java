@@ -1,6 +1,7 @@
 package dev.warfare.entity;
 
 import dev.warfare.combat.Blast;
+import dev.warfare.combat.Defusal;
 import dev.warfare.registry.ModEntities;
 import dev.warfare.registry.ModItems;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -29,7 +31,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /** A grenade with a wire stretched from it. The entity sits at the grenade end. */
-public class TripwireEntity extends Entity {
+public class TripwireEntity extends Entity implements Defusable {
 	private static final EntityDataAccessor<Vector3fc> END =
 			SynchedEntityData.defineId(TripwireEntity.class, EntityDataSerializers.VECTOR3);
 
@@ -70,6 +72,7 @@ public class TripwireEntity extends Entity {
 		Vec3 b = a.add(this.end().x(), this.end().y(), this.end().z());
 		for (Entity entity : level.getEntities(this, new AABB(a, b).inflate(0.5),
 				e -> e instanceof LivingEntity living && living.isAlive() && !living.isSpectator())) {
+			if (Defusal.isDefusing(entity)) continue;
 			// The one who set the trap can step over it carefully.
 			if (entity.getUUID().equals(this.owner) && entity.isShiftKeyDown()) continue;
 			AABB box = entity.getBoundingBox().inflate(0.05);
@@ -92,19 +95,54 @@ public class TripwireEntity extends Entity {
 		return !this.isRemoved();
 	}
 
-	/** Sneaking or holding shears disarms the trap and returns the materials. */
+	/** The one who set it takes it down sneaking; anyone else needs the defusal kit. */
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
-		if (!player.isShiftKeyDown() && player.getItemInHand(hand).getItem() != Items.SHEARS) return InteractionResult.PASS;
+		if (player.getItemInHand(hand).getItem() == ModItems.DEFUSAL_KIT) {
+			if (player instanceof ServerPlayer server) Defusal.start(server, this);
+			return InteractionResult.SUCCESS;
+		}
+		if (!player.isShiftKeyDown()) return InteractionResult.PASS;
 		if (this.level() instanceof ServerLevel level) {
-			if (this.strings > 0) {
-				this.spawnAtLocation(level, new ItemStack(ModItems.TRIPWIRE, 1));
-				this.spawnAtLocation(level, new ItemStack(Items.STRING, this.strings));
-			}
-			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 1f, 1f);
-			this.discard();
+			if (!player.getUUID().equals(this.owner)) return InteractionResult.PASS;
+			this.disarm(level);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public void disarm(ServerLevel level) {
+		if (this.strings > 0) {
+			this.spawnAtLocation(level, new ItemStack(ModItems.TRIPWIRE, 1));
+			this.spawnAtLocation(level, new ItemStack(Items.STRING, this.strings));
+		}
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 1f, 1f);
+		this.discard();
+	}
+
+	@Override
+	public void explode(ServerLevel level) {
+		if (!this.isRemoved()) this.detonate(level);
+	}
+
+	@Override
+	public String deviceId() {
+		return "tripwire";
+	}
+
+	@Override
+	public int stages() {
+		return 2;
+	}
+
+	@Override
+	public float zone() {
+		return 0.24f;
+	}
+
+	@Override
+	public int period() {
+		return 42;
 	}
 
 	@Override

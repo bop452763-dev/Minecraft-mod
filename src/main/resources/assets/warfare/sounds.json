@@ -351,6 +351,15 @@
   ],
   "subtitle": "subtitles.warfare.gear"
  },
+ "c4_beep": {
+  "sounds": [
+   {
+    "name": "warfare:c4_beep",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.warfare.explosive"
+ },
  "casing": {
   "sounds": [
    {
@@ -451,6 +460,42 @@
   ],
   "subtitle": "subtitles.warfare.shot"
  },
+ "defuse_fail": {
+  "sounds": [
+   {
+    "name": "warfare:defuse_fail",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "defuse_ok": {
+  "sounds": [
+   {
+    "name": "warfare:defuse_ok",
+    "attenuation_distance": 16
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "defuse_step": {
+  "sounds": [
+   {
+    "name": "warfare:defuse_step",
+    "attenuation_distance": 12
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "detector": {
+  "sounds": [
+   {
+    "name": "warfare:detector",
+    "attenuation_distance": 8
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
  "draw": {
   "sounds": [
    {
@@ -489,6 +534,15 @@
    }
   ],
   "subtitle": "subtitles.warfare.explosive"
+ },
+ "flare": {
+  "sounds": [
+   {
+    "name": "warfare:flare",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
  },
  "flyby": {
   "sounds": [
@@ -925,6 +979,33 @@
    }
   ],
   "subtitle": "subtitles.warfare.shot"
+ },
+ "mask_on": {
+  "sounds": [
+   {
+    "name": "warfare:mask_on",
+    "attenuation_distance": 12
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mine_arm": {
+  "sounds": [
+   {
+    "name": "warfare:mine_arm",
+    "attenuation_distance": 10
+   }
+  ],
+  "subtitle": "subtitles.warfare.gear"
+ },
+ "mine_trigger": {
+  "sounds": [
+   {
+    "name": "warfare:mine_trigger",
+    "attenuation_distance": 24
+   }
+  ],
+  "subtitle": "subtitles.warfare.explosive"
  },
  "gun.mp5.far": {
   "sounds": [

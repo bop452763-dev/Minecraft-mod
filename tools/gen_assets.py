@@ -8,6 +8,7 @@ import gen_smoke
 import gen_craft
 import gen_guns
 import gen_ores
+import gen_explosives
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src/main/resources")
@@ -326,9 +327,6 @@ def gear_icons():
     nvg = helmet[:7] + [".oookkkookkkooo.", ".ddkgggkkgggkdd.", ".dkkgggkkgggkkd.", ".dk.kkk..kkk.kd.", "..k..........k..",
                         "...k........k...", "................", "................", "................"]
     flat("nvg_helmet", icon(nvg, c))
-    flat("gas_mask", icon(["................", "....kkkkkkkk....", "...kddddddddk...", "..kddddddddddk..", "..kdsskddksskd..", "..kdsgsddsgsdk..",
-                           "..kdsskddksskd..", "..kddddddddddk..", "...kdddkkdddk...", "....kdkssksk....", ".....kssssk.....", ".....kskksk.....",
-                           ".....kssssk.....", "......kkkk......", "................", "................"], c))
     vest = ["................", "...oo......oo...", "...ooo....ooo...", "...oooooooooo...", "..oooooooooooo..", "..odddddddddoo..",
             "..oooooooooooo..", "..oooooooooooo..", "..okkokkokkooo..", "..okdokdokdooo..", "..okdokdokdooo..", "..ooooooooooo...",
             "..dddddddddddd..", "..dddddddddddd..", "................", "................"]
@@ -386,6 +384,12 @@ def blueprint_icons(targets):
                              ox + (hi[2] - e["f"][2]) * k, oy - (e["f"][1] - lo[1]) * k], fill=white)
         elif t == "explosives":
             d.ellipse([10, 12, 22, 25], fill=white); d.rectangle([13, 8, 19, 12], fill=white); d.line([19, 9, 24, 14], fill=white, width=2)
+        elif t == "mines":
+            d.ellipse([8, 16, 24, 24], fill=white); d.rectangle([12, 13, 20, 16], fill=white)
+            for x in (10, 16, 22): d.line([x, 13, x, 9], fill=white, width=2)
+        elif t == "sapper":
+            d.line([9, 8, 18, 19], fill=white, width=3); d.line([23, 8, 14, 19], fill=white, width=3)
+            d.line([14, 19, 10, 25], fill=white, width=3); d.line([18, 19, 22, 25], fill=white, width=3)
         elif t == "helmets":
             d.pieslice([7, 9, 25, 29], 180, 360, fill=white); d.rectangle([6, 19, 26, 21], fill=white)
         elif t == "muzzles":
@@ -580,11 +584,6 @@ def armor():
     d.rectangle([11, 8, 12, 10], fill=black)
     res["nvg_helmet"] = img
     img = layer(); d = ImageDraw.Draw(img)
-    d.rectangle([8, 11, 15, 15], fill=(44, 46, 44))
-    for x in (9, 13): d.rectangle([x, 11, x + 1, 12], fill=(130, 175, 190))
-    d.rectangle([11, 13, 12, 15], fill=(120, 122, 126)); d.line([0, 12, 7, 12], fill=black); d.line([16, 12, 31, 12], fill=black)
-    res["gas_mask"] = img
-    img = layer(); d = ImageDraw.Draw(img)
     for box in ((20, 22, 28, 30), (32, 21, 40, 30), (16, 26, 20, 30), (28, 26, 32, 30)):
         camo_fill(img, box, olive, 7)
     for x in (21, 26): d.rectangle([x, 20, x, 22], fill=(70, 74, 48)); d.rectangle([x, 16, x, 19], fill=(70, 74, 48))
@@ -618,7 +617,9 @@ def armor():
 SOUND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sounds")
 # how many blocks away each kind of sound still carries
 CARRY = {"shot": 64, "far": 200, "suppressed": 24, "mech": 16, "tail.out": 80, "tail.in": 24, "casing": 10, "hull": 10, "flyby": 12,
-         "ricochet": 32, "explosion": 64, "explosion_far": 200, "draw": 12, "pin": 16, "hiss": 32, "nvg": 16}
+         "ricochet": 32, "explosion": 64, "explosion_far": 200, "draw": 12, "pin": 16, "hiss": 32, "nvg": 16,
+         "mine_arm": 10, "mine_trigger": 24, "detector": 8, "c4_beep": 32, "defuse_step": 12, "defuse_ok": 16,
+         "defuse_fail": 16, "mask_on": 12, "flare": 64}
 
 def sounds():
     """Copies the recordings built by gen_sounds.py and describes them in sounds.json."""
@@ -637,7 +638,7 @@ def sounds():
         elif base in CARRY:
             event = base
             carry = CARRY[event]
-            subtitle = "explosive" if event in ("explosion", "explosion_far", "pin", "hiss") else None if event in ("casing", "hull") else "gear"
+            subtitle = "explosive" if event in ("explosion", "explosion_far", "pin", "hiss", "mine_trigger", "c4_beep") else None if event in ("casing", "hull") else "gear"
         else:
             family, action = f.split("_", 1)
             event, carry, subtitle = "mech.%s.%s" % (family, action), CARRY["mech"], "gear"
@@ -657,6 +658,7 @@ LETTERS = {"s": "warfare:steel_ingot", "c": "warfare:copper_plate", "I": "minecr
            "Z": "minecraft:tnt", "H": "minecraft:tripwire_hook", "J": "minecraft:glass_bottle", "U": "minecraft:coal",
            "V": "warfare:frag_grenade", "1": "warfare:combat_helmet", "2": "warfare:plate_carrier",
            "a": "warfare:aluminium_ingot", "l": "warfare:lead_core", "z": "warfare:zinc_ingot", "n": "warfare:alloy_steel_ingot",
+           "h": "warfare:raw_sulfur", "p": "warfare:polymer", "w": "warfare:copper_wire", "r": "warfare:spring",
            "q": "warfare:armor_plate", "t": "warfare:titanium_plate", "k": "warfare:circuit_board"}
 EXAMPLE = {"#minecraft:planks": "minecraft:oak_planks", "#minecraft:coals": "minecraft:coal", "#minecraft:wool": "minecraft:white_wool",
            "#minecraft:leaves": "minecraft:oak_leaves"}
@@ -665,6 +667,11 @@ EXAMPLE = {"#minecraft:planks": "minecraft:oak_planks", "#minecraft:coals": "min
 BLUEPRINT_RECIPES = {
     "explosives": [("frag_grenade", 3, ["Bl ", "IGI", " I "]), ("smoke_grenade", 3, ["Bz ", "IKI", " G "]),
                    ("molotov", 2, ["BS ", " U ", " J "]), ("tripwire_kit", 1, ["BH ", " V ", " T "])],
+    "mines": [("mine_ap", 2, ["BN ", "lGl", " r "]), ("mine_frag", 2, ["BH ", "lGl", " n "]),
+              ("mine_contact", 2, ["BN ", "NGN", " r "]), ("mine_signal", 3, ["BY ", "zGz", " r "]),
+              ("mine_gas", 1, ["BA ", "hJh", " n "]), ("gas_grenade", 2, ["Bz ", "hJh", " N "])],
+    "sapper": [("c4_charge", 1, ["BwR", "pZp", " k "]), ("detonator", 1, ["Bw ", "pkp", " R "]),
+               ("mine_detector", 1, ["Bw ", "wkw", " T "]), ("defusal_kit", 1, ["B  ", "n n", "p p"])],
     "helmets": [("combat_helmet", 1, ["nqn", "nBn"]), ("assault_helmet", 1, ["ntn", "nBn"]),
                 ("nvg_helmet", 1, ["ARA", "k1k", " B "]), ("gas_mask", 1, ["LBL", "AaA", " K "])],
     "armor": [("plate_carrier", 1, ["L L", "qBq", "qqq"]), ("juggernaut_vest", 1, ["qBq", "t2t", "qtq"]),
@@ -788,6 +795,7 @@ def main():
     shutil.rmtree(os.path.join(DATA, "recipe"), ignore_errors=True)
     palette(); guns(); throwables(); melee(); ammo_icons(); craft_icons(); gear_icons(); egg_icons()
     gen_ores.build(ASSETS, DATA, RES, dump, save, flat)
+    gen_explosives.build(ASSETS, dump, save, flat)
     blueprint_icons(list(GUNS) + list(BLUEPRINT_RECIPES) + ["muzzles", "sights", "stocks", "lasers", "tactical", "special_ammo"]); particles(); skins(); armor(); sounds(); recipes(); gun_java(); damage(); mod_icon()
     import gen_lang
     gen_lang.write(ASSETS, dump)

@@ -11,6 +11,7 @@ public final class ModParticles {
 	public static final SimpleParticleType MUZZLE_FLASH = register("muzzle_flash");
 	public static final SimpleParticleType TRACER = register("tracer");
 	public static final SimpleParticleType SMOKE_CLOUD = register("smoke_cloud");
+	public static final SimpleParticleType GAS_CLOUD = register("gas_cloud");
 	public static final SimpleParticleType GUN_SMOKE = register("gun_smoke");
 
 	public static final SimpleParticleType TRACER_RED = register("tracer_red");

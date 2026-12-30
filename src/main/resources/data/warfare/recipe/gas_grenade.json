@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_mines",
+  "z": "warfare:zinc_ingot",
+  "h": "warfare:raw_sulfur",
+  "J": "minecraft:glass_bottle",
+  "N": "minecraft:iron_nugget"
+ },
+ "pattern": [
+  "Bz ",
+  "hJh",
+  " N "
+ ],
+ "result": {
+  "id": "warfare:gas_grenade",
+  "count": 2
+ }
+}

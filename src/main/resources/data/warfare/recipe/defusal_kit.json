@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "key": {
+  "B": "warfare:blueprint_sapper",
+  "n": "warfare:alloy_steel_ingot",
+  "p": "warfare:polymer"
+ },
+ "pattern": [
+  "B  ",
+  "n n",
+  "p p"
+ ],
+ "result": {
+  "id": "warfare:defusal_kit",
+  "count": 1
+ }
+}
