@@ -146,12 +146,13 @@ public class DeviceClientTest implements FabricClientGameTest {
 			this.check(devices(server, floor[i]) == 1 && held(server) == 1,
 					floor[i].id + " is laid on the ground and used up: " + devices(server, floor[i]) + ", left " + held(server));
 		}
+		// From beyond the row on the floor: standing on one's own pressure mine would set it off.
 		hold(context, server, "warfare:mine_ap 1");
-		look(context, server, -3.5, -60, 2.5, -3.5, -59, 5);
+		look(context, server, -3.5, -60, 3.4, -3.5, -59, 5);
 		use(context);
 		this.check(devices(server, DeviceKind.MINE_AP) == 1 && held(server) == 1, "a pressure mine is refused on a wall");
 		hold(context, server, "warfare:c4_charge 1");
-		look(context, server, 0.5, -60, 2.5, 0.5, -58.9, 5);
+		look(context, server, 0.5, -60, 3.4, 0.5, -58.9, 5);
 		use(context);
 		boolean north = server.computeOnServer(s -> {
 			var charges = s.overworld().getEntities(ModEntities.DEVICES.get(DeviceKind.C4), e -> true);
@@ -159,9 +160,11 @@ public class DeviceClientTest implements FabricClientGameTest {
 		});
 		this.check(north, "C4 sticks to a wall");
 		hold(context, server, "warfare:mine_contact 1");
-		look(context, server, -1.5, -60, 2.5, -1.5, -58.9, 5);
+		look(context, server, -1.5, -60, 3.4, -1.5, -58.9, 5);
 		use(context);
 		this.check(devices(server, DeviceKind.MINE_CONTACT) == 2, "the contact mine sticks to a wall");
+		boolean alive = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().isAlive());
+		this.check(alive, "laying mines is safe for the one who does it");
 
 		server.runCommand("clear @p");
 		server.runCommand("gamemode creative @p");
