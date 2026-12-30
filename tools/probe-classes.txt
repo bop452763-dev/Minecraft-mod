@@ -1,0 +1,6 @@
+LivingEntity
+SwingAnimation
+EntityRenderState
+Equippable$Builder
+LocalPlayer
+ServerPlayer

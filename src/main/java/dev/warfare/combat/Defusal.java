@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -67,7 +68,7 @@ public final class Defusal {
 		if (now - session.last < 4) return;
 		session.last = now;
 		Defusable device = (Defusable) session.device;
-		player.swing(InteractionHand.MAIN_HAND);
+		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		if (Math.abs(position - session.center) <= device.zone() / 2 + 0.005f) {
 			session.stage++;
 			if (session.stage >= device.stages()) {

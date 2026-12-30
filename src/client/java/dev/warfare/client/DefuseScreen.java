@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -95,7 +96,7 @@ public class DefuseScreen extends Screen {
 		if (this.closing >= 0) {
 			if (this.closing-- == 0) this.onClose();
 		} else if (this.ticks % 8 == 0 && this.minecraft.player != null) {
-			this.minecraft.player.swing(InteractionHand.MAIN_HAND);
+			this.minecraft.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		}
 	}
 
