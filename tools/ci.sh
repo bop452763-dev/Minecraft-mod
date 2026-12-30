@@ -7,8 +7,6 @@ status=$?
 echo "$status" > out/status.txt
 tail -100 out/build.log
 [ "$status" = 0 ] || grep -E -A4 "\.java:[0-9]+: error" out/build.log | head -60
-# TEMPORARY: look at signatures even when the build fails.
-if [ -f tools/probe-classes.txt ]; then bash tools/probe.sh; exit "$status"; fi
 [ "$status" = 0 ] || exit "$status"
 cp build/libs/*.jar out/
 
