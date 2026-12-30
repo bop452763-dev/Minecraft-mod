@@ -71,7 +71,11 @@ public class DeviceClientTest implements FabricClientGameTest {
 
 	private static void look(ClientGameTestContext context, TestServerContext server, double x, double y, double z,
 			double atX, double atY, double atZ) {
-		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f facing %.2f %.2f %.2f", x, y, z, atX, atY, atZ));
+		// From the eyes: "tp ... facing" would aim from the feet.
+		double dx = atX - x, dy = atY - (y + 1.62), dz = atZ - z;
+		double yaw = Math.toDegrees(Math.atan2(dz, dx)) - 90;
+		double pitch = -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+		server.runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.2f %.2f", x, y, z, yaw, pitch));
 		context.waitTicks(8);
 	}
 
