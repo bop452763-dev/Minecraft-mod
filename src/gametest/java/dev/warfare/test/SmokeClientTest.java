@@ -171,10 +171,11 @@ public class SmokeClientTest implements FabricClientGameTest {
 			StringBuilder seen = new StringBuilder();
 			for (int i = 0; i < 8; i++) {
 				context.waitTicks(10);
-				seen.append(' ').append(context.computeOnClient(c -> c.particleEngine.countParticles()));
+				String stats = context.computeOnClient(c -> c.particleEngine.countParticles());
+				seen.append(" | ").append(stats);
 			}
-			this.check(particleCount(context) > 20, "fragmentation blast creates a layered cloud:" + seen + " at "
-					+ context.computeOnClient(c -> c.player.position().toString()));
+			String at = context.computeOnClient(c -> c.player.position().toString());
+			this.check(particleCount(context) > 20, "fragmentation blast creates a layered cloud:" + seen + " at " + at);
 			this.check(!this.blocked(server, 0), "fragmentation blast cloud does not block soldiers' sight");
 			context.takeScreenshot("smoke_blast");
 			server.runOnServer(s -> Smoke.clear());
