@@ -71,18 +71,24 @@ public class SmokeParticle extends SingleQuadParticle {
 		this.lifetime = cloud ? Math.min(SmokeProfile.PUFF_TICKS, this.duration - this.cloudAge)
 				: 75 + this.random.nextInt(30);
 		double angle = this.random.nextDouble() * Math.PI * 2;
-		double distance = Math.sqrt(this.random.nextDouble()) * (core ? 0.18 : 0.57);
+		// Gas lies wider and lumpier than a smoke screen.
+		double distance = Math.sqrt(this.random.nextDouble()) * (core ? 0.18 : gas ? 0.75 : 0.57);
 		this.offsetX = Math.cos(angle) * distance;
 		this.offsetZ = Math.sin(angle) * distance;
 		this.offsetY = -0.10 + this.random.nextDouble() * 0.30;
-		this.size = cloud ? 0.36f + this.random.nextFloat() * 0.06f : 0.09f;
+		this.size = cloud ? (gas ? 0.27f : 0.36f) + this.random.nextFloat() * (gas ? 0.11f : 0.06f) : 0.09f;
 		this.phase = this.random.nextFloat() * 6.283f;
 		this.xd = cloud ? 0 : xd;
 		this.yd = cloud ? 0 : 0.012 + Math.abs(yd) * 0.2;
 		this.zd = cloud ? 0 : zd;
 		float shade = cloud ? 0.66f + this.random.nextFloat() * 0.15f : 0.8f;
-		if (gas) this.setColor(shade * 0.72f, shade, shade * 0.18f);
-		else this.setColor(shade, shade, shade);
+		if (gas) {
+			// Darker and lighter, yellower and greener puffs, so that the cloud has some depth.
+			float light = 0.5f + this.random.nextFloat() * 0.45f;
+			this.setColor(light * (0.5f + this.random.nextFloat() * 0.35f), light, light * 0.16f);
+		} else {
+			this.setColor(shade, shade, shade);
+		}
 		this.alpha = 0;
 		this.quadSize = 0;
 		this.roll = this.oRoll = this.phase;
@@ -116,8 +122,8 @@ public class SmokeParticle extends SingleQuadParticle {
 		float out = (float) SmokeProfile.smooth((this.lifetime - this.age) / 40.0);
 		if (this.cloud) {
 			this.placeCloud();
-			// Gas is thinner than a smoke screen: shapes still show through it.
-			this.alpha = in * out * (float) (this.gas ? 0.72 * GasProfile.density(this.cloudAge + this.age, this.duration)
+			// Gas is much thinner than a smoke screen: from inside, shapes still show through it.
+			this.alpha = in * out * (float) (this.gas ? 0.24 * GasProfile.density(this.cloudAge + this.age, this.duration)
 					: 0.97 * SmokeProfile.envelope(this.cloudAge + this.age, this.duration));
 		} else {
 			this.move(this.xd, this.yd, this.zd);

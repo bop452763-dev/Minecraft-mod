@@ -126,10 +126,15 @@ public class DefuseScreen extends Screen {
 		int cx = this.width / 2;
 		int top = this.top();
 		int left = cx - BAR / 2;
-		graphics.fill(left - 12, top, left + BAR + 12, top + 108, 0xD0101410);
-		graphics.outline(left - 12, top, BAR + 24, 108, 0xFF6B7F3A);
-		graphics.centeredText(this.font, Component.translatable("screen.warfare.defuse.of",
-				Component.translatable("entity.warfare." + this.state.device())), cx, top + 6, 0xFFFFD080);
+		Component title = Component.translatable("screen.warfare.defuse.of",
+				Component.translatable("entity.warfare." + this.state.device()));
+		Component hint = Component.translatable("screen.warfare.defuse.hint",
+				this.minecraft.options.keyJump.getTranslatedKeyMessage());
+		// Long names and other languages widen the panel.
+		int width = Math.max(BAR + 24, Math.max(this.font.width(title), this.font.width(hint)) + 16);
+		graphics.fill(cx - width / 2, top, cx + width / 2, top + 108, 0xD0101410);
+		graphics.outline(cx - width / 2, top, width, 108, 0xFF6B7F3A);
+		graphics.centeredText(this.font, title, cx, top + 6, 0xFFFFD080);
 
 		// The steps.
 		int stages = this.state.stages();
@@ -163,7 +168,7 @@ public class DefuseScreen extends Screen {
 			line = Component.translatable("screen.warfare.defuse.miss");
 			colour = 0xFFFFB040;
 		} else {
-			line = Component.translatable("screen.warfare.defuse.hint", this.minecraft.options.keyJump.getTranslatedKeyMessage());
+			line = hint;
 		}
 		graphics.centeredText(this.font, line, cx, top + 66, colour);
 		graphics.centeredText(this.font, Component.translatable("screen.warfare.defuse.stage",

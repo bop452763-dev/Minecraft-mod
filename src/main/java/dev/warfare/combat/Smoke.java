@@ -4,7 +4,9 @@ import dev.warfare.registry.ModItems;
 import dev.warfare.registry.ModParticles;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -65,11 +67,16 @@ public final class Smoke {
 			if (!SmokeProfile.intersects(face.x, face.y, face.z, face.x, face.y, face.z,
 					zone.center.x, zone.center.y, zone.center.z, reach)) continue;
 			if (living.getItemBySlot(EquipmentSlot.HEAD).getItem() == ModItems.GAS_MASK) continue;
-			living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
-			living.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 140, 0));
-			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
-			living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+			harm(living, MobEffects.POISON, 80, 0);
+			harm(living, MobEffects.NAUSEA, 140, 0);
+			harm(living, MobEffects.SLOWNESS, 60, 1);
+			harm(living, MobEffects.WEAKNESS, 60, 0);
 		}
+	}
+
+	/** With an icon but without swirls around the body, which would fill the view of the one poisoned. */
+	private static void harm(LivingEntity living, Holder<MobEffect> effect, int ticks, int level) {
+		living.addEffect(new MobEffectInstance(effect, ticks, level, false, false, true));
 	}
 
 	private static void add(Level level, Vec3 center, int ticks, double radius, boolean blocksSight, boolean toxic) {

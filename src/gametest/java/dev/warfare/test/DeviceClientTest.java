@@ -407,8 +407,10 @@ public class DeviceClientTest implements FabricClientGameTest {
 		context.waitTicks(4);
 		server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
 		server.runCommand("gamemode creative @p");
-		server.runCommand("tp @p 160.5 -55 -18.5 0 10");
-		context.waitTicks(220);
+		server.runCommand("tp @p 160.5 -55 -16.5 0 12");
+		context.waitTicks(60);
+		context.takeScreenshot("new_dev_14b_gas_spreading");
+		context.waitTicks(160);
 		context.takeScreenshot("new_dev_15_gas_cloud");
 
 		// Where the grenade came to rest, inside the cloud.
